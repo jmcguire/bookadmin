@@ -110,6 +110,16 @@ get just certain fields, but dont include them if the're null
 get just one field, but dont include them if the're null
 `jq '.fuller_name | values'`
 
+removing files that are too large from git history
+
+```
+cp TOOBIGFile ~
+git filter-repo --path TOOBIGFile --invert-paths --force
+git remote add origin git@github.com:jmcguire/bookadmin.git
+git push origin main
+mv ~/TOOBIGFile 
+# and append TOOBIBG to the name
+```
 
 # vs code notes
 
