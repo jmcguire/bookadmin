@@ -17,6 +17,16 @@ should've just used go
 i think all i want in life is go with native algebraic data types
 instal django-extensions to see a list of urls
 i miss Result<T, E>. it should be required by law
+chatgpt is poor at the "discovery" phase of ideation
+in wardly map terms, bad at the "explorers" phase, okay at the "settlers" phase, excellent at the "builders" phase
+i keep finding great data sources that chatgpt never surfaced (ONIX), or did but discounted (MARC)
+
+it's a smnall thing, but what's killing me is that i have three basic data types
+- if i have 1 thing -> i write the code
+- if i have 2 things -> i copy/paste the code with a couple edits
+- if i have 5 things -> i refactor the code into generic methods
+- if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code than i save
+
 
 # uv notes
 
@@ -45,9 +55,6 @@ uv run python manage.py test polls
 uv run pytest
 uv run python manage.py test
 
-# update the dynamic model type checking
-uv run mypy books
-
 # check stuff
 uv run mypy books              # Type errors
 uv run ruff check books        # Lint errors
@@ -55,6 +62,54 @@ uv run python manage.py check  # Django configuration/model errors
 ```
 
 when cloning this repo, initially run `uv sync`
+
+# useful commands
+
+find any books in a gzip file that contain the ids in ids.txt
+get only the JSON
+format it into one giant list so that jq can format it correctly
+
+```
+rg -z -Ff works_ids.txt ol_dump_editions_2026-10-31.txt.gz | cut -f5 | perl -nE'BEGIN{say "["} END{say "]"} say $_ . ","' >editions.json
+```
+
+then to look for all values of a certain json attribute
+
+```
+» jq '.[].by_statement | values' editions.json
+```
+
+```
+http get localhost:8000/books/api/imports/files
+
+http post localhost:8000/books/api/imports/files/authors.txt.gz/import
+http post localhost:8000/books/api/imports/files/works.txt.gz/import
+http post localhost:8000/books/api/imports/files/editions.txt.gz/import
+
+http get localhost:8000/books/api/process/stats
+
+http put localhost:8000/books/api/process/process/import/1
+http put localhost:8000/books/api/process/process/import/2
+http put localhost:8000/books/api/process/process/import/3
+
+http get localhost:8000/books/api/process/stats
+
+http post localhost:8000/books/api/identitymapping/authors 
+http post localhost:8000/books/api/identitymapping/works 
+```
+
+notify mac at the end of a long running command, only for iterm2
+`your-long-command; printf '\e]9;Command finished!\a'`
+
+get list of keys
+`jq -r 'keys[]' file.json`
+
+get just certain fields, but dont include them if the're null
+`jq '{fuller_name, personal_name, alternate_names, name, key} |  with_entries(select(.value != null))'`
+
+get just one field, but dont include them if the're null
+`jq '.fuller_name | values'`
+
 
 # vs code notes
 
@@ -68,30 +123,6 @@ Cmd-Shift-M to open "problems" panel
 - **hardcover** doesn't have leo the late bloomer, takes too many steps to mark a book as read, their top lists isn't personalized, missing young zeus
 - **fable** is built to be an app, really app based, does have a nice way to start noting books youve read, where selecing one opens a fields of similar books, but it's strictly an app
 - **goodreads** is amazon and abandoned
-
-# data sources
-
-bulk data download options:
-
- - open library - main source, contributor-run
- - wikidata - CC0, https://www.wikidata.org/wiki/Special:EntityData/Q892.json
- - viaf - ODC-BY
- - library of congress name authority, https://id.loc.gov/authorities/names/n79005673.json
- - bookbrainz - CC0 and CC BY-SA, https://api.bookbrainz.org/1/author/4e8f8704-7c34-4a00-8ce5-f02bf26ca7df
- - marc - lots of structured fields, used by open library
- - open book genome project - no listed license, things like: readability scores, genres, moods, etc
-
-queryable, no bulk download:
-
- - librevox - audiorecordings of public domain books, https://librivox.org/api/feed/authors/?id=1536&format=json
-
-not appropriate for this project:
-
- - goodreads - no api keys, no licensing
- - librarything - no building competing datasets
- - storygraph - no api
- - isbdb - restrictive license, requires active subscription
- - google - cannot build databases, only live integration and caching
 
 # coding ideas
 
@@ -148,6 +179,10 @@ a group could be an ordered series like "harry potter"
 work can be in multiple groups
 these are not user created
 
+hub
+like "lit fic", "classics", "romantasy", "ya", "modern canon"
+something like genre
+
 any review is specific for an edition, but is displayed on the work
 
 conversations
@@ -157,6 +192,10 @@ this way we can just "attach" the same conversation to multiple "translations" o
 or a whole series
 sometimes a conversation is on a work, sometimes it's on a translation?
 visually, in the conversation, there's a little notes which say which edition a person has read
+the conversation is flat, not threaded
+want to focus on talking, but can also include new reviews, links to external content (if someone links to their instagram story about the book). but those are all just bits that people can talk about
+should it be permanent, or a temporary "latest tea" type thing?
+sometimes a conversation can on a hub?
 
 easy way to add books and rate books, like old school netflix, hover over and quickly say "read, 0-3 stars, want to read"
 
@@ -200,48 +239,17 @@ and only show to each user stuff they'd definitely care about, and stuff they mi
 
 outgoing user stream
 each user can subscribe to their own stream
-which is a feed of all things did, with a full content
-and all things their following people did, with partial content
+which is a feed of all things they did, with a full content
+and all things their following people did, but only with partial content
 (because: people own their own shit, and can use it anywhere, but not other people's)
 
-catalog page should credit where the data came from, e.g. openlibray, isfdb
+catalog page should credit where that particular data came from, e.g. openlibray, isfdb
 
-# useful commands
+accessible via command line
+just a tool built on an SDK for the publically accessible APIs
+must have an account and be logged in
+easy enough to see latest from stream, search for books, mark books as read/want to read/owned, rate, add review, add friend
+all requests will be rate limited on the backend, the tool will recognize that
+(heavily rate limited. this isn't a tool for machines to use, it's for humans)
 
-find any books in a gzip file that contain the ids in ids.txt
-get only the JSON
-format it into one giant list so that jq can format it correctly
-
-```
-rg -z -Ff works_ids.txt ol_dump_editions_2026-10-31.txt.gz | cut -f5 | perl -nE'BEGIN{say "["} END{say "]"} say $_ . ","' >editions.json
-```
-
-then to look for all values of a certain json attribute
-
-```
-» jq '.[].by_statement | values' editions.json
-```
-
-```
-http get localhost:8000/books/api/imports/files
-
-http post localhost:8000/books/api/imports/files/works.txt.gz/import
-http post localhost:8000/books/api/imports/files/authors.txt.gz/import
-http post localhost:8000/books/api/imports/files/editions.txt.gz/import
-
-http get localhost:8000/books/api/process/stats
-
-http put localhost:8000/books/api/process/process/import/1
-http put localhost:8000/books/api/process/process/import/2
-http put localhost:8000/books/api/process/process/import/3
-
-http get localhost:8000/books/api/process/stats
-
-http put localhost:8000/books/api/identitymapping/authors 
-```
-
-notify mac at the end of a long running command, only for iterm2
-`your-long-command; printf '\e]9;Command finished!\a'`
-
-get list of keys
-`jq -r 'keys[]' file.json`
+built in fireplaces. featuring your animal, on top of some books from your to-read pile

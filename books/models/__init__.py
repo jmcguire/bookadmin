@@ -7,6 +7,7 @@ from .decisions import (
 )
 from .identity import (
     ISBN,
+    AuthorIDs,
     IdentityMappingAuthorProcessedToCatalog,
     IdentityMappingEditionProcessedToCatalog,
     IdentityMappingWorkProcessedToCatalog,
@@ -23,6 +24,7 @@ from .metadata import (
 )
 from .processed import (
     ProcessedAuthor,
+    ProcessedBase,
     ProcessedEdition,
     ProcessedEditionToWorkMapping,
     ProcessedWork,
@@ -36,6 +38,7 @@ from .provenance import (
 
 __all__ = [
     "ISBN",
+    "AuthorIDs",
     "CatalogAuthor",
     "CatalogEdition",
     "CatalogWork",
@@ -54,6 +57,7 @@ __all__ = [
     "Nationality",
     # "WorkXGenre",
     "ProcessedAuthor",
+    "ProcessedBase",
     "ProcessedEdition",
     "ProcessedEditionToWorkMapping",
     "ProcessedWork",

@@ -1,18 +1,38 @@
 from ninja import NinjaAPI
 from ninja.errors import HttpError
 
-from books.models import ProcessedAuthor
+from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
 
 from .author_controller import AuthorController
+from .edition_controller import EditionController
 from .results import IdentifyResults
+from .work_controller import WorkController
 
 identitymapping_api = NinjaAPI()
 
 
-@identitymapping_api.put("authors", response=IdentifyResults)
+@identitymapping_api.post("authors", response=IdentifyResults)
 def map_authors(request):
     if ProcessedAuthor.objects.count() == 0:
         raise HttpError(404, "no author processed records exist")
 
     author_controller = AuthorController()
     return author_controller.identify_all()
+
+
+@identitymapping_api.post("works", response=IdentifyResults)
+def map_works(request):
+    if ProcessedWork.objects.count() == 0:
+        raise HttpError(404, "no work processed records exist")
+
+    work_controller = WorkController()
+    return work_controller.identify_all()
+
+
+@identitymapping_api.post("editions", response=IdentifyResults)
+def map_editions(request):
+    if ProcessedEdition.objects.count() == 0:
+        raise HttpError(404, "no editions processed records exist")
+
+    edition_controller = EditionController()
+    return edition_controller.identify_all()

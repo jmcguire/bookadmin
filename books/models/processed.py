@@ -4,44 +4,51 @@ from django.db import models
 # data from provenance is processed into the fields we understand and need
 # record title is a denormalized piece of data, just to give a human-readable title for our admin page
 
+# todo
+# make the data JSON fields validate against a schema
+# something like my own custom field,
+# datafield = SchemaJSONField[T: ProcessedCatalogType](schema: T)
 
-class ProcessedEdition(models.Model):
+
+class ProcessedBase(models.Model):
+    data = models.JSONField()
+    record_title = models.CharField(max_length=200)
+
+    class Meta:
+        abstract = True
+
+
+class ProcessedEdition(ProcessedBase):
     provenance_edition = models.OneToOneField(
         "books.ProvenanceEdition",
         primary_key=True,
         on_delete=models.PROTECT,
         related_name="processed",
     )
-    data = models.JSONField()
-    record_title = models.CharField(max_length=200)
 
     def __str__(self):
-        return f"{self.provenance_edition_id} {self.record_title}"
+        return f"{self.provenance_edition_id} -> {self.record_title}"
 
 
-class ProcessedWork(models.Model):
+class ProcessedWork(ProcessedBase):
     provenance_work = models.OneToOneField(
         "books.ProvenanceWork", primary_key=True, on_delete=models.PROTECT, related_name="processed"
     )
-    data = models.JSONField()
-    record_title = models.CharField(max_length=200)
 
     def __str__(self):
-        return f"{self.provenance_work_id} {self.record_title}"
+        return f"{self.provenance_work_id} -> {self.record_title}"
 
 
-class ProcessedAuthor(models.Model):
+class ProcessedAuthor(ProcessedBase):
     provenance_author = models.OneToOneField(
         "books.ProvenanceAuthor",
         primary_key=True,
         on_delete=models.PROTECT,
         related_name="processed",
     )
-    data = models.JSONField()
-    record_title = models.CharField(max_length=200)
 
     def __str__(self):
-        return f"{self.provenance_author_id} {self.record_title}"
+        return f"{self.provenance_author_id} -> {self.record_title}"
 
 
 class ProcessedEditionToWorkMapping(models.Model):

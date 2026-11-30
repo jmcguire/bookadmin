@@ -35,3 +35,15 @@ class ISBN(models.Model):
     # too complicated for our first pass
     isbn13 = models.CharField(primary_key=True)
     edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
+
+
+class AuthorIDs(models.Model):
+    external_id = models.CharField(max_length=200, primary_key=True)
+    catalog_author = models.ForeignKey(
+        "books.CatalogAuthor",
+        on_delete=models.PROTECT,
+        related_name="source_ids",
+    )
+
+    def __str__(self):
+        return f"{self.external_id} -> {self.catalog_author}"

@@ -1,7 +1,9 @@
+import re
 from abc import ABC, abstractmethod
-from datetime import datetime
+from datetime import date
 
 import isbnlib
+from ninja import Schema
 
 from books.common import CatalogType
 from books.models import (
@@ -126,7 +128,8 @@ class ProcessAuthor(ProcessCatalogType):
 
         ProcessedAuthor.objects.update_or_create(
             provenance_author=provenance,
-            defaults={"data": data.model_dump(), "record_title": data.name},
+            data=data.model_dump(),
+            record_title=data.name,
         )
 
         return True
@@ -159,8 +162,7 @@ class ProcessAuthor(ProcessCatalogType):
         author.bio = author_json.get("bio", "")
 
         try:
-            date_obj = datetime.strptime(author_json["birth_date"], "%d %B %Y")
-            author.birthday = date_obj.strftime("%Y-%m-%d")
+            author.birthday = date.strptime(author_json["birth_date"], "%d %B %Y").isoformat()
             # todo birth_date is sometimes just a year
             # need a second column birthyear
         except KeyError, IndexError, TypeError, ValueError:
@@ -171,8 +173,7 @@ class ProcessAuthor(ProcessCatalogType):
         author.century_active = None
 
         try:
-            date_obj = datetime.strptime(author_json["death_date"], "%d %B %Y")
-            author.deathday = date_obj.strftime("%Y-%m-%d")
+            author.deathday = date.strptime(author_json["death_date"], "%d %B %Y").isoformat()
         except KeyError, IndexError, TypeError, ValueError:
             pass
 
@@ -296,15 +297,16 @@ class ProcessWork(ProcessCatalogType):
             return None
 
         try:
-            if work_json["description"]["type"] == "/type/text":
-                work.description = work_json["description"]["value"]
-        except KeyError, IndexError, TypeError:
+            threedates: ThreeDates = get_three_dates(work_json["first_publish_date"])
+            work.first_published_date = threedates.thedate
+            work.first_published_year = threedates.year
+            work.first_published_century = threedates.century
+        except KeyError:
             pass
 
         try:
-            year = work_json["first_publish_date"][-4:]
-            if len(year) == 4 and year.isdigit():
-                work.year_first_published = year
+            if work_json["description"]["type"] == "/type/text":
+                work.description = work_json["description"]["value"]
         except KeyError, IndexError, TypeError:
             pass
 
@@ -315,3 +317,69 @@ class ProcessWork(ProcessCatalogType):
             pass
 
         return work
+
+
+class ThreeDates(Schema):
+    thedate: str | None = None
+    year: int | None = None
+    century: int | None = None
+
+
+# these patterns correctly interpret 91% of works.first_published_date
+# (and they're in order of frequency)
+# of what's left, just getting a year is fine for openlibrary
+
+DATE_FORMATS = [
+    "%B %D, %Y",
+    "%B %d, %Y",
+    "%B %Y",
+    "%b %D, %Y",
+    "%b %d, %Y",
+    "%b %Y",
+    "%B, %Y",
+    "%d/%m/%Y",
+]
+
+
+def get_three_dates(mydate: str) -> ThreeDates:
+    first_published_date: date | None = None
+    for date_format in DATE_FORMATS:
+        try:
+            first_published_date = date.strptime(mydate, date_format)
+            return ThreeDates(
+                thedate=first_published_date.isoformat(),
+                year=first_published_date.year,
+                century=(first_published_date.year // 100) + 1,
+            )
+        except ValueError:
+            continue
+
+    match = re.search(r"\b\d{4}\b", mydate)
+    if match:
+        year = int(match.group())
+        return ThreeDates(
+            thedate=None,
+            year=year,
+            century=(year // 100) + 1,
+        )
+
+    return ThreeDates(
+        thedate=None,
+        year=None,
+        century=None,
+    )
+
+
+# relevant strptime format codes
+#
+# %d: Day of the month, zero-padded (01, 02)
+# %-d: Day of the month, no zero-padding (1, 2)
+#
+# %b: Abbreviated month name (Jan, Feb)
+# %B: Full month name (January, February)
+# %m: Month as zero-padded decimal (01, 02)
+# %-m: Month as decimal number (1, 2)
+#
+# %y: Year without century, zero-padded (99, 00)
+# %-y: Year without century, no zero-padding (0, 99)
+# %Y: Year with century (2000, 1999)

@@ -7,6 +7,14 @@ from books.models import CatalogWork
 class WorkAdmin(admin.ModelAdmin):
     search_fields = ["title"]
     readonly_fields = [
+        "title",
+        "author",
+        "description",
+        "language",
+        "first_published_date",
+        "first_published_year",
+        "first_published_century",
+        "default_cover",
         "created_at",
         "updated_at",
     ]
@@ -20,7 +28,9 @@ class WorkAdmin(admin.ModelAdmin):
                     "author",
                     "description",
                     "language",
-                    "year_first_published",
+                    "first_published_date",
+                    "first_published_year",
+                    "first_published_century",
                     "default_cover",
                 )
             },

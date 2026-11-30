@@ -27,6 +27,9 @@ identity finds or create catalog entries based on fundamental identifiers
 decision is filling in the non-fundamental identifiers, or improving the existing ones
 (which shouldn't break any existing mapping, like turning "A. Smith" into "Adam Smith")
 
+i should bootstrap the database with properly formatted author records
+so the author import has something to build on
+
 # authors:
 
 when matching names, need to be unicode aware, and standardize the strings
@@ -37,6 +40,11 @@ which would capture "correct name" (Anne Brontë) and "anglicized name" (Anne Br
 there is two problems we're solving here:
 - type 1: combining multiple authors into one. easier
 - type 2: splitting one author into many. much much much more difficult
+
+after the mapping, handle authors who don't match to anything, like 
+  "name": "Handwriting Line Paper",
+  "key": "/authors/OL10025969A"
+hide them? flag for review?
 
 ## type 1
 
@@ -73,7 +81,9 @@ keep it as one "author" but identify it to the user as a "probably bad data, ver
 
 # works
 
-i'd just keep them the same
+i'd just keep them the same?
+that only makes sense for a single provenance, but across multiple i need to match
+just like author, match on title and publication year
 
 decisions:
 work can take their title from the most common title of all the editions

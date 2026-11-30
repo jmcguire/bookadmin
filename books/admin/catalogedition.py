@@ -9,6 +9,13 @@ class EditionAdmin(admin.ModelAdmin):
     readonly_fields = [
         "created_at",
         "updated_at",
+        "description",
+        "translator",
+        "introduction_by",
+        "default_cover",
+        "publisher",
+        "pages",
+        "language",
     ]
     empty_value_display = "(not generated yet)"
     fieldsets = (
