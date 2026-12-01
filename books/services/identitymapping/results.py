@@ -16,6 +16,6 @@ class IdentifyResult(StrEnum):
     new_to_existing = auto()
     new_to_new = auto()
     existing_to_existing = auto()
-    existing_to_new = auto()  # todo does this ever happen? no.
+    existing_to_new = auto()  # todo does this ever happen? yes.
     existing_manual_override = auto()
     error = auto()

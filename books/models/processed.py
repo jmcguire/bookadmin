@@ -29,6 +29,11 @@ class ProcessedEdition(ProcessedBase):
     def __str__(self):
         return f"{self.provenance_edition_id} -> {self.record_title}"
 
+    def get_isbns(self) -> list[str]:
+        if "identifiers" in self.data:
+            return self.data["identifiers"].get("isbn13", [])
+        return []
+
 
 class ProcessedWork(ProcessedBase):
     provenance_work = models.OneToOneField(

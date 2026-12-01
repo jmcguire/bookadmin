@@ -7,7 +7,10 @@ from django.db import models
 
 class IdentityMappingEditionProcessedToCatalog(models.Model):
     processed_edition = models.OneToOneField(
-        "books.ProcessedEdition", on_delete=models.CASCADE, primary_key=True
+        "books.ProcessedEdition",
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="identity",
     )
     catalog_edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
     manual_override = models.BooleanField(default=False)
@@ -15,7 +18,7 @@ class IdentityMappingEditionProcessedToCatalog(models.Model):
 
 class IdentityMappingWorkProcessedToCatalog(models.Model):
     processed_work = models.OneToOneField(
-        "books.ProcessedWork", on_delete=models.CASCADE, primary_key=True
+        "books.ProcessedWork", on_delete=models.CASCADE, primary_key=True, related_name="identity"
     )
     catalog_work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
     manual_override = models.BooleanField(default=False)
@@ -23,7 +26,7 @@ class IdentityMappingWorkProcessedToCatalog(models.Model):
 
 class IdentityMappingAuthorProcessedToCatalog(models.Model):
     processed_author = models.OneToOneField(
-        "books.ProcessedAuthor", on_delete=models.CASCADE, primary_key=True
+        "books.ProcessedAuthor", on_delete=models.CASCADE, primary_key=True, related_name="identity"
     )
     catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
     manual_override = models.BooleanField(default=False)
@@ -33,8 +36,10 @@ class ISBN(models.Model):
     # maybe later change this to allow different identifier types
     # like "type" and "value"
     # too complicated for our first pass
-    isbn13 = models.CharField(primary_key=True)
-    edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
+    isbn13 = models.CharField(max_length=200, primary_key=True)
+    catalog_edition = models.ForeignKey(
+        "books.CatalogEdition", on_delete=models.PROTECT, related_name="isbns"
+    )
 
 
 class AuthorIDs(models.Model):

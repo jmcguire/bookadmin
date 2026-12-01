@@ -41,5 +41,5 @@ class ProcessedEditionData(ProcessedCatalogType):
     pages: int | None = None
     work: str = ""
     language: str = ""
-    identifiers: dict = {}
+    identifiers: dict[str, list[str]] = {}
     subtitle: str = ""

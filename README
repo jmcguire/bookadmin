@@ -27,6 +27,16 @@ it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 5 things -> i refactor the code into generic methods
 - if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code than i save
 
+# short todo
+
+better django admin pages
+logging
+unit tests
+decisioning
+frontend: admin cards
+more robust pipeline
+language
+overrides
 
 # uv notes
 
@@ -88,14 +98,15 @@ http post localhost:8000/books/api/imports/files/editions.txt.gz/import
 
 http get localhost:8000/books/api/process/stats
 
-http put localhost:8000/books/api/process/process/import/1
-http put localhost:8000/books/api/process/process/import/2
-http put localhost:8000/books/api/process/process/import/3
+http post localhost:8000/books/api/process/process/import/1
+http post localhost:8000/books/api/process/process/import/2
+http post localhost:8000/books/api/process/process/import/3
 
 http get localhost:8000/books/api/process/stats
 
 http post localhost:8000/books/api/identitymapping/authors 
-http post localhost:8000/books/api/identitymapping/works 
+http post localhost:8000/books/api/identitymapping/works
+http post localhost:8000/books/api/identitymapping/editions
 ```
 
 notify mac at the end of a long running command, only for iterm2

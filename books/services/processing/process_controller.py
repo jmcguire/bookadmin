@@ -14,13 +14,13 @@ from books.models import (
     ProvenanceEdition,
     ProvenanceWork,
 )
-
-from .processed_data_schemas import (
+from books.models.processed_data_schemas import (
     ProcessedAuthorData,
     ProcessedCatalogType,
     ProcessedEditionData,
     ProcessedWorkData,
 )
+
 from .results import ProcessingStats
 
 
@@ -104,13 +104,21 @@ class Process:
         return stats
 
     def from_single(self, catalogtype: CatalogType, id: int) -> ProcessingStats:
+        result = False
         match catalogtype:
             case CatalogType.AUTHOR:
-                return self.process_author.process(id)
+                result = self.process_author.process(id)
             case CatalogType.WORK:
-                return self.process_work.process(id)
+                result = self.process_work.process(id)
             case CatalogType.EDITION:
-                return self.process_edition.process(id)
+                result = self.process_edition.process(id)
+
+        stats = ProcessingStats()
+        if result:
+            stats.success += 1
+        else:
+            stats.failure += 1
+        return stats
 
 
 class ProcessAuthor(ProcessCatalogType):
@@ -128,8 +136,10 @@ class ProcessAuthor(ProcessCatalogType):
 
         ProcessedAuthor.objects.update_or_create(
             provenance_author=provenance,
-            data=data.model_dump(),
-            record_title=data.name,
+            defaults={
+                "data": data.model_dump(),
+                "record_title": data.name,
+            },
         )
 
         return True
@@ -151,7 +161,7 @@ class ProcessAuthor(ProcessCatalogType):
         if "," in author.name:
             author.family_name, author.given_name = author.name.split(",", 1)
         elif " " in author.name:
-            author.family_name, author.given_name = author.name.split(" ", 1)
+            author.given_name, author.family_name = author.name.split(" ", 1)
         else:
             author.family_name = author.name
             author.given_name = ""
@@ -222,7 +232,11 @@ class ProcessEdition(ProcessCatalogType):
         except KeyError, IndexError, TypeError:
             pass
 
-        edition.year_published = edition_json.get("publish_date", None)
+        try:
+            threedates: ThreeDates = get_three_dates(edition_json["publish_date"])
+            edition.year_published = threedates.year
+        except KeyError:
+            pass
 
         edition.publisher = edition_json.get("publishers", [""])[0]
         # todo is this ever multiple?
@@ -238,17 +252,18 @@ class ProcessEdition(ProcessCatalogType):
         try:
             edition.work = edition_json["works"][0]["key"]
             # for the edition-to-work table
+            # todo, will this be multiple?
         except KeyError, IndexError, TypeError:
             pass
 
-        edition.identifiers["isbn_13"] = []
-        if edition_json.get("isbn_13", None):
-            edition.identifiers["isbn_13"].extend(edition_json["isbn_13"])
-        if edition_json.get("isbn", None):
+        edition.identifiers["isbn13"] = []
+        if "isbn13" in edition_json:
+            edition.identifiers["isbn13"].extend(edition_json["isbn13"])
+        if "isbn" in edition_json:
             isbns = [isbnlib.to_isbn13(isbn) for isbn in edition_json["isbn"]]
-        if edition_json.get("identifiers", None):
-            edition.identifiers.update(edition_json["identifiers"])
             edition.identifiers["isbn_13"].extend(isbns)
+        if "identifiers" in edition_json:
+            edition.identifiers.update(edition_json["identifiers"])
 
         # other fields to consider later
         # edition_json["full_title"]
@@ -312,6 +327,12 @@ class ProcessWork(ProcessCatalogType):
 
         try:
             if work_json["authors"][0]["type"]["key"] == "/type/author_role":
+                work.author_id = work_json["authors"][0]["author"]["key"]
+        except KeyError, IndexError, TypeError:
+            pass
+
+        try:
+            if work_json["authors"][0]["type"] == "/type/author_role":
                 work.author_id = work_json["authors"][0]["author"]["key"]
         except KeyError, IndexError, TypeError:
             pass

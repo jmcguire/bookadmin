@@ -87,7 +87,6 @@ class WorkController(IdentityController[ProcessedWork]):
             # just keep the existing mapping
             return IdentifyResult.existing_to_existing
         else:
-            print("trying to match " + process_record.data["author_id"])
             author = AuthorIDs.objects.get(pk=process_record.data["author_id"])
 
             catalog_work = CatalogWork.objects.create(
