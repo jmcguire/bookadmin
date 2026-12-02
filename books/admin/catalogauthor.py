@@ -5,7 +5,14 @@ from books.models import CatalogAuthor
 
 @admin.register(CatalogAuthor)
 class AuthorAdmin(admin.ModelAdmin):
-    search_fields = ["given_name", "family_name"]
+    # listing display
+
+    list_display = ["id", "sort_name", "birthyear"]
+    list_display_links = ["id", "sort_name"]
+    search_fields = ["sort_name"]
+
+    # record display
+
     readonly_fields = [
         "sort_name",
         "print_name",
@@ -23,7 +30,7 @@ class AuthorAdmin(admin.ModelAdmin):
         "deathyear",
         "century_active",
     ]
-    empty_value_display = "(not generated yet)"
+    empty_value_display = ""
     fieldsets = (
         (
             None,

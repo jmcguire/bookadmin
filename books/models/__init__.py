@@ -8,19 +8,17 @@ from .decisions import (
 from .identity import (
     ISBN,
     AuthorIDs,
-    IdentityMappingAuthorProcessedToCatalog,
-    IdentityMappingEditionProcessedToCatalog,
-    IdentityMappingWorkProcessedToCatalog,
+    IdentityMappingAuthor,
+    IdentityMappingEdition,
+    IdentityMappingWork,
 )
 from .metadata import (
-    # AuthorXMovement,
     Cover,
     # Genre,
     Language,
     # Movement,
     Nationality,
     Publisher,
-    # WorkXGenre,
 )
 from .processed import (
     ProcessedAuthor,
@@ -49,9 +47,9 @@ __all__ = [
     "DecisionEditionToWork",
     "DecisionWork",
     # "Genre",
-    "IdentityMappingAuthorProcessedToCatalog",
-    "IdentityMappingEditionProcessedToCatalog",
-    "IdentityMappingWorkProcessedToCatalog",
+    "IdentityMappingAuthor",
+    "IdentityMappingEdition",
+    "IdentityMappingWork",
     "Language",
     # "Movement",
     "Nationality",

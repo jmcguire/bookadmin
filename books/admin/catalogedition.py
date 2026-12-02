@@ -5,7 +5,18 @@ from books.models import CatalogEdition
 
 @admin.register(CatalogEdition)
 class EditionAdmin(admin.ModelAdmin):
+    # listing display
+
+    list_display = ["id", "title", "year_published", "work_name"]
+    list_display_links = ["id", "title"]
     search_fields = ["title"]
+
+    @admin.display(description="Work")
+    def work_name(self, obj):
+        return obj.work.title
+
+    # record display
+
     readonly_fields = [
         "created_at",
         "updated_at",
@@ -16,8 +27,10 @@ class EditionAdmin(admin.ModelAdmin):
         "publisher",
         "pages",
         "language",
+        "title",
+        "year_published",
     ]
-    empty_value_display = "(not generated yet)"
+    empty_value_display = ""
     fieldsets = (
         (
             None,

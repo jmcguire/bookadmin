@@ -37,6 +37,10 @@ class CatalogEdition(TimeStampedFieldsMixin):
     def __str__(self):
         return f"{self.id} {self.title}"
 
+    class Meta:
+        verbose_name = "Catalog Edition"
+        verbose_name_plural = "Catalog Editions"
+
 
 # a piece of intellectual property
 class CatalogWork(TimeStampedFieldsMixin):
@@ -56,6 +60,10 @@ class CatalogWork(TimeStampedFieldsMixin):
 
     def __str__(self):
         return f"{self.id} {self.title}"
+
+    class Meta:
+        verbose_name = "Catalog Work"
+        verbose_name_plural = "Catalog Works"
 
 
 class CatalogAuthor(TimeStampedFieldsMixin):
@@ -90,3 +98,7 @@ class CatalogAuthor(TimeStampedFieldsMixin):
 
     def __str__(self):
         return f"{self.id} {self.print_name}"
+
+    class Meta:
+        verbose_name = "Catalog Author"
+        verbose_name_plural = "Catalog Authors"

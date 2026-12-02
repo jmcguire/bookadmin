@@ -6,13 +6,13 @@ from django.utils.html import format_html
 from books.models import (
     ProcessedAuthor,
     ProcessedEdition,
-    ProcessedEditionToWorkMapping,
     ProcessedWork,
 )
 
 
 @admin.register(ProcessedAuthor)
 class ProcessedAuthorAdmin(admin.ModelAdmin):
+    search_fields = ["provenance_author", "record_title"]
     readonly_fields = ["provenance_author", "record_title", "pretty_data"]
     exclude = ["data"]
 
@@ -26,6 +26,7 @@ class ProcessedAuthorAdmin(admin.ModelAdmin):
 
 @admin.register(ProcessedEdition)
 class ProcessedEditionAdmin(admin.ModelAdmin):
+    search_fields = ["provenance_edition", "record_title"]
     readonly_fields = ["provenance_edition", "record_title", "pretty_data"]
     exclude = ["data"]
 
@@ -39,6 +40,7 @@ class ProcessedEditionAdmin(admin.ModelAdmin):
 
 @admin.register(ProcessedWork)
 class ProcessedWorkAdmin(admin.ModelAdmin):
+    search_fields = ["provenance_work", "record_title"]
     readonly_fields = ["provenance_work", "record_title", "pretty_data"]
     exclude = ["data"]
 
@@ -48,13 +50,3 @@ class ProcessedWorkAdmin(admin.ModelAdmin):
             "<pre style='white-space: pre-wrap'>{}</pre>",
             json.dumps(obj.data, indent=2, ensure_ascii=False),
         )
-
-
-@admin.register(ProcessedEditionToWorkMapping)
-class ProcessedEditionToWorkMappingAdmin(admin.ModelAdmin):
-    readonly_fields = [
-        "provenance_edition_external_id",
-        "provenance_work_external_id",
-        "processed_edition",
-        "processed_work",
-    ]

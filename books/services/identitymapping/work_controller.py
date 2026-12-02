@@ -8,7 +8,7 @@ from django.db.models.functions import Lower, StrIndex
 from books.models import (
     AuthorIDs,
     CatalogWork,
-    IdentityMappingWorkProcessedToCatalog,
+    IdentityMappingWork,
     ProcessedWork,
 )
 
@@ -35,9 +35,7 @@ class WorkController(IdentityController[ProcessedWork]):
         return results
 
     def identify_single(self, process_record: ProcessedWork) -> IdentifyResult:
-        identitymap = IdentityMappingWorkProcessedToCatalog.objects.filter(
-            processed_work=process_record
-        ).first()
+        identitymap = IdentityMappingWork.objects.filter(processed_work=process_record).first()
         if identitymap and identitymap.manual_override:
             return IdentifyResult.existing_manual_override
 
@@ -99,7 +97,7 @@ class WorkController(IdentityController[ProcessedWork]):
                 language=None,  # process_record.data["language"],
             )
 
-            IdentityMappingWorkProcessedToCatalog.objects.create(
+            IdentityMappingWork.objects.create(
                 processed_work=process_record,
                 catalog_work=catalog_work,
             )
@@ -108,7 +106,7 @@ class WorkController(IdentityController[ProcessedWork]):
     def _handle_match(
         self,
         process_record: ProcessedWork,
-        identitymap: IdentityMappingWorkProcessedToCatalog | None,
+        identitymap: IdentityMappingWork | None,
         work: CatalogWork,
     ) -> IdentifyResult:
         if identitymap:
@@ -116,7 +114,7 @@ class WorkController(IdentityController[ProcessedWork]):
             identitymap.save()
             return IdentifyResult.existing_to_existing
         else:
-            IdentityMappingWorkProcessedToCatalog.objects.create(
+            IdentityMappingWork.objects.create(
                 processed_work=process_record,
                 catalog_work=work,
             )

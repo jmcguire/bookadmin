@@ -27,12 +27,17 @@ class ProcessedEdition(ProcessedBase):
     )
 
     def __str__(self):
-        return f"{self.provenance_edition_id} -> {self.record_title}"
+        title = self.record_title[:50] + "..." if len(self.record_title) > 50 else self.record_title
+        return f"{self.provenance_edition_id} → {title}"
 
     def get_isbns(self) -> list[str]:
         if "identifiers" in self.data:
             return self.data["identifiers"].get("isbn13", [])
         return []
+
+    class Meta:
+        verbose_name = "Processed Edition"
+        verbose_name_plural = "Processed Editions"
 
 
 class ProcessedWork(ProcessedBase):
@@ -41,7 +46,12 @@ class ProcessedWork(ProcessedBase):
     )
 
     def __str__(self):
-        return f"{self.provenance_work_id} -> {self.record_title}"
+        title = self.record_title[:50] + "..." if len(self.record_title) > 50 else self.record_title
+        return f"{self.provenance_work_id} → {title}"
+
+    class Meta:
+        verbose_name = "Processed Work"
+        verbose_name_plural = "Processed Works"
 
 
 class ProcessedAuthor(ProcessedBase):
@@ -53,7 +63,11 @@ class ProcessedAuthor(ProcessedBase):
     )
 
     def __str__(self):
-        return f"{self.provenance_author_id} -> {self.record_title}"
+        return f"{self.provenance_author_id} → {self.record_title}"
+
+    class Meta:
+        verbose_name = "Processed Author"
+        verbose_name_plural = "Processed Authors"
 
 
 class ProcessedEditionToWorkMapping(models.Model):

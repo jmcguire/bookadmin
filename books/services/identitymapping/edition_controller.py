@@ -10,7 +10,7 @@ from books.models import (
     ISBN,
     AuthorIDs,
     CatalogEdition,
-    IdentityMappingEditionProcessedToCatalog,
+    IdentityMappingEdition,
     ProcessedEdition,
     ProvenanceWork,
 )
@@ -60,7 +60,7 @@ class EditionController(IdentityController[ProcessedEdition]):
         return results
 
     def identify_single(self, process_record: ProcessedEdition) -> IdentifyResult:
-        identitymap = IdentityMappingEditionProcessedToCatalog.objects.filter(
+        identitymap = IdentityMappingEdition.objects.filter(
             processed_edition=process_record
         ).first()
         if identitymap and identitymap.manual_override:
@@ -77,7 +77,7 @@ class EditionController(IdentityController[ProcessedEdition]):
     def _identify_single_with_isbn(
         self,
         process_record: ProcessedEdition,
-        identitymap: IdentityMappingEditionProcessedToCatalog | None,
+        identitymap: IdentityMappingEdition | None,
         isbns: list[str],
     ) -> IdentifyResult:
         print(" with isbn")
@@ -89,7 +89,7 @@ class EditionController(IdentityController[ProcessedEdition]):
                     identitymap.save()
                     return IdentifyResult.existing_to_existing
                 else:
-                    IdentityMappingEditionProcessedToCatalog.objects.create(
+                    IdentityMappingEdition.objects.create(
                         processed_edition=process_record,
                         catalog_edition=isbnobj.catalog_edition,
                     )
@@ -116,7 +116,7 @@ class EditionController(IdentityController[ProcessedEdition]):
             identitymap.save()
             return IdentifyResult.existing_to_new
         else:
-            IdentityMappingEditionProcessedToCatalog.objects.create(
+            IdentityMappingEdition.objects.create(
                 processed_edition=process_record,
                 catalog_edition=catalog_edition,
             )
@@ -125,7 +125,7 @@ class EditionController(IdentityController[ProcessedEdition]):
     def _identify_single_with_no_isbn(
         self,
         process_record: ProcessedEdition,
-        identitymap: IdentityMappingEditionProcessedToCatalog | None,
+        identitymap: IdentityMappingEdition | None,
     ) -> IdentifyResult:
         print(" no isbn")
         # todo:
@@ -151,7 +151,7 @@ class EditionController(IdentityController[ProcessedEdition]):
                 identitymap.save()
                 return IdentifyResult.existing_to_new
             else:
-                IdentityMappingEditionProcessedToCatalog.objects.create(
+                IdentityMappingEdition.objects.create(
                     processed_edition=process_record,
                     catalog_edition=perfect_match,
                 )
@@ -184,7 +184,7 @@ class EditionController(IdentityController[ProcessedEdition]):
                 identitymap.save()
                 return IdentifyResult.existing_to_new
             else:
-                IdentityMappingEditionProcessedToCatalog.objects.create(
+                IdentityMappingEdition.objects.create(
                     processed_edition=process_record,
                     catalog_edition=best_match,
                 )
@@ -208,7 +208,7 @@ class EditionController(IdentityController[ProcessedEdition]):
             work=work,
             language=None,
         )
-        IdentityMappingEditionProcessedToCatalog.objects.create(
+        IdentityMappingEdition.objects.create(
             processed_edition=process_record,
             catalog_edition=catalog_edition,
         )
@@ -219,5 +219,5 @@ class EditionController(IdentityController[ProcessedEdition]):
     def add_isbns(self, process_record: ProcessedEdition, catalog_edition: CatalogEdition):
         for isbn13 in process_record.get_isbns():
             ISBN.objects.update_or_create(
-                isbn13=isbn13, default={"catalog_edition": catalog_edition}
+                isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )

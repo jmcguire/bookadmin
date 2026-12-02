@@ -7,7 +7,7 @@ from django.db.models.functions import Length
 from books.models import (
     AuthorIDs,
     CatalogAuthor,
-    IdentityMappingAuthorProcessedToCatalog,
+    IdentityMappingAuthor,
     ProcessedAuthor,
 )
 
@@ -34,9 +34,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
         return results
 
     def identify_single(self, process_record: ProcessedAuthor) -> IdentifyResult:
-        identitymap = IdentityMappingAuthorProcessedToCatalog.objects.filter(
-            processed_author=process_record
-        ).first()
+        identitymap = IdentityMappingAuthor.objects.filter(processed_author=process_record).first()
         if identitymap and identitymap.manual_override:
             return IdentifyResult.existing_manual_override
 
@@ -69,7 +67,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
                         identitymap.save()
                         return IdentifyResult.existing_to_existing
                     else:
-                        IdentityMappingAuthorProcessedToCatalog.objects.create(
+                        IdentityMappingAuthor.objects.create(
                             processed_author=process_record,
                             catalog_author=catalog_author,
                         )
@@ -90,7 +88,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
                     identitymap.save()
                     return IdentifyResult.existing_to_existing
                 else:
-                    IdentityMappingAuthorProcessedToCatalog.objects.create(
+                    IdentityMappingAuthor.objects.create(
                         processed_author=process_record,
                         catalog_author=best_choice,
                     )
@@ -111,7 +109,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
                 century_active=process_record.data["century_active"],
             )
 
-            IdentityMappingAuthorProcessedToCatalog.objects.create(
+            IdentityMappingAuthor.objects.create(
                 processed_author=process_record,
                 catalog_author=catalog_author,
             )

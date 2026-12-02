@@ -29,10 +29,10 @@ it's a smnall thing, but what's killing me is that i have three basic data types
 
 # short todo
 
-better django admin pages
 logging
 unit tests
 decisioning
+fix api urls
 frontend: admin cards
 more robust pipeline
 language

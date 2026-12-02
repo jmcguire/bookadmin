@@ -5,7 +5,23 @@ from books.models import CatalogWork
 
 @admin.register(CatalogWork)
 class WorkAdmin(admin.ModelAdmin):
+    # listing display
+
+    list_display = [
+        "id",
+        "title",
+        "author_name",
+        "first_published_year",
+    ]
+    list_display_links = ["id", "title"]
     search_fields = ["title"]
+
+    @admin.display(description="Author")
+    def author_name(self, obj):
+        return obj.author.sort_name
+
+    # record display
+
     readonly_fields = [
         "title",
         "author",
@@ -18,7 +34,7 @@ class WorkAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
     ]
-    empty_value_display = "(not generated yet)"
+    empty_value_display = ""
     fieldsets = (
         (
             None,

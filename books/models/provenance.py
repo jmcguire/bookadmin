@@ -43,6 +43,9 @@ class ProvenanceEdition(ProvenanceFieldsMixin):
             )
         ]
 
+        verbose_name = "Provenance Edition"
+        verbose_name_plural = "Provenance Editions"
+
 
 class ProvenanceWork(ProvenanceFieldsMixin):
     provenance_import = models.ForeignKey(
@@ -60,6 +63,9 @@ class ProvenanceWork(ProvenanceFieldsMixin):
             )
         ]
 
+        verbose_name = "Provenance Work"
+        verbose_name_plural = "Provenance Works"
+
 
 class ProvenanceAuthor(ProvenanceFieldsMixin):
     provenance_import = models.ForeignKey(
@@ -76,6 +82,9 @@ class ProvenanceAuthor(ProvenanceFieldsMixin):
                 name="unique_provenance_author_external_id_and_revision",
             )
         ]
+
+        verbose_name = "Provenance Author"
+        verbose_name_plural = "Provenance Authors"
 
 
 # often a bunch of import records come from a single batch
@@ -96,3 +105,7 @@ class ProvenanceImport(models.Model):
             "works": self.works.count(),
             "authors": self.authors.count(),
         }
+
+    class Meta:
+        verbose_name = "Provenance Import"
+        verbose_name_plural = "Provenance Imports"
