@@ -1,0 +1,1 @@
+/type/work	/works/OL157104W	20	2026-09-04T11:26:51.795361	{"title":"Жизнь и судьба","first_publish_date":"1980","key":"/works/OL157104W","authors":[{"author":{"key":"/authors/OL2962563A"},"type":{"key":"/type/author_role"}}],"type":{"key":"/type/work"},"latest_revision":20,"revision":20}

@@ -2,10 +2,12 @@ import csv
 import gzip
 import json
 from enum import IntEnum
+from pathlib import Path
 
 import structlog
 from django.conf import settings
 from django.db import DatabaseError, transaction
+from structlog.contextvars import bind_contextvars
 
 from books.models import (
     ProvenanceAuthor,
@@ -29,44 +31,67 @@ class OpenLibraryColumns(IntEnum):
 
 
 class FileImporterOpenLibrary(FileImporter):
-    def __init__(self, filename: str):
-        self.filename: str = filename
-        self.full_file_path = None
+    def __init__(self):
         self.contents: list = []
-        self.provider = "openlibrary"
+        self.provider: str = "openlibrary"  # todo: enum
         self.stats = FileImportStats()
+        self.filename: Path = ""
 
-    def check_file(self):
-        file = settings.DOWNLOAD_DIR / self.filename
-        file.resolve()
-        if settings.DOWNLOAD_DIR != file.parent:
+        bind_contextvars(provider=self.provider)
+
+    def load_file(self, filename: str):
+        directory = settings.DOWNLOAD_DIR.resolve()
+        file: Path = (directory / filename).resolve()
+
+        if file.parent != directory or not file.is_file():
             return False
 
-        if file.suffix != ".gz":
-            return False
-
-        self.full_file_path = file
         self.stats.size = file.stat().st_size
+
+        if file.suffix == ".gz":
+            self.contents = self._load_zipped_file(file)
+            if not self.contents:
+                logger.error("zipped file could not be loaded or was empty", file=file)
+                return False
+        else:
+            self.contents = self._load_unzipped_file(file)
+            if not self.contents:
+                logger.error("file could not be loaded or was empty", file=file)
+                return False
+
+        self.filename = file
+        self.stats.lines = len(self.contents)
         return True
 
-    def unzip_file(self):
-        if not self.full_file_path:
-            return False
-
-        with gzip.open(self.full_file_path, "rt", encoding="utf-8", newline="") as f:
-            reader = csv.reader(f, delimiter="\t")
+    def _load_unzipped_file(self, file: Path):
+        contents = []
+        with open(file, "rt", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
             for r in reader:
-                self.contents.append(
+                contents.append(
                     {
                         "type": r[OpenLibraryColumns.TYPE],
                         "data": json.loads(r[OpenLibraryColumns.JSON]),
                     }
                 )
 
-        self.stats.lines = len(self.contents)
-        return True
+        return contents
 
-    def load_file(self):
+    def _load_zipped_file(self, file: Path):
+        contents = []
+        with gzip.open(file, "rt", encoding="utf-8", newline="") as f:
+            reader = csv.reader(f, delimiter="\t")
+            for r in reader:
+                contents.append(
+                    {
+                        "type": r[OpenLibraryColumns.TYPE],
+                        "data": json.loads(r[OpenLibraryColumns.JSON]),
+                    }
+                )
+
+        return contents
+
+    def import_contents(self):
         if not self.contents:
             return False
 
@@ -77,8 +102,6 @@ class FileImporterOpenLibrary(FileImporter):
                 )
 
                 for lineno, content in enumerate(self.contents):
-                    # todo: only create if the external_id+revision doesn't already exist
-
                     if content["type"] == "/type/work":
                         ids = self.get_external_id_and_revision(content["data"])
                         if not ids:

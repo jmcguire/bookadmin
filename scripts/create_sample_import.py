@@ -25,9 +25,7 @@ def save(filename, records):
     with gzip.open(output / filename, "wt", encoding="utf-8") as f:
         for record in records:
             modified = record.get("last_modified", {})
-            modified = (
-                modified.get("value", "") if isinstance(modified, dict) else modified
-            )
+            modified = modified.get("value", "") if isinstance(modified, dict) else modified
             record_type = record.get("type", {}).get("key", "")
 
             row = [

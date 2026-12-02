@@ -10,19 +10,15 @@ class FileImporter(ABC):
     imp: ClassVar[ProvenanceImport | None] = None
 
     @abstractmethod
-    def __init__(self, filename: str):
+    def __init__(self):
         pass
 
     @abstractmethod
-    def check_file(self) -> bool:
+    def load_file(self, filename: str) -> bool:
         pass
 
     @abstractmethod
-    def unzip_file(self) -> bool:
-        pass
-
-    @abstractmethod
-    def load_file(self) -> bool:
+    def import_contents(self) -> bool:
         pass
 
     @abstractmethod

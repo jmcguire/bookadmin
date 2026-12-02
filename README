@@ -1,21 +1,43 @@
 
 https://docs.djangoproject.com/en/6.0/ref/models/fields
 https://django-ninja.dev/guide/
+https://peps.python.org/pep-0484/
 
-# opinions and notes
+
+# short todo, unordered
+
+unit tests
+decisioning
+fix apis: restful urls, better returning error http codes
+frontend: admin cards
+frontend: actions
+frontend: dashboard
+more robust pipeline, better result collecting, split authors v editions v works, can one exist without another?
+language identifiers
+genre
+multiple authors
+translators
+covers
+overrides
+there are some books in the medium import test that are already duplicates, investigate these
+import onix
+import marc
+import bookbrainz
+large import testing
+better typing with NewType helpers, union types, 
+
+# complaints
 
 django is very much 2000-era piece of software
 it works great with heirarchical inheritance and not great with traits or mixins (around models, it gets wordy)
 putting classnames in text to get around circular inheritance is a neat workaround but still a workaround
 pylance is a static analysis and doesn't understand dynamically generated variables and fns that django models have
-mypy is a static anlysis that can, with django-stubs
 chatgpt didn't know that that problem was coming, and initially recommended pylance without caveats
 uv doesn't seem much better than anything that came before it, but it is nice to not have to run venv all the time
 ruff is for formatting and removing unused imports
 this is a lot of workarounds for using a dynamic type checking language
 should've just used go
 i think all i want in life is go with native algebraic data types
-instal django-extensions to see a list of urls
 i miss Result<T, E>. it should be required by law
 chatgpt is poor at the "discovery" phase of ideation
 in wardly map terms, bad at the "explorers" phase, okay at the "settlers" phase, excellent at the "builders" phase
@@ -27,17 +49,20 @@ it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 5 things -> i refactor the code into generic methods
 - if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code than i save
 
-logging is with structlog and django-structlog, and rich for better exception printing on dev
+# django notes
 
-# short todo
+structlog and django-structlog for logging
+rich for better exception printing on dev
+install django-extensions to see a list of urls
+django-ninja for schemas
+ruff for linting
+mypy for static analysis typing that understands django
 
-unit tests
-decisioning
-fix apis: restful urls, better returning error http codes
-frontend: admin cards
-more robust pipeline
-language
-overrides
+# vs code notes
+
+use ruff to auto-format on save, and auto-sort imports
+
+Cmd-Shift-M to open "problems" panel
 
 # uv notes
 
@@ -133,12 +158,6 @@ mv ~/TOOBIGFile
 # and append TOOBIBG to the name
 ```
 
-# vs code notes
-
-use ruff to auto-format on save, and auto-sort imports
-
-Cmd-Shift-M to open "problems" panel
-
 # other book social site notes
 
 - **bookwyrm** too slow
@@ -147,10 +166,6 @@ Cmd-Shift-M to open "problems" panel
 - **goodreads** is amazon and abandoned
 
 # coding ideas
-
-i need to decide how i want to deal with all the classes that only exist to be serialized. doing asdf.__dict__ seems wonky, but maybe that's actually the best choice
-
-i need to decide how i want to handle abstract classes and object parameters
 
 future tables around interacting with a work
 
@@ -173,7 +188,7 @@ for ML, look at https://skeptric.com/book-ner-work-of-art/
 maybe train a classifier to extract author names from various text fields?
 maybe just look for all name-looking things as a "possible list"
 
-# ideas
+# bucket of ideas
 
 we have three types of stuff: authors, editions, works
 these are my three main "catalog types"

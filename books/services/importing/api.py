@@ -52,15 +52,12 @@ def get_files(request):
 @import_api.post("files/{filename}/import", response=FileImportResults)
 @bound_subroutine_name("api")
 def import_file(request, filename: str):
-    fileimporter: FileImporter = FileImporterOpenLibrary(filename)
+    fileimporter: FileImporter = FileImporterOpenLibrary()
 
-    if not fileimporter.check_file():
-        raise HttpError(400, "invalid file")
+    if not fileimporter.load_file(filename):
+        raise HttpError(400, "could not load file")
 
-    if not fileimporter.unzip_file():
-        raise HttpError(400, "file cannot be unzipped")
-
-    if not fileimporter.load_file():
+    if not fileimporter.import_contents():
         raise HttpError(400, "import failed")
 
     return FileImportResults(
