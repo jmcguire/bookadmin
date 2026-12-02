@@ -3,9 +3,10 @@ from abc import ABC, abstractmethod
 from datetime import date
 
 import isbnlib
+import structlog
 from ninja import Schema
 
-from books.common import CatalogType
+from books.common import CatalogType, bound_subroutine_name
 from books.models import (
     ProcessedAuthor,
     ProcessedEdition,
@@ -22,6 +23,8 @@ from books.models.processed_data_schemas import (
 )
 
 from .results import ProcessingStats
+
+logger = structlog.get_logger(__name__)
 
 
 class ProcessCatalogType(ABC):
@@ -128,10 +131,12 @@ class ProcessAuthor(ProcessCatalogType):
     def process(self, id: int) -> bool:
         provenance = ProvenanceAuthor.objects.get(pk=id)
         if not provenance:
+            logger.warning("author provenance not found", id=id)
             return False
 
         data = self.convert(provenance.unprocessed_data)
         if not data:
+            logger.warning("unable to convert author provenance data", id=id)
             return False
 
         ProcessedAuthor.objects.update_or_create(
@@ -200,10 +205,12 @@ class ProcessEdition(ProcessCatalogType):
     def process(self, id: int) -> bool:
         provenance = ProvenanceEdition.objects.get(pk=id)
         if not provenance:
+            logger.warning("edition provenance not found", id=id)
             return False
 
         data = self.convert(provenance.unprocessed_data)
         if not data:
+            logger.warning("unable to convert edition provenance data", id=id)
             return False
 
         ProcessedEdition.objects.update_or_create(
@@ -286,10 +293,12 @@ class ProcessWork(ProcessCatalogType):
     def process(self, id: int) -> bool:
         provenance = ProvenanceWork.objects.get(pk=id)
         if not provenance:
+            logger.warning("work provenance not found", id=id)
             return False
 
         data = self.convert(provenance.unprocessed_data)
         if not data:
+            logger.warning("unable to convert work provenance data", id=id)
             return False
 
         ProcessedWork.objects.update_or_create(

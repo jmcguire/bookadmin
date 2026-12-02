@@ -1,6 +1,7 @@
 import traceback
 from difflib import SequenceMatcher
 
+import structlog
 from django.db import DatabaseError
 from django.db.models import F, Q, Value
 from django.db.models.functions import Lower, StrIndex
@@ -17,6 +18,8 @@ from books.models import (
 
 from .identity_controller import IdentityController
 from .results import IdentifyResult, IdentifyResults
+
+logger = structlog.get_logger(__name__)
 
 
 class ISBNFoundMissing(Schema):
@@ -54,7 +57,7 @@ class EditionController(IdentityController[ProcessedEdition]):
                 field: str = result.name
                 setattr(results, field, getattr(results, field, 0) + 1)
             except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
-                traceback.print_exc()
+                logger.exception("identify work failed")
                 results.error += 1
 
         return results

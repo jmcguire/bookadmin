@@ -1,9 +1,12 @@
+import structlog
 from django.conf import settings
 from django.shortcuts import get_list_or_404, get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
 
-from ...models import ProvenanceImport
+from books.common import bound_subroutine_name
+from books.models import ProvenanceImport
+
 from .file_importer import FileImporter
 from .file_importer_open_library import FileImporterOpenLibrary
 from .results import FileImportResults, FileList, ImportsList, ProvenanceImportOut
@@ -12,18 +15,23 @@ import_api = NinjaAPI()
 
 
 @import_api.get("", response=ImportsList)
+@bound_subroutine_name("api")
 def get_imports(request):
     imports = get_list_or_404(ProvenanceImport)
+    logger = structlog.get_logger(__name__)
+    logger.info("get_imports", count=len(imports))
     return ImportsList(imports=imports)
 
 
 @import_api.get("import/{import_id}", response=ProvenanceImportOut)
+@bound_subroutine_name("api")
 def get_import(request, import_id: int):
     imp = get_object_or_404(ProvenanceImport, import_id)
     return imp
 
 
 @import_api.get("files", response=FileList)
+@bound_subroutine_name("api")
 def get_files(request):
     downloads = settings.DOWNLOAD_DIR
 
@@ -42,6 +50,7 @@ def get_files(request):
 
 
 @import_api.post("files/{filename}/import", response=FileImportResults)
+@bound_subroutine_name("api")
 def import_file(request, filename: str):
     fileimporter: FileImporter = FileImporterOpenLibrary(filename)
 

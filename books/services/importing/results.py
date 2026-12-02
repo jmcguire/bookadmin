@@ -1,16 +1,17 @@
-# todo when is __init__ to big?
 from ninja import ModelSchema, Schema
+from pydantic import BaseModel
 
 from books.models import ProvenanceImport
 
 
-class FileImportStats(Schema):
-    size: int
-    lines: int
-    success: int
-    failed: int
+class FileImportStats(BaseModel):
+    size: int = 0
+    lines: int = 0
+    success: int = 0
+    failed: int = 0
+    already_exists: int = 0
 
-    # eventually have detailed results: a success file and a failure file, that says precisely what succeeded and what failed and why
+    # todo eventually have detailed results: a success file and a failure file, that says precisely what succeeded and what failed and why
 
 
 class FileImportResults(Schema):

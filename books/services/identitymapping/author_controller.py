@@ -1,5 +1,6 @@
 import traceback
 
+import structlog
 from django.db import DatabaseError
 from django.db.models import Q
 from django.db.models.functions import Length
@@ -13,6 +14,8 @@ from books.models import (
 
 from .identity_controller import IdentityController
 from .results import IdentifyResult, IdentifyResults
+
+logger = structlog.get_logger(__name__)
 
 
 class AuthorController(IdentityController[ProcessedAuthor]):
@@ -28,7 +31,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
                 field = result.name
                 setattr(results, field, getattr(results, field) + 1)
             except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
-                traceback.print_exc()
+                logger.exception("identify work failed")
                 results.error += 1
 
         return results
