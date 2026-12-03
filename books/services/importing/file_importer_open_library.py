@@ -31,19 +31,20 @@ class OpenLibraryColumns(IntEnum):
 
 
 class FileImporterOpenLibrary(FileImporter):
-    def __init__(self):
+    def __init__(self) -> None:
         self.contents: list = []
         self.provider: str = "openlibrary"  # todo: enum
         self.stats = FileImportStats()
-        self.filename: Path = ""
+        self.filename: Path | None = None
 
         bind_contextvars(provider=self.provider)
 
-    def load_file(self, filename: str):
+    def load_file(self, provider: str, filename: str):
         directory = settings.DOWNLOAD_DIR.resolve()
-        file: Path = (directory / filename).resolve()
+        file: Path = (directory / provider / filename).resolve()
 
-        if file.parent != directory or not file.is_file():
+        if file.parent.parent != directory or not file.is_file():
+            logger.error("file in wrong directory", file=file)
             return False
 
         self.stats.size = file.stat().st_size

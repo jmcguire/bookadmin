@@ -1,6 +1,6 @@
 import structlog
 from django.conf import settings
-from django.shortcuts import get_list_or_404, get_object_or_404
+from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
 
@@ -9,6 +9,7 @@ from books.models import ProvenanceImport
 
 from .file_importer import FileImporter
 from .file_importer_open_library import FileImporterOpenLibrary
+from .file_list_controller import FileListController
 from .results import FileImportResults, FileList, ImportsList, ProvenanceImportOut
 
 import_api = NinjaAPI()
@@ -17,9 +18,14 @@ import_api = NinjaAPI()
 @import_api.get("", response=ImportsList)
 @bound_subroutine_name("api")
 def get_imports(request):
-    imports = get_list_or_404(ProvenanceImport)
+    imports = ProvenanceImport.objects.all()
+
     logger = structlog.get_logger(__name__)
     logger.info("get_imports", count=len(imports))
+
+    if not imports:
+        raise HttpError(404, "no imports found")
+
     return ImportsList(imports=imports)
 
 
@@ -33,28 +39,21 @@ def get_import(request, import_id: int):
 @import_api.get("files", response=FileList)
 @bound_subroutine_name("api")
 def get_files(request):
-    downloads = settings.DOWNLOAD_DIR
+    file_list_controller = FileListController()
+    files = file_list_controller.list_all()
 
-    imp_hash = {}
-    for imp in ProvenanceImport.objects.all():
-        imp_hash[imp.filename] = imp
-
-    files = []
-    for file in downloads.glob("*.gz"):
-        files.append({"file": file.name, "import": imp_hash.get(file, None)})
-
-    if not files:
+    if not files.files:
         raise HttpError(404, "no files found")
 
-    return FileList(files=files)
+    return files
 
 
-@import_api.post("files/{filename}/import", response=FileImportResults)
+@import_api.post("files/{provider}/{filename}", response=FileImportResults)
 @bound_subroutine_name("api")
-def import_file(request, filename: str):
+def import_file(request, provider: str, filename: str):
     fileimporter: FileImporter = FileImporterOpenLibrary()
 
-    if not fileimporter.load_file(filename):
+    if not fileimporter.load_file(provider, filename):
         raise HttpError(400, "could not load file")
 
     if not fileimporter.import_contents():

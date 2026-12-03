@@ -1,7 +1,14 @@
+from enum import StrEnum, auto
+
 from ninja import ModelSchema, Schema
 from pydantic import BaseModel
 
 from books.models import ProvenanceImport
+
+
+class FileProvider(StrEnum):
+    openlibrary = auto()
+    onix = auto()
 
 
 class FileImportStats(BaseModel):
@@ -20,8 +27,14 @@ class FileImportResults(Schema):
     import_stats: dict
 
 
+class FileListItem(Schema):
+    file: str
+    provider: FileProvider
+    imp: ProvenanceImportOut | None
+
+
 class FileList(Schema):
-    files: list
+    files: list[FileListItem]
 
 
 class ImportsList(Schema):

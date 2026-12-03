@@ -41,7 +41,8 @@ i think all i want in life is go with native algebraic data types
 i miss Result<T, E>. it should be required by law
 chatgpt is poor at the "discovery" phase of ideation
 in wardly map terms, bad at the "explorers" phase, okay at the "settlers" phase, excellent at the "builders" phase
-i keep finding great data sources that chatgpt never surfaced (ONIX), or did but discounted (MARC)
+i keep finding great data sources that chatgpt never surfaced, or did but discounted (MARC)
+i wish python had block scope
 
 it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 1 thing -> i write the code
@@ -53,7 +54,7 @@ it's a smnall thing, but what's killing me is that i have three basic data types
 
 structlog and django-structlog for logging
 rich for better exception printing on dev
-install django-extensions to see a list of urls
+django-extensions to see a list of urls
 django-ninja for schemas
 ruff for linting
 mypy for static analysis typing that understands django
@@ -76,7 +77,6 @@ don't touch pip or venv
 uv add DEPENDENCY
 uv add --dev DEPENDENCY
 uv remove DEPENDENCY
-uv run pytest
 
 uv run python manage.py runserver
 
@@ -86,7 +86,6 @@ uv run python manage.py check
 
 uv run python manage.py makemigrations APPNAME
 uv run python manage.py migrate
-uv run python manage.py test polls
 
 uv run pytest
 uv run python manage.py test
@@ -95,6 +94,8 @@ uv run python manage.py test
 uv run mypy books              # Type errors
 uv run ruff check books        # Lint errors
 uv run python manage.py check  # Django configuration/model errors
+
+uv run python manage.py show_urls
 ```
 
 when cloning this repo, initially run `uv sync`
@@ -154,9 +155,12 @@ cp TOOBIGFile ~
 git filter-repo --path TOOBIGFile --invert-paths --force
 git remote add origin git@github.com:jmcguire/bookadmin.git
 git push origin main
-mv ~/TOOBIGFile 
+mv ~/TOOBIGFile .
 # and append TOOBIBG to the name
 ```
+
+xmlstarlet is like jq
+`xmlstarlet sel -t -m "/ONIXMessage/Product/Title" -v "TitleText" -n onix_cup_hum_openlibrary.xml >onix_titles.txt`
 
 # other book social site notes
 

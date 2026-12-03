@@ -135,7 +135,7 @@ shared_processors = [
 
 structlog.configure(
     processors=[
-        *shared_processors,
+        *shared_processors,  # type: ignore
         structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
     ],
     logger_factory=structlog.stdlib.LoggerFactory(),
@@ -149,7 +149,7 @@ if sys.stdout.isatty():
     renderer = structlog.dev.ConsoleRenderer()
     exception_processors = []
 else:
-    renderer = structlog.processors.JSONRenderer()
+    renderer = structlog.processors.JSONRenderer()  # type: ignore
     exception_processors = [structlog.processors.format_exc_info]
 
 
