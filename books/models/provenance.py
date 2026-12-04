@@ -20,6 +20,7 @@ class ProvenanceFieldsMixin(models.Model):
     external_id = models.CharField(max_length=200)
     revision = models.CharField(max_length=200)
     unprocessed_data = models.JSONField()
+    # provider = models.CharField(max_length=20)
 
     objects = ProvenanceQuerySet.as_manager()
 

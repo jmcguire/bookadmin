@@ -10,6 +10,7 @@ dependencies = [
     "django-ninja>=1.8.0",
     "django-structlog>=11.0.0",
     "isbnlib>=3.10.14",
+    "lxml>=6.2.1",
     "psycopg[binary]>=3.3.6",
 ]
 
@@ -17,6 +18,7 @@ dependencies = [
 dev = [
     "django-extensions>=4.1",
     "django-stubs[compatible-mypy]>=6.1.2",
+    "lxml-stubs>=0.5.1",
     "pytest>=9.1.1",
     "pytest-django>=4.14.0",
     "rich>=15.0.0",

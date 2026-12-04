@@ -1,13 +1,11 @@
 import csv
-import gzip
 import json
 from enum import IntEnum
-from pathlib import Path
+from io import TextIOWrapper
+from typing import BinaryIO
 
 import structlog
-from django.conf import settings
-from django.db import DatabaseError, transaction
-from structlog.contextvars import bind_contextvars
+from django.db import DatabaseError, models, transaction
 
 from books.models import (
     ProvenanceAuthor,
@@ -17,7 +15,7 @@ from books.models import (
 )
 
 from .file_importer import FileImporter
-from .results import FileImportStats
+from .results import FileProvider
 
 logger = structlog.get_logger(__name__)
 
@@ -32,132 +30,67 @@ class OpenLibraryColumns(IntEnum):
 
 class FileImporterOpenLibrary(FileImporter):
     def __init__(self) -> None:
-        self.contents: list = []
-        self.provider: str = "openlibrary"  # todo: enum
-        self.stats = FileImportStats()
-        self.filename: Path | None = None
+        super().__init__(FileProvider.openlibrary)
 
-        bind_contextvars(provider=self.provider)
+    def _load_file_contents(self, f: BinaryIO) -> list:
+        reader = csv.reader(
+            TextIOWrapper(f, encoding="utf-8", newline=""), delimiter="\t", quoting=csv.QUOTE_NONE
+        )
 
-    def load_file(self, provider: str, filename: str):
-        directory = settings.DOWNLOAD_DIR.resolve()
-        file: Path = (directory / provider / filename).resolve()
+        return [
+            {
+                "type": r[OpenLibraryColumns.TYPE],
+                "data": json.loads(r[OpenLibraryColumns.JSON]),
+            }
+            for r in reader
+        ]
 
-        if file.parent.parent != directory or not file.is_file():
-            logger.error("file in wrong directory", file=file)
-            return False
-
-        self.stats.size = file.stat().st_size
-
-        if file.suffix == ".gz":
-            self.contents = self._load_zipped_file(file)
-            if not self.contents:
-                logger.error("zipped file could not be loaded or was empty", file=file)
-                return False
-        else:
-            self.contents = self._load_unzipped_file(file)
-            if not self.contents:
-                logger.error("file could not be loaded or was empty", file=file)
-                return False
-
-        self.filename = file
-        self.stats.lines = len(self.contents)
-        return True
-
-    def _load_unzipped_file(self, file: Path):
-        contents = []
-        with open(file, "rt", encoding="utf-8", newline="") as f:
-            reader = csv.reader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
-            for r in reader:
-                contents.append(
-                    {
-                        "type": r[OpenLibraryColumns.TYPE],
-                        "data": json.loads(r[OpenLibraryColumns.JSON]),
-                    }
-                )
-
-        return contents
-
-    def _load_zipped_file(self, file: Path):
-        contents = []
-        with gzip.open(file, "rt", encoding="utf-8", newline="") as f:
-            reader = csv.reader(f, delimiter="\t")
-            for r in reader:
-                contents.append(
-                    {
-                        "type": r[OpenLibraryColumns.TYPE],
-                        "data": json.loads(r[OpenLibraryColumns.JSON]),
-                    }
-                )
-
-        return contents
-
-    def import_contents(self):
+    def import_contents(self) -> bool:
         if not self.contents:
             return False
 
         try:
             with transaction.atomic():
                 imp = ProvenanceImport.objects.create(
-                    filename=self.filename, provider="openlibrary"
+                    filename=str(self.filename), provider=self.provider.value
                 )
 
                 for lineno, content in enumerate(self.contents):
-                    if content["type"] == "/type/work":
-                        ids = self.get_external_id_and_revision(content["data"])
-                        if not ids:
+                    external_id = content["data"].get("key", None)
+                    revision = content["data"].get("revision", None)
+
+                    if not external_id or not revision:
+                        logger.warning("cant find key or revision", line=lineno)
+                        self.stats.failed += 1
+                        continue
+
+                    category_model: type[models.Model]
+
+                    match content["type"]:
+                        case "/type/work":
+                            category_model = ProvenanceWork
+                        case "/type/edition":
+                            category_model = ProvenanceEdition
+                        case "/type/author":
+                            category_model = ProvenanceAuthor
+                        case _:
+                            logger.warning("unknown record type", type=content["type"], line=lineno)
                             self.stats.failed += 1
-                        elif ProvenanceWork.objects.filter(
-                            external_id=ids["external_id"], revision=ids["revision"]
-                        ).exists():
-                            self.stats.already_exists += 1
-                        else:
-                            self.stats.success += 1
+                            continue
 
-                            ProvenanceWork.objects.create(
-                                external_id=ids["external_id"],
-                                revision=ids["revision"],
-                                unprocessed_data=content["data"],
-                                provenance_import=imp,
-                            )
+                    if category_model.objects.filter(
+                        external_id=external_id, revision=revision
+                    ).exists():
+                        self.stats.already_exists += 1
+                        continue
 
-                    elif content["type"] == "/type/edition":
-                        ids = self.get_external_id_and_revision(content["data"])
-                        if not ids:
-                            self.stats.failed += 1
-                        elif ProvenanceEdition.objects.filter(
-                            external_id=ids["external_id"], revision=ids["revision"]
-                        ).exists():
-                            self.stats.already_exists += 1
-                        else:
-                            self.stats.success += 1
-                            ProvenanceEdition.objects.create(
-                                external_id=ids["external_id"],
-                                revision=ids["revision"],
-                                unprocessed_data=content["data"],
-                                provenance_import=imp,
-                            )
-
-                    elif content["type"] == "/type/author":
-                        ids = self.get_external_id_and_revision(content["data"])
-                        if not ids:
-                            self.stats.failed += 1
-                        elif ProvenanceAuthor.objects.filter(
-                            external_id=ids["external_id"], revision=ids["revision"]
-                        ).exists():
-                            self.stats.already_exists += 1
-                        else:
-                            self.stats.success += 1
-                            ProvenanceAuthor.objects.create(
-                                external_id=ids["external_id"],
-                                revision=ids["revision"],
-                                unprocessed_data=content["data"],
-                                provenance_import=imp,
-                            )
-
-                    else:
-                        logger.warning("unknown record type", type=content["type"], line=lineno)
-                        self.failed += 1
+                    category_model.objects.create(
+                        external_id=external_id,
+                        revision=revision,
+                        unprocessed_data=content["data"],
+                        provenance_import=imp,
+                    )
+                    self.stats.success += 1
 
                 imp.results = self.file_stats().model_dump()
                 imp.save()
@@ -170,10 +103,7 @@ class FileImporterOpenLibrary(FileImporter):
 
         return True
 
-    def file_stats(self):
-        return self.stats
-
-    def get_external_id_and_revision(self, data_json) -> dict | None:
+    def _get_external_id_and_revision(self, data_json) -> dict | None:
         try:
             return {"external_id": data_json["key"], "revision": data_json["revision"]}
         except KeyError, IndexError, TypeError:

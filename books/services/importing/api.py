@@ -1,5 +1,4 @@
 import structlog
-from django.conf import settings
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
@@ -8,9 +7,10 @@ from books.common import bound_subroutine_name
 from books.models import ProvenanceImport
 
 from .file_importer import FileImporter
+from .file_importer_onix import FileImporterOnix
 from .file_importer_open_library import FileImporterOpenLibrary
 from .file_list_controller import FileListController
-from .results import FileImportResults, FileList, ImportsList, ProvenanceImportOut
+from .results import FileImportResults, FileList, FileProvider, ImportsList, ProvenanceImportOut
 
 import_api = NinjaAPI()
 
@@ -50,8 +50,14 @@ def get_files(request):
 
 @import_api.post("files/{provider}/{filename}", response=FileImportResults)
 @bound_subroutine_name("api")
-def import_file(request, provider: str, filename: str):
-    fileimporter: FileImporter = FileImporterOpenLibrary()
+def import_file(request, provider: FileProvider, filename: str):
+
+    fileimporter: FileImporter
+    match provider:
+        case FileProvider.openlibrary:
+            fileimporter = FileImporterOpenLibrary()
+        case FileProvider.onix:
+            fileimporter = FileImporterOnix()
 
     if not fileimporter.load_file(provider, filename):
         raise HttpError(400, "could not load file")

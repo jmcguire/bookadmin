@@ -58,6 +58,8 @@ django-extensions to see a list of urls
 django-ninja for schemas
 ruff for linting
 mypy for static analysis typing that understands django
+lxml for xml parsing
+`uv add --dev lxml-stubs` to instal mypy stubs for lxml (the normal way uses pip, which we don't use)
 
 # vs code notes
 
