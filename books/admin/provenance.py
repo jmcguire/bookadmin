@@ -5,7 +5,7 @@ from django.contrib.admin import ActionLocation
 from django.utils.html import format_html
 
 from books.models import ProvenanceAuthor, ProvenanceEdition, ProvenanceImport, ProvenanceWork
-from books.services.processing.process_controller import Process
+from books.services.processing.processor_base import get_processor_factory_by_provider
 
 
 @admin.register(ProvenanceImport)
@@ -53,8 +53,13 @@ class ProvenanceAuthorAdmin(admin.ModelAdmin):
     )
     def process_record(self, request, queryset):
         record = queryset.get()
-        process = Process()
-        if process._process_author(record.id):
+        result = (
+            get_processor_factory_by_provider(record.provenance_import.provider)
+            .create_author_processor()
+            .process(record.id)
+        )
+
+        if result:
             self.message_user(request, "Processing succeeded.")
         else:
             self.message_user(request, "Processing failed.")
@@ -90,12 +95,7 @@ class ProvenanceWorkAdmin(admin.ModelAdmin):
         description="Process Record",
     )
     def process_record(self, request, queryset):
-        record = queryset.get()
-        process = Process()
-        if process._process_work(record.id):
-            self.message_user(request, "Processing succeeded.")
-        else:
-            self.message_user(request, "Processing failed.")
+        pass
 
 
 @admin.register(ProvenanceEdition)
@@ -128,9 +128,4 @@ class ProvenanceEditionAdmin(admin.ModelAdmin):
         description="Process Record",
     )
     def process_record(self, request, queryset):
-        record = queryset.get()
-        process = Process()
-        if process._process_edition(record.id):
-            self.message_user(request, "Processing succeeded.")
-        else:
-            self.message_user(request, "Processing failed.")
+        pass

@@ -1,12 +1,10 @@
 import re
-from abc import ABC, abstractmethod
 from datetime import date
 
 import isbnlib
 import structlog
 from ninja import Schema
 
-from books.common import CatalogType, bound_subroutine_name
 from books.models import (
     ProcessedAuthor,
     ProcessedEdition,
@@ -17,114 +15,30 @@ from books.models import (
 )
 from books.models.processed_data_schemas import (
     ProcessedAuthorData,
-    ProcessedCatalogType,
     ProcessedEditionData,
     ProcessedWorkData,
 )
 
-from .results import ProcessingStats
+from .processor_base import ProcessCatalogType, ProcessorFactory
 
 logger = structlog.get_logger(__name__)
 
 
-class ProcessCatalogType(ABC):
-    @abstractmethod
-    def process(self, id: int) -> bool:
-        pass
-
-    @abstractmethod
-    def convert(self, json: dict) -> ProcessedCatalogType | None:
-        pass
-
-
-# todo: convert the "return False" into a structured error message
-
-
-class Process:
+class OpenLibraryProcessorFactory(ProcessorFactory):
     def __init__(self):
-        self.process_author = ProcessAuthor()
-        self.process_edition = ProcessEdition()
-        self.process_work = ProcessWork()
+        pass
 
-    def from_imp(self, import_id: int) -> ProcessingStats:
-        stats = ProcessingStats()
+    def create_author_processor(self) -> ProcessCatalogType:
+        return OpenLibraryAuthorProcessor()
 
-        for catalogtype in CatalogType:
-            results = self.from_type_from_import(import_id, catalogtype)
-            stats.success += results.success
-            stats.failure += results.failure
+    def create_edition_processor(self) -> ProcessCatalogType:
+        return OpenLibraryEditionProcessor()
 
-        return stats
-
-    def from_type(self, catalogtype: CatalogType) -> ProcessingStats:
-        stats = ProcessingStats()
-
-        match catalogtype:
-            case CatalogType.AUTHOR:
-                for id in ProvenanceAuthor.objects.ids():
-                    if self.process_author.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-            case CatalogType.WORK:
-                for id in ProvenanceWork.objects.ids():
-                    if self.process_work.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-            case CatalogType.EDITION:
-                for id in ProvenanceEdition.objects.ids():
-                    if self.process_edition.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-
-        return stats
-
-    def from_type_from_import(self, import_id: int, catalogtype: CatalogType) -> ProcessingStats:
-        stats = ProcessingStats()
-
-        match catalogtype:
-            case CatalogType.AUTHOR:
-                for id in ProvenanceAuthor.objects.ids_by_import(import_id):
-                    if self.process_author.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-            case CatalogType.WORK:
-                for id in ProvenanceWork.objects.ids_by_import(import_id):
-                    if self.process_work.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-            case CatalogType.EDITION:
-                for id in ProvenanceEdition.objects.ids_by_import(import_id):
-                    if self.process_edition.process(id):
-                        stats.success += 1
-                    else:
-                        stats.failure += 1
-
-        return stats
-
-    def from_single(self, catalogtype: CatalogType, id: int) -> ProcessingStats:
-        result = False
-        match catalogtype:
-            case CatalogType.AUTHOR:
-                result = self.process_author.process(id)
-            case CatalogType.WORK:
-                result = self.process_work.process(id)
-            case CatalogType.EDITION:
-                result = self.process_edition.process(id)
-
-        stats = ProcessingStats()
-        if result:
-            stats.success += 1
-        else:
-            stats.failure += 1
-        return stats
+    def create_work_processor(self) -> ProcessCatalogType:
+        return OpenLibraryWorkProcessor()
 
 
-class ProcessAuthor(ProcessCatalogType):
+class OpenLibraryAuthorProcessor(ProcessCatalogType):
     def __init__(self):
         pass
 
@@ -171,8 +85,8 @@ class ProcessAuthor(ProcessCatalogType):
             author.family_name = author.name
             author.given_name = ""
 
-        author.family_name.strip()
-        author.given_name.strip()
+        author.family_name = author.family_name.strip()
+        author.given_name = author.given_name.strip()
 
         author.bio = author_json.get("bio", "")
 
@@ -198,7 +112,7 @@ class ProcessAuthor(ProcessCatalogType):
         return author
 
 
-class ProcessEdition(ProcessCatalogType):
+class OpenLibraryEditionProcessor(ProcessCatalogType):
     def __init__(self):
         pass
 
@@ -234,8 +148,8 @@ class ProcessEdition(ProcessCatalogType):
 
         try:
             # todo could have multiple, see edition /books/OL17721466M
-            if edition_json["contributor"][0]["role"] == "Translator":
-                edition.translator = edition_json["contributor"][0]["name"]
+            if edition_json["contributors"][0]["role"] == "Translator":
+                edition.translator = edition_json["contributors"][0]["name"]
         except KeyError, IndexError, TypeError:
             pass
 
@@ -286,7 +200,7 @@ class ProcessEdition(ProcessCatalogType):
         return edition
 
 
-class ProcessWork(ProcessCatalogType):
+class OpenLibraryWorkProcessor(ProcessCatalogType):
     def __init__(self):
         pass
 

@@ -1,15 +1,16 @@
 import gzip
 from abc import ABC, abstractmethod
 from pathlib import Path
-from typing import BinaryIO, ClassVar
+from typing import BinaryIO
 
 import structlog
 from django.conf import settings
 from structlog.contextvars import bind_contextvars
 
+from books.common import FileProvider
 from books.models import ProvenanceImport
 
-from .results import FileImportStats, FileProvider
+from .results import FileImportStats
 
 logger = structlog.get_logger(__name__)
 

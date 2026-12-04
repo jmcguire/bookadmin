@@ -1,12 +1,12 @@
 from ninja import Schema
 
 
-class ProcessedCatalogType(Schema):
+class ProcessedDataBase(Schema):
     external_id: str = ""
     revision: int = 0
 
 
-class ProcessedWorkData(ProcessedCatalogType):
+class ProcessedWorkData(ProcessedDataBase):
     title: str = ""
     author_id: str = ""
     description: str = ""
@@ -16,7 +16,7 @@ class ProcessedWorkData(ProcessedCatalogType):
     language: str = ""
 
 
-class ProcessedAuthorData(ProcessedCatalogType):
+class ProcessedAuthorData(ProcessedDataBase):
     name: str = ""
     given_name: str = ""
     family_name: str = ""
@@ -31,7 +31,7 @@ class ProcessedAuthorData(ProcessedCatalogType):
     identifiers: dict = {}
 
 
-class ProcessedEditionData(ProcessedCatalogType):
+class ProcessedEditionData(ProcessedDataBase):
     title: str = ""
     description: str = ""
     translator: str = ""

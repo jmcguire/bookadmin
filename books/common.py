@@ -1,4 +1,4 @@
-from enum import StrEnum
+from enum import StrEnum, auto
 
 from structlog.contextvars import bound_contextvars
 
@@ -14,3 +14,8 @@ def bound_subroutine_name(key: str):
         return bound_contextvars(**{key: func.__name__})(func)
 
     return decorator
+
+
+class FileProvider(StrEnum):
+    openlibrary = auto()
+    onix = auto()

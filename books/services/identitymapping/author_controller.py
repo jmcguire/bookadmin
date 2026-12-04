@@ -1,5 +1,3 @@
-import traceback
-
 import structlog
 from django.db import DatabaseError
 from django.db.models import Q
@@ -51,7 +49,7 @@ class AuthorController(IdentityController[ProcessedAuthor]):
         possible_matches = CatalogAuthor.objects.filter(
             Q(family_name__iexact=family_name)
             & (
-                (Q(birthday=birthday) | Q(birthyear=birthyear) | Q(birthyear=century_active))
+                (Q(birthday=birthday) | Q(birthyear=birthyear) | Q(century_active=century_active))
                 | (
                     Q(birthday__isnull=True)
                     & Q(birthyear__isnull=True)

@@ -3,7 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from ninja import Schema
 
-from .results import FileProvider
+from books.common import FileProvider
 
 
 class ImportFileType(Schema):

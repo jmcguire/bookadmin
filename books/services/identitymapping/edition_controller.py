@@ -1,4 +1,3 @@
-import traceback
 from difflib import SequenceMatcher
 
 import structlog
@@ -38,7 +37,7 @@ class EditionController(IdentityController[ProcessedEdition]):
         for edition in editions:
             ids = []
             try:
-                ids = edition.data["identifiers"]["isbn_13"]
+                ids = edition.data["identifiers"]["isbn13"]
             except ValueError:
                 results.missing += 1
                 continue

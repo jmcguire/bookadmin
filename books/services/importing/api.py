@@ -3,14 +3,14 @@ from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
 
-from books.common import bound_subroutine_name
+from books.common import FileProvider, bound_subroutine_name
 from books.models import ProvenanceImport
 
 from .file_importer import FileImporter
 from .file_importer_onix import FileImporterOnix
 from .file_importer_open_library import FileImporterOpenLibrary
 from .file_list_controller import FileListController
-from .results import FileImportResults, FileList, FileProvider, ImportsList, ProvenanceImportOut
+from .results import FileImportResults, FileList, ImportsList, ProvenanceImportOut
 
 import_api = NinjaAPI()
 

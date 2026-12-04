@@ -4,13 +4,13 @@ import structlog
 from django.db import DatabaseError, transaction
 from lxml import etree
 
+from books.common import FileProvider
 from books.models import (
     ProvenanceEdition,
     ProvenanceImport,
 )
 
 from .file_importer import FileImporter
-from .results import FileProvider
 
 logger = structlog.get_logger(__name__)
 

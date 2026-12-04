@@ -1,14 +1,8 @@
-from enum import StrEnum, auto
-
 from ninja import ModelSchema, Schema
 from pydantic import BaseModel
 
+from books.common import FileProvider
 from books.models import ProvenanceImport
-
-
-class FileProvider(StrEnum):
-    openlibrary = auto()
-    onix = auto()
 
 
 class FileImportStats(BaseModel):

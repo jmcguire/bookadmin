@@ -1,4 +1,3 @@
-import traceback
 from difflib import SequenceMatcher
 
 import structlog

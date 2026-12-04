@@ -7,6 +7,7 @@ from typing import BinaryIO
 import structlog
 from django.db import DatabaseError, models, transaction
 
+from books.common import FileProvider
 from books.models import (
     ProvenanceAuthor,
     ProvenanceEdition,
@@ -15,7 +16,6 @@ from books.models import (
 )
 
 from .file_importer import FileImporter
-from .results import FileProvider
 
 logger = structlog.get_logger(__name__)
 

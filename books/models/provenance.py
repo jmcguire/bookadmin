@@ -16,25 +16,30 @@ class ProvenanceQuerySet(models.QuerySet):
         return list(self.values_list("id", flat=True))
 
 
-class ProvenanceFieldsMixin(models.Model):
+class ProvenanceBase(models.Model):
     external_id = models.CharField(max_length=200)
     revision = models.CharField(max_length=200)
     unprocessed_data = models.JSONField()
-    # provider = models.CharField(max_length=20)
+
+    provenance_import = models.ForeignKey(
+        "ProvenanceImport",
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
 
     objects = ProvenanceQuerySet.as_manager()
+
+    def __str__(self):
+        return f"{self.id} {self.external_id} {self.revision}"
 
     class Meta:
         abstract = True
 
 
-class ProvenanceEdition(ProvenanceFieldsMixin):
+class ProvenanceEdition(ProvenanceBase):
     provenance_import = models.ForeignKey(
         "ProvenanceImport", on_delete=models.PROTECT, related_name="editions"
     )
-
-    def __str__(self):
-        return f"{self.id} {self.external_id} {self.revision}"
 
     class Meta:
         constraints = [
@@ -48,13 +53,10 @@ class ProvenanceEdition(ProvenanceFieldsMixin):
         verbose_name_plural = "Provenance Editions"
 
 
-class ProvenanceWork(ProvenanceFieldsMixin):
+class ProvenanceWork(ProvenanceBase):
     provenance_import = models.ForeignKey(
         "ProvenanceImport", on_delete=models.PROTECT, related_name="works"
     )
-
-    def __str__(self):
-        return f"{self.id} {self.external_id} {self.revision}"
 
     class Meta:
         constraints = [
@@ -68,13 +70,10 @@ class ProvenanceWork(ProvenanceFieldsMixin):
         verbose_name_plural = "Provenance Works"
 
 
-class ProvenanceAuthor(ProvenanceFieldsMixin):
+class ProvenanceAuthor(ProvenanceBase):
     provenance_import = models.ForeignKey(
         "ProvenanceImport", on_delete=models.PROTECT, related_name="authors"
     )
-
-    def __str__(self):
-        return f"{self.id} {self.external_id} {self.revision}"
 
     class Meta:
         constraints = [
