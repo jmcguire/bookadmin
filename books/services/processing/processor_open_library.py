@@ -1,17 +1,14 @@
+import json
 import re
+from abc import ABC, abstractmethod
 from datetime import date
 
 import isbnlib
 import structlog
+from structlog.contextvars import bind_contextvars
 
-from books.models import (
-    ProcessedAuthor,
-    ProcessedEdition,
-    ProcessedWork,
-    ProvenanceAuthor,
-    ProvenanceEdition,
-    ProvenanceWork,
-)
+from books.common import ProvenanceRecordType
+from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
 from books.models.processed_data_schemas import (
     ProcessedAuthorData,
     ProcessedEditionData,
@@ -19,45 +16,73 @@ from books.models.processed_data_schemas import (
 )
 
 from .common import ThreeDates
-from .processor_base import NullProcessor, ProcessCatalogType, ProcessorFactory
+from .processor_base import ProcessorBase
 
 logger = structlog.get_logger(__name__)
 
 
-class OpenLibraryProcessorFactory(ProcessorFactory):
+class OpenLibraryTypeProcessorBase(ABC):
     def __init__(self):
         pass
 
-    def create_author_processor(self) -> ProcessCatalogType:
-        return OpenLibraryAuthorProcessor()
-
-    def create_edition_processor(self) -> ProcessCatalogType:
-        return OpenLibraryEditionProcessor()
-
-    def create_work_processor(self) -> ProcessCatalogType:
-        return OpenLibraryWorkProcessor()
-
-    def create_whole_processor(self) -> ProcessCatalogType:
-        return NullProcessor()
-
-
-class OpenLibraryAuthorProcessor(ProcessCatalogType):
-    def __init__(self):
+    @abstractmethod
+    def process(self, record: ProvenanceRecord) -> bool:
         pass
 
-    def process(self, id: int) -> bool:
-        provenance = ProvenanceAuthor.objects.get(pk=id)
-        if not provenance:
-            logger.warning("author provenance not found", id=id)
+
+class OpenLibraryProcessor(ProcessorBase):
+    def process(self, provenance_record_id: int) -> bool:
+        bind_contextvars(provenance_record_id=provenance_record_id)
+
+        provenance_record = ProvenanceRecord.objects.filter(pk=id).first()
+        if not provenance_record:
+            logger.warning("provenance record not found")
             return False
 
-        data = self.convert(provenance.unprocessed_data)
+        json_data: dict
+        try:
+            json_data = json.loads(provenance_record.unprocessed_data)
+        except json.JSONDecodeError:
+            logger.error("invalid json in unprocessed_data")
+            return False
+
+        record_type: ProvenanceRecordType
+        try:
+            record_type = ProvenanceRecordType(provenance_record.record_type)
+        except ValueError:
+            logger.error(
+                "unknown record_type for ProvenanceRecord",
+                record_type=provenance_record.record_type,
+            )
+            return False
+
+        match record_type:
+            case ProvenanceRecordType.AUTHOR:
+                processor = OpenLibraryAuthorProcessor()
+                return processor.process(provenance_record, json_data)
+            case ProvenanceRecordType.EDITION:
+                processor = OpenLibraryEditionProcessor()
+                return processor.process(provenance_record, json_data)
+            case ProvenanceRecordType.WORK:
+                processor = OpenLibraryWorkProcessor()
+                return processor.process(provenance_record, json_data)
+            case _:
+                logger.error(
+                    "openlibrary is not set up to handle this type of record",
+                    record_type=record_type,
+                )
+                return False
+
+
+class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
+    def process(self, provenance_record: ProvenanceRecord, json_data: dict) -> bool:
+        data = self.convert(json_data)
         if not data:
             logger.warning("unable to convert author provenance data", id=id)
             return False
 
         ProcessedAuthor.objects.update_or_create(
-            provenance_author=provenance,
+            provenance_record=provenance_record,
             defaults={
                 "data": data.model_dump(),
                 "record_title": data.name,
@@ -115,23 +140,16 @@ class OpenLibraryAuthorProcessor(ProcessCatalogType):
         return author
 
 
-class OpenLibraryEditionProcessor(ProcessCatalogType):
-    def __init__(self):
-        pass
+class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
+    def process(self, provenance_record: ProvenanceRecord, json_data: dict) -> bool:
 
-    def process(self, id: int) -> bool:
-        provenance = ProvenanceEdition.objects.get(pk=id)
-        if not provenance:
-            logger.warning("edition provenance not found", id=id)
-            return False
-
-        data = self.convert(provenance.unprocessed_data)
+        data = self.convert(json_data)
         if not data:
             logger.warning("unable to convert edition provenance data", id=id)
             return False
 
         ProcessedEdition.objects.update_or_create(
-            provenance_edition=provenance,
+            provenance_record=provenance_record,
             defaults={"data": data.model_dump(), "record_title": data.title},
         )
 
@@ -203,23 +221,16 @@ class OpenLibraryEditionProcessor(ProcessCatalogType):
         return edition
 
 
-class OpenLibraryWorkProcessor(ProcessCatalogType):
-    def __init__(self):
-        pass
+class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
+    def process(self, provenance_record: ProvenanceRecord, json_data: dict) -> bool:
 
-    def process(self, id: int) -> bool:
-        provenance = ProvenanceWork.objects.get(pk=id)
-        if not provenance:
-            logger.warning("work provenance not found", id=id)
-            return False
-
-        data = self.convert(provenance.unprocessed_data)
+        data = self.convert(json_data)
         if not data:
             logger.warning("unable to convert work provenance data", id=id)
             return False
 
         ProcessedWork.objects.update_or_create(
-            provenance_work=provenance,
+            provenance_record=provenance_record,
             defaults={"data": data.model_dump(), "record_title": data.title},
         )
 

@@ -4,11 +4,8 @@ import structlog
 from django.db import DatabaseError, transaction
 from lxml import etree
 
-from books.common import FileProvider
-from books.models import (
-    ProvenanceImport,
-    ProvenanceWhole,
-)
+from books.common import DataFormat, FileProvider, ProvenanceRecordType
+from books.models import ProvenanceImport, ProvenanceRecord
 
 from .file_importer import FileImporter
 
@@ -36,19 +33,21 @@ class FileImporterOnix(FileImporter):
                 for product in self.contents:
                     id = product.findtext("RecordReference")
                     if not id:
+                        logger.warning("product has no RecordReference")
                         self.stats.failed += 1
                         continue
 
-                    if ProvenanceWhole.objects.filter(external_id=id, revision=1).exists():
+                    if ProvenanceRecord.objects.filter(external_id=id).exists():
                         self.stats.already_exists += 1
                         continue
 
                     data = etree.tostring(product, encoding="unicode")
-                    ProvenanceWhole.objects.create(
+                    ProvenanceRecord.objects.create(
                         external_id=id,
-                        revision=1,
-                        unprocessed_data={"xml": data},
                         provenance_import=imp,
+                        record_type=ProvenanceRecordType.PRODUCT,
+                        data_format=DataFormat.XML,
+                        unprocessed_data=data,
                     )
 
                     self.stats.success += 1

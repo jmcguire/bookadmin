@@ -21,12 +21,7 @@ class EditionAdmin(admin.ModelAdmin):
         "created_at",
         "updated_at",
         "description",
-        "translator",
-        "introduction_by",
-        "default_cover",
-        "publisher",
         "pages",
-        "language",
         "title",
         "year_published",
     ]
@@ -47,12 +42,7 @@ class EditionAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "description",
-                    "translator",
-                    "introduction_by",
-                    "default_cover",
-                    "publisher",
                     "pages",
-                    "language",
                 )
             },
         ),

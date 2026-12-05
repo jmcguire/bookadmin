@@ -10,15 +10,10 @@ class WorkAdmin(admin.ModelAdmin):
     list_display = [
         "id",
         "title",
-        "author_name",
         "first_published_year",
     ]
     list_display_links = ["id", "title"]
     search_fields = ["title"]
-
-    @admin.display(description="Author")
-    def author_name(self, obj):
-        return obj.author.sort_name
 
     # record display
 
@@ -26,11 +21,9 @@ class WorkAdmin(admin.ModelAdmin):
         "title",
         "author",
         "description",
-        "language",
         "first_published_date",
         "first_published_year",
         "first_published_century",
-        "default_cover",
         "created_at",
         "updated_at",
     ]
@@ -43,11 +36,16 @@ class WorkAdmin(admin.ModelAdmin):
                     "title",
                     "author",
                     "description",
-                    "language",
+                )
+            },
+        ),
+        (
+            "Published Dates",
+            {
+                "fields": (
                     "first_published_date",
                     "first_published_year",
                     "first_published_century",
-                    "default_cover",
                 )
             },
         ),

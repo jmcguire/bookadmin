@@ -20,7 +20,7 @@ class ProcessedBase(models.Model):
 
 class ProcessedEdition(ProcessedBase):
     provenance_edition = models.OneToOneField(
-        "books.ProvenanceEdition",
+        "books.ProvenanceRecord",
         primary_key=True,
         on_delete=models.PROTECT,
         related_name="processed",
@@ -42,7 +42,10 @@ class ProcessedEdition(ProcessedBase):
 
 class ProcessedWork(ProcessedBase):
     provenance_work = models.OneToOneField(
-        "books.ProvenanceWork", primary_key=True, on_delete=models.PROTECT, related_name="processed"
+        "books.ProvenanceRecord",
+        primary_key=True,
+        on_delete=models.PROTECT,
+        related_name="processed",
     )
 
     def __str__(self):
@@ -56,7 +59,7 @@ class ProcessedWork(ProcessedBase):
 
 class ProcessedAuthor(ProcessedBase):
     provenance_author = models.OneToOneField(
-        "books.ProvenanceAuthor",
+        "books.ProvenanceRecord",
         primary_key=True,
         on_delete=models.PROTECT,
         related_name="processed",
@@ -68,15 +71,3 @@ class ProcessedAuthor(ProcessedBase):
     class Meta:
         verbose_name = "Processed Author"
         verbose_name_plural = "Processed Authors"
-
-
-class ProcessedEditionToWorkMapping(models.Model):
-    provenance_edition_external_id = models.CharField(max_length=100)
-    provenance_work_external_id = models.CharField(max_length=100)
-
-    processed_edition = models.ForeignKey(
-        "books.ProcessedEdition", on_delete=models.PROTECT, null=True, blank=True
-    )
-    processed_work = models.ForeignKey(
-        "books.ProcessedWork", on_delete=models.PROTECT, null=True, blank=True
-    )

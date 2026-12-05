@@ -2,14 +2,14 @@ import structlog
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
+from structlog.contextvars import bind_contextvars
 
-from books.common import CatalogType, bound_subroutine_name
-from books.models import ProvenanceAuthor, ProvenanceEdition, ProvenanceImport, ProvenanceWork
-from books.models.provenance import ProvenanceBase
+from books.common import FileProvider, bound_subroutine_name
+from books.models import ProvenanceImport, ProvenanceRecord
 
-from .processor import Processor
-from .processor_base import get_processor_factory_by_provider
-from .results import ProcessingStats, UnprocessedFromImport, UnprocessedRecords, UnprocessedStats
+from .processor import ProcessController
+from .processor_base import get_processor_by_provider
+from .results import ProcessingStats, UnprocessedRecords, UnprocessedStats
 from .unprocessed_controller import UnprocessedController
 
 process_api = NinjaAPI()
@@ -25,88 +25,53 @@ def processed_stats(request):
     return unconverted_controller.stats()
 
 
-@unprocessed_api.get("import/{import_id}", response=UnprocessedFromImport)
+@unprocessed_api.get("import/{import_id}", response=UnprocessedRecords)
 @bound_subroutine_name("api")
 def list_unprocessed_from_import(request, import_id: int):
     unprocessed_controller = UnprocessedController()
-    r = unprocessed_controller.list_all_from_import(import_id)
+    r = unprocessed_controller.list_from_import(import_id)
     if r is None:
         raise HttpError(404, "import not found")
 
     return r
 
 
-@unprocessed_api.get("import/all/type/{catalogtype}", response=UnprocessedRecords)
-@bound_subroutine_name("api")
-def list_unprocessed_type(request, catalogtype: CatalogType):
-    unprocessed_controller = UnprocessedController()
-    records: list[str]
-    match catalogtype:
-        case CatalogType.AUTHOR:
-            records = unprocessed_controller.list_authors()
-        case CatalogType.WORK:
-            records = unprocessed_controller.list_works()
-        case CatalogType.EDITION:
-            records = unprocessed_controller.list_editions()
-
-    return UnprocessedRecords(unprocessed_records=records)
-
-
-@unprocessed_api.get("import/{import_id}/type/{catalogtype}", response=UnprocessedRecords)
-@bound_subroutine_name("api")
-def list_unprocessed_type_from_import(request, import_id: int, catalogtype: CatalogType):
-    unprocessed_controller = UnprocessedController()
-    records = None
-    match catalogtype:
-        case CatalogType.AUTHOR:
-            records = unprocessed_controller.list_authors_by_import(import_id)
-        case CatalogType.WORK:
-            records = unprocessed_controller.list_works_by_import(import_id)
-        case CatalogType.EDITION:
-            records = unprocessed_controller.list_editions_by_import(import_id)
-
-    if records is None:
-        raise HttpError(404, "import not found")
-
-    return UnprocessedRecords(unprocessed_records=records)
-
-
 @process_api.post("import/{import_id}", response=ProcessingStats)
 @bound_subroutine_name("api")
 def process_import(request, import_id: int):
+    bind_contextvars(import_id=import_id)
+
     imp = get_object_or_404(ProvenanceImport, pk=import_id)
-    processor_factory = get_processor_factory_by_provider(imp.provider)
-
-    if processor_factory is None:
-        logger.error("unknown provider for import", import_id=import_id, provider=imp.provider)
-        raise HttpError(400, "unknown provider for import")
-
-    processor = Processor(processor_factory)
+    processor = get_process_controller_by_imp(imp)
 
     return processor.from_imp(import_id)
 
 
-@process_api.post("{catalogtype}/{id}", response=ProcessingStats)
+@process_api.post("single/{provenance_record_id}", response=ProcessingStats)
 @bound_subroutine_name("api")
-def process_single_record(request, catalogtype: CatalogType, id: int):
-    provenance_model: type[ProvenanceBase]
+def process_single_record(request, provenance_record_id: int):
+    bind_contextvars(provenance_record_id=provenance_record_id)
 
-    match catalogtype:
-        case CatalogType.AUTHOR:
-            provenance_model = ProvenanceAuthor
-        case CatalogType.EDITION:
-            provenance_model = ProvenanceEdition
-        case CatalogType.WORK:
-            provenance_model = ProvenanceWork
+    provenance_record = get_object_or_404(ProvenanceRecord, pk=provenance_record_id)
+    imp = provenance_record.provenance_import
+    processor = get_process_controller_by_imp(imp)
 
-    provenance_object = get_object_or_404(provenance_model, pk=id)
-    imp = provenance_object.provenance_import
-    processor_factory = get_processor_factory_by_provider(imp.provider)
+    return processor.from_single(id)
 
-    if processor_factory is None:
-        logger.error("unknown provider for import", import_id=imp.id, provider=imp.provider)
+
+def get_process_controller_by_imp(imp: ProvenanceImport) -> ProcessController:
+    provider: FileProvider
+    try:
+        provider = FileProvider(imp.provider)
+    except ValueError:
+        logger.error(
+            "unknown provider for import",
+            import_id=imp.id,
+            provider=imp.provider,
+        )
         raise HttpError(400, "unknown provider for import")
 
-    processor = Processor(processor_factory)
+    processor_type = get_processor_by_provider(provider)
+    processor = ProcessController(processor_type)
 
-    return processor.from_single(catalogtype, id)
+    return processor

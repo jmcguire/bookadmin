@@ -5,45 +5,31 @@ import isbnlib
 import structlog
 from lxml import etree
 
-from books.models import ProcessedEdition, ProvenanceEdition, ProvenanceWhole
+from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
 from books.models.processed_data_schemas import ProcessedAuthorData, ProcessedEditionData
 
 from .common import ThreeDates
-from .processor_base import NullProcessor, ProcessCatalogType, ProcessorFactory
+from .processor_base import ProcessorBase
 
 logger = structlog.get_logger(__name__)
 
 
+# https://ns.editeur.org/onix/en/17
 class ContributorRoles(StrEnum):
     Author = "A01"
     Translator = "B06"
     Introduction = "A23"
+    OriginalAuthor = "A38"
+    Editor = "B01"
+    Foreword = "A23"
+    Preface = "A15"
+    Afterword = "A19"
+    Illustrator = "A12"
 
 
-class OnixProcessorFactory(ProcessorFactory):
-    def __init__(self):
-        pass
-
-    def create_author_processor(self) -> ProcessCatalogType:
-        return NullProcessor()
-
-    def create_edition_processor(self) -> ProcessCatalogType:
-        return NullProcessor()
-
-    def create_work_processor(self) -> ProcessCatalogType:
-        return NullProcessor()
-
-    def create_whole_processor(self) -> ProcessCatalogType:
-        return OnixWholeProcessor()
-
-
-class OnixWholeProcessor(ProcessCatalogType):
-    def __init__(self):
-        pass
-
-    # onix editions have edition and author data
-    def process(self, id: int) -> bool:
-        provenance = ProvenanceWhole.objects.get(pk=id)
+class OnixProcessor(ProcessorBase):
+    def process(self, provenance_record_id: int) -> bool:
+        provenance = ProvenanceRecord.objects.get(pk=id)
         if not provenance:
             logger.warning("edition provenance not found", id=id)
             return False

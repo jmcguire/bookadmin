@@ -40,23 +40,22 @@ def get_import(request, import_id: int):
 @bound_subroutine_name("api")
 def get_files(request):
     file_list_controller = FileListController()
-    files = file_list_controller.list_all()
+    file_list = file_list_controller.list_all()
 
-    if not files.files:
+    if not file_list.files:
         raise HttpError(404, "no files found")
 
-    return files
+    return file_list
 
 
 @import_api.post("files/{provider}/{filename}", response=FileImportResults)
 @bound_subroutine_name("api")
 def import_file(request, provider: FileProvider, filename: str):
-
     fileimporter: FileImporter
     match provider:
-        case FileProvider.openlibrary:
+        case FileProvider.OPENLIBRARY:
             fileimporter = FileImporterOpenLibrary()
-        case FileProvider.onix:
+        case FileProvider.ONIX:
             fileimporter = FileImporterOnix()
 
     if not fileimporter.load_file(provider, filename):

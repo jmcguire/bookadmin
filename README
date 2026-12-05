@@ -3,28 +3,90 @@ https://docs.djangoproject.com/en/6.0/ref/models/fields
 https://django-ninja.dev/guide/
 https://peps.python.org/pep-0484/
 
+# pipeline
+
+pipeline entry:
+    a file is manually added to the appropriate directory in the downloads folders
+    each directory represents a different provider (openlibrary, onix)
+    it can be gzipped or not, the code will handle it
+    each provider type has it's own logic controllers
+
+the import step:
+    the file is split into records, and each record becomes a ProvenanceRecord
+    there may be zero or more provenance records
+    the data is largely unprocessed, except to extract an ID
+    we store the data from each record with it's provider and data type (json, xml)
+
+    import → provance record is one-to-many
+
+the processing step:
+    we process either by import or by single record
+    each provenancerecord will be read and put into zero of more processed records
+    either author, work, or edition
+    one provenance record may e.g. create all three, create only one, create multiple authors
+    or it might create none, maybe it's junk
+    each processed entry is in a json with standardized keys
+
+    we fill in an author_id tables with external ids while we process these
+    we need a way to interlink entries here, the ids would be internal or external
+    internal are "processed:<id>", external are "external:<id>"
+    the tables "AuthorExternalMap" and "WorkExternalMap" are for those external links
+    those tables are slowly filled out during the processing step
+    they may be imcomplete in the middle, but they'll be finished by the end of this step
+
+    provenance → processed is one-to-many
+
+the identity mapping step:
+    at this point the provider no longer matters, it's all in a standard format
+    we process each type of record one by one. authors, editions, works
+    the goal match each processed record to a catalog record, if we can
+    we make a new catalog record if we cant
+    we want to combine duplicates
+
+    while here we match authors to editions and works, and editions to work
+
+    processed → identity mapping is one-to-one
+    identity mapping → catalog is many-to-one
+    (so functionally, processed → catalog is many-to-one)
+
+the decisioning step:
+    now one or more process records are mapped to each catalog record
+    we want to update the catalog record information with the best information from each
+    so for each catalog record, we take whatever we can from each process record
+    this step also allows for manual overrides, and in fact is the only step that does
+    the decision table also marks where each piece of information came from
+
+    decision → catalog is one-to-one
+    decision table doesn't have any properly defined foreign keys to the process records
+    but it does refer to then in decisions json pile
+
+at this point there is a final set of catalog entries, interlinked
+
+every should be idempotent and repeatable
 
 # short todo, unordered
 
 unit tests
 decisioning
+overrides
+move stat endpoints under a unified stat api
 fix apis: restful urls, better returning error http codes
 frontend: admin cards
 frontend: actions
 frontend: dashboard
 more robust pipeline, better result collecting, split authors v editions v works, can one exist without another?
-language identifiers
+language
+country
 genre
-multiple authors
 translators
 covers
-overrides
 there are some books in the medium import test that are already duplicates, investigate these
 import onix
 import marc
 import bookbrainz
 large import testing
-better typing with NewType helpers, union types, 
+better typing with NewType helpers, union types
+openlibrary delete and redirect
 
 # complaints
 

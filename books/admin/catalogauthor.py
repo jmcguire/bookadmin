@@ -20,9 +20,6 @@ class AuthorAdmin(admin.ModelAdmin):
         "updated_at",
         "given_name",
         "family_name",
-        "language",
-        "nationality",
-        "bio_short",
         "bio",
         "birthday",
         "birthyear",
@@ -38,10 +35,14 @@ class AuthorAdmin(admin.ModelAdmin):
                 "fields": (
                     "given_name",
                     "family_name",
-                    "language",
-                    "nationality",
-                    "bio_short",
                     "bio",
+                )
+            },
+        ),
+        (
+            "Dates",
+            {
+                "fields": (
                     "birthday",
                     "birthyear",
                     "deathday",

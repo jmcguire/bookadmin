@@ -28,11 +28,8 @@ from .processed import (
     ProcessedWork,
 )
 from .provenance import (
-    ProvenanceAuthor,
-    ProvenanceEdition,
     ProvenanceImport,
-    ProvenanceWhole,
-    ProvenanceWork,
+    ProvenanceRecord,
 )
 
 __all__ = [
@@ -60,10 +57,7 @@ __all__ = [
     "ProcessedEdition",
     "ProcessedEditionToWorkMapping",
     "ProcessedWork",
-    "ProvenanceAuthor",
-    "ProvenanceEdition",
     "ProvenanceImport",
-    "ProvenanceWork",
-    "ProvenanceWhole",
+    "ProvenanceRecord",
     "Publisher",
 ]
