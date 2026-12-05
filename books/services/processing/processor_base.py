@@ -37,9 +37,22 @@ class ProcessorFactory(ABC):
     def create_work_processor(self) -> ProcessCatalogType:
         pass
 
+    @abstractmethod
+    def create_whole_processor(self) -> ProcessCatalogType:
+        pass
+
 
 # from the GoF standpoint, this is a strategy, but i like calling them processors, given my domain
 class ProcessCatalogType(ABC):
     @abstractmethod
     def process(self, id: int) -> bool:
         pass
+
+
+class NullProcessor(ProcessCatalogType):
+    def __init__(self):
+        pass
+
+    def process(self, id: int) -> bool:
+        logger.error("this processor type does not exist")
+        return False

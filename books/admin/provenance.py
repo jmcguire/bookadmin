@@ -4,7 +4,13 @@ from django.contrib import admin
 from django.contrib.admin import ActionLocation
 from django.utils.html import format_html
 
-from books.models import ProvenanceAuthor, ProvenanceEdition, ProvenanceImport, ProvenanceWork
+from books.models import (
+    ProvenanceAuthor,
+    ProvenanceEdition,
+    ProvenanceImport,
+    ProvenanceWhole,
+    ProvenanceWork,
+)
 from books.services.processing.processor_base import get_processor_factory_by_provider
 
 
@@ -129,3 +135,19 @@ class ProvenanceEditionAdmin(admin.ModelAdmin):
     )
     def process_record(self, request, queryset):
         pass
+
+
+@admin.register(ProvenanceWhole)
+class ProvenanceWholeAdmin(admin.ModelAdmin):
+    search_fields = ["external_id"]
+    readonly_fields = [
+        "external_id",
+        "revision",
+        "provenance_import",
+        "processed",
+        "unprocessed_data",
+    ]
+
+    @admin.display(description="Processed Record")
+    def processed(self, obj):
+        return getattr(obj, "processed", None)

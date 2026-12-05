@@ -7,6 +7,7 @@ class CatalogType(StrEnum):
     AUTHOR = "author"
     EDITION = "edition"
     WORK = "work"
+    WHOLE = "whole"
 
 
 def bound_subroutine_name(key: str):

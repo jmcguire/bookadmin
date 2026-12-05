@@ -194,6 +194,69 @@ for ML, look at https://skeptric.com/book-ner-work-of-art/
 maybe train a classifier to extract author names from various text fields?
 maybe just look for all name-looking things as a "possible list"
 
+# bit refactoring problem
+
+problem 1:
+
+need to handle multiple authors, reasonably
+separate out authors from the editions and works
+a matching match
+a work can have one (or more?) original authors?
+an edition can have one or more authors in one or more roles
+primary, translator, introduction, editor, contributor
+onix can have each author in multiple roles
+dunno how openlibrary handles it
+also, authors may write under multiple names, need to collate them
+but we still want authors "listed" as the written name
+just a note that says "actually blahblah"
+probably a "alias_of: foreign key to author" column
+if im creating multiple authors from one, then the whole authorids thing falls apart
+
+problem 2:
+
+there's a larger problem im seeing with imports
+onix imports represent a "just books" import
+openlibrary represents a "editions v authors v works" import
+my world is set up for the latter
+to handle the former, i need to adjust how i think of internal connections
+because i want to create records in three separate tables
+but they need "external_ids" to link around during processing stages
+like the authorids table
+i need to change that so that whenever we refer to an id, it's always
+"provenance_id:asdas" to link to an provenance record (currently called external_id)
+"process_id:asdfasdf" to link to a process record
+
+this means:
+
+these two problems tie together
+because one provenance record could product multiple processesing records
+once something is in processesing it's in a standard process, which already works
+my whole goal is to transform every incoming record into one (or more) process record
+it's the "or more" that i have to think about now, i wasn't thinking about that before
+
+in handling openlibrary i've been thinking of each "external link" as tying to a single processing record
+but that's not true, even in open library i might want to make multiple authors from one author record
+so an edition or work in openlibrary could refer to an author via it's external_id
+and if that points to an author record, then it points to the "primary" record that came out of it
+the other records are aliases
+which still get their own author pages. kinda. i'll handle that on the frontend later.
+
+for onix, where each record is a pile of xml will probably create 3 records, maybe more
+but nothing has IDs, it's all part of the same record, which has one id
+
+basically multiple processing records can point to the same provenance record
+neat
+which means process records need a unique ID along with the foreign key
+easy in theory, messy in how intertied everything already is
+in the processing data, each author link and edition link and work link has to point to process ids
+which shouldn't be too bad to figure out, since in open library i do have an external id to follow
+and in onix i'm creating them all at the same time, so i have them ready
+
+well, better to hit this refactoring problen now than later
+it's also a problem that chatgpt didn't surface during a five day prep conversation
+which makes sense in my "llms are good at paved roads" theory
+
+
 # bucket of ideas
 
 we have three types of stuff: authors, editions, works

@@ -3,7 +3,6 @@ from datetime import date
 
 import isbnlib
 import structlog
-from ninja import Schema
 
 from books.models import (
     ProcessedAuthor,
@@ -19,7 +18,8 @@ from books.models.processed_data_schemas import (
     ProcessedWorkData,
 )
 
-from .processor_base import ProcessCatalogType, ProcessorFactory
+from .common import ThreeDates
+from .processor_base import NullProcessor, ProcessCatalogType, ProcessorFactory
 
 logger = structlog.get_logger(__name__)
 
@@ -36,6 +36,9 @@ class OpenLibraryProcessorFactory(ProcessorFactory):
 
     def create_work_processor(self) -> ProcessCatalogType:
         return OpenLibraryWorkProcessor()
+
+    def create_whole_processor(self) -> ProcessCatalogType:
+        return NullProcessor()
 
 
 class OpenLibraryAuthorProcessor(ProcessCatalogType):
@@ -261,12 +264,6 @@ class OpenLibraryWorkProcessor(ProcessCatalogType):
             pass
 
         return work
-
-
-class ThreeDates(Schema):
-    thedate: str | None = None
-    year: int | None = None
-    century: int | None = None
 
 
 # these patterns correctly interpret 91% of works.first_published_date

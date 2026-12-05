@@ -31,6 +31,7 @@ from .provenance import (
     ProvenanceAuthor,
     ProvenanceEdition,
     ProvenanceImport,
+    ProvenanceWhole,
     ProvenanceWork,
 )
 
@@ -63,5 +64,6 @@ __all__ = [
     "ProvenanceEdition",
     "ProvenanceImport",
     "ProvenanceWork",
+    "ProvenanceWhole",
     "Publisher",
 ]

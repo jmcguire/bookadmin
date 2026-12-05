@@ -25,7 +25,7 @@ class ProcessedAuthorData(ProcessedDataBase):
     birthyear: int | None = None
     century_active: int | None = None
     deathday: str | None = None
-    names: list[str] = []
+    deathyear: int | None = None
     nationality: list[str] = []
     language: list[str] = []
     identifiers: dict = {}
@@ -33,13 +33,13 @@ class ProcessedAuthorData(ProcessedDataBase):
 
 class ProcessedEditionData(ProcessedDataBase):
     title: str = ""
-    description: str = ""
-    translator: str = ""
-    introduction_by: str = ""
+    description: str | None = None
+    translator: str | None = None
+    introduction_by: str | None = None
     year_published: int | None = None
-    publisher: str = ""
+    publisher: str | None = None
     pages: int | None = None
-    work: str = ""
-    language: str = ""
+    work: str | None = None
+    language: str | None = None
     identifiers: dict[str, list[str]] = {}
-    subtitle: str = ""
+    subtitle: str | None = None

@@ -1,5 +1,5 @@
 from books.common import CatalogType
-from books.models import ProvenanceAuthor, ProvenanceEdition, ProvenanceWork
+from books.models import ProvenanceAuthor, ProvenanceEdition, ProvenanceWhole, ProvenanceWork
 from books.services.processing.processor_base import ProcessorFactory
 from books.services.processing.results import ProcessingStats
 
@@ -9,6 +9,7 @@ class Processor:
         self.process_author = processor_factory.create_author_processor()
         self.process_edition = processor_factory.create_edition_processor()
         self.process_work = processor_factory.create_work_processor()
+        self.process_whole = processor_factory.create_whole_processor()
 
     def from_imp(self, import_id: int) -> ProcessingStats:
         stats = ProcessingStats()
@@ -42,6 +43,12 @@ class Processor:
                         stats.success += 1
                     else:
                         stats.failure += 1
+            case CatalogType.WHOLE:
+                for id in ProvenanceWhole.objects.ids_by_import(import_id):
+                    if self.process_whole.process(int(id)):
+                        stats.success += 1
+                    else:
+                        stats.failure += 1
 
         return stats
 
@@ -54,6 +61,8 @@ class Processor:
                 result = self.process_edition.process(id)
             case CatalogType.WORK:
                 result = self.process_work.process(id)
+            case CatalogType.WHOLE:
+                result = self.process_whole.process(id)
 
         stats = ProcessingStats()
         if result:

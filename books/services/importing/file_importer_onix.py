@@ -6,8 +6,8 @@ from lxml import etree
 
 from books.common import FileProvider
 from books.models import (
-    ProvenanceEdition,
     ProvenanceImport,
+    ProvenanceWhole,
 )
 
 from .file_importer import FileImporter
@@ -39,12 +39,12 @@ class FileImporterOnix(FileImporter):
                         self.stats.failed += 1
                         continue
 
-                    if ProvenanceEdition.objects.filter(external_id=id, revision=1).exists():
+                    if ProvenanceWhole.objects.filter(external_id=id, revision=1).exists():
                         self.stats.already_exists += 1
                         continue
 
                     data = etree.tostring(product, encoding="unicode")
-                    ProvenanceEdition.objects.create(
+                    ProvenanceWhole.objects.create(
                         external_id=id,
                         revision=1,
                         unprocessed_data={"xml": data},

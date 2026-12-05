@@ -87,6 +87,23 @@ class ProvenanceAuthor(ProvenanceBase):
         verbose_name_plural = "Provenance Authors"
 
 
+class ProvenanceWhole(ProvenanceBase):
+    provenance_import = models.ForeignKey(
+        "ProvenanceImport", on_delete=models.PROTECT, related_name="wholes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["external_id"],
+                name="unique_provenance_singular_external_id",
+            )
+        ]
+
+        verbose_name = "Provenance Whole"
+        verbose_name_plural = "Provenance Wholes"
+
+
 # often a bunch of import records come from a single batch
 class ProvenanceImport(models.Model):
     provider = models.CharField(max_length=200)

@@ -40,7 +40,7 @@ def list_unprocessed_from_import(request, import_id: int):
 @bound_subroutine_name("api")
 def list_unprocessed_type(request, catalogtype: CatalogType):
     unprocessed_controller = UnprocessedController()
-    records = None
+    records: list[str]
     match catalogtype:
         case CatalogType.AUTHOR:
             records = unprocessed_controller.list_authors()
@@ -74,7 +74,7 @@ def list_unprocessed_type_from_import(request, import_id: int, catalogtype: Cata
 @process_api.post("import/{import_id}", response=ProcessingStats)
 @bound_subroutine_name("api")
 def process_import(request, import_id: int):
-    imp = get_object_or_404(ProvenanceImport, import_id)
+    imp = get_object_or_404(ProvenanceImport, pk=import_id)
     processor_factory = get_processor_factory_by_provider(imp.provider)
 
     if processor_factory is None:
