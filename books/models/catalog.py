@@ -10,11 +10,11 @@ from .abstract_models import TimeStampedFieldsMixin
 # an actual published book
 class CatalogEdition(TimeStampedFieldsMixin):
     title = models.CharField(max_length=200)
-    description = models.CharField(max_length=200)
+    description = models.CharField(max_length=200, null=True, blank=True)
     year_published = models.SmallIntegerField(null=True, blank=True)
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
 
-    work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
+    work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT, null=True, blank=True)
 
     def __str__(self):
         return f"{self.id} {self.title}"
@@ -27,7 +27,7 @@ class CatalogEdition(TimeStampedFieldsMixin):
 # a piece of intellectual property
 class CatalogWork(TimeStampedFieldsMixin):
     title = models.CharField(max_length=200)
-    description = models.CharField(max_length=200)
+    description = models.CharField(max_length=200, null=True, blank=True)
 
     first_published_date = models.DateField(null=True, blank=True)
     first_published_year = models.SmallIntegerField(null=True, blank=True)

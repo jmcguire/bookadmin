@@ -12,7 +12,6 @@ from books.models import (
     CatalogEdition,
     IdentityMappingEdition,
     ProcessedEdition,
-    ProvenanceWork,
 )
 
 from .identity_controller import IdentityController
@@ -30,27 +29,10 @@ class EditionController(IdentityController[ProcessedEdition]):
     def __init__(self):
         pass
 
-    def fill_in_isbn_table(self) -> ISBNFoundMissing:
-        editions = ProcessedEdition.objects.all()
-        isbn = []
-        results = ISBNFoundMissing()
-        for edition in editions:
-            ids = []
-            try:
-                ids = edition.data["identifiers"]["isbn13"]
-            except ValueError:
-                results.missing += 1
-                continue
-            results.found += 1
-            isbn.extend(ids)
-
-        return results
-
     def identify_all(self) -> IdentifyResults:
         results = IdentifyResults()
 
         for process_edition in ProcessedEdition.objects.all():
-            print("identifying " + process_edition.record_title)
             try:
                 result = self.identify_single(process_edition)
                 field: str = result.name
@@ -62,6 +44,8 @@ class EditionController(IdentityController[ProcessedEdition]):
         return results
 
     def identify_single(self, process_record: ProcessedEdition) -> IdentifyResult:
+        logger.debug("identifying", record_title=process_record.record_title)
+
         identitymap = IdentityMappingEdition.objects.filter(
             processed_edition=process_record
         ).first()
@@ -82,10 +66,10 @@ class EditionController(IdentityController[ProcessedEdition]):
         identitymap: IdentityMappingEdition | None,
         isbns: list[str],
     ) -> IdentifyResult:
-        print(" with isbn")
+        logger.debug("identifying with isbn")
         for isbn in isbns:
-            isbnobj = ISBN.objects.get(isbn)
-            if isbnobj:
+            isbnobj = ISBN.objects.filter(pk=isbn).first()
+            if isbnobj is not None:
                 if identitymap:
                     identitymap.catalog_edition = isbnobj.catalog_edition
                     identitymap.save()
@@ -97,20 +81,12 @@ class EditionController(IdentityController[ProcessedEdition]):
                     )
                     return IdentifyResult.new_to_existing
 
-        work = ProvenanceWork.objects.get(
-            external_id=process_record.data["work"]
-        ).processed.identity.catalog_work
-
         catalog_edition = CatalogEdition.objects.create(
             title=process_record.data["title"],
-            description=process_record.data["description"],
-            translator=process_record.data["translator"] or None,
-            introduction_by=process_record.data["introduction_by"] or None,
+            description=process_record.data["description"] or "",
             year_published=process_record.data["year_published"] or None,
-            publisher=None,  # process_record.data["publisher"],
             pages=process_record.data["pages"],
-            work=work,
-            language=None,
+            work=None,
         )
 
         if identitymap:
@@ -129,7 +105,8 @@ class EditionController(IdentityController[ProcessedEdition]):
         process_record: ProcessedEdition,
         identitymap: IdentityMappingEdition | None,
     ) -> IdentifyResult:
-        print(" no isbn")
+        logger.debug("identifying without isbn")
+
         # todo:
         # in the below, do we also want to match on author?
         # on a perfect id == id?
@@ -195,20 +172,12 @@ class EditionController(IdentityController[ProcessedEdition]):
 
         # if nothing matches, create a new entry
 
-        work = ProvenanceWork.objects.get(
-            external_id=process_record.data["work"]
-        ).processed.identity.catalog_work
-
         catalog_edition = CatalogEdition.objects.create(
             title=process_record.data["title"],
-            description=process_record.data["description"],
-            translator=process_record.data["translator"] or None,
-            introduction_by=process_record.data["introduction_by"] or None,
+            description=process_record.data["description"] or "",
             year_published=process_record.data["year_published"] or None,
-            publisher=None,  # process_record.data["publisher"]
             pages=process_record.data["pages"] or None,
-            work=work,
-            language=None,
+            work=None,
         )
         IdentityMappingEdition.objects.create(
             processed_edition=process_record,
@@ -223,3 +192,19 @@ class EditionController(IdentityController[ProcessedEdition]):
             ISBN.objects.update_or_create(
                 isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )
+
+    def fill_in_isbn_table(self) -> ISBNFoundMissing:
+        editions = ProcessedEdition.objects.all()
+        isbn = []
+        results = ISBNFoundMissing()
+        for edition in editions:
+            ids = []
+            try:
+                ids = edition.data["identifiers"]["isbn13"]
+            except ValueError:
+                results.missing += 1
+                continue
+            results.found += 1
+            isbn.extend(ids)
+
+        return results

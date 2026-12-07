@@ -14,21 +14,25 @@ class ProcessedBase(models.Model):
     data = models.JSONField()
     record_title = models.CharField(max_length=200)
 
+    provenance_record = models.ForeignKey(
+        "books.ProvenanceRecord",
+        on_delete=models.PROTECT,
+    )
+
     class Meta:
         abstract = True
 
 
 class ProcessedEdition(ProcessedBase):
-    provenance_edition = models.OneToOneField(
+    provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
-        primary_key=True,
         on_delete=models.PROTECT,
-        related_name="processed",
+        related_name="processed_editions",
     )
 
     def __str__(self):
         title = self.record_title[:50] + "..." if len(self.record_title) > 50 else self.record_title
-        return f"{self.provenance_edition_id} → {title}"
+        return f"{self.id} {title}"
 
     def get_isbns(self) -> list[str]:
         if "identifiers" in self.data:
@@ -41,16 +45,15 @@ class ProcessedEdition(ProcessedBase):
 
 
 class ProcessedWork(ProcessedBase):
-    provenance_work = models.OneToOneField(
+    provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
-        primary_key=True,
         on_delete=models.PROTECT,
-        related_name="processed",
+        related_name="processed_works",
     )
 
     def __str__(self):
         title = self.record_title[:50] + "..." if len(self.record_title) > 50 else self.record_title
-        return f"{self.provenance_work_id} → {title}"
+        return f"{self.id} {title}"
 
     class Meta:
         verbose_name = "Processed Work"
@@ -58,15 +61,14 @@ class ProcessedWork(ProcessedBase):
 
 
 class ProcessedAuthor(ProcessedBase):
-    provenance_author = models.OneToOneField(
+    provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
-        primary_key=True,
         on_delete=models.PROTECT,
-        related_name="processed",
+        related_name="processed_authors",
     )
 
     def __str__(self):
-        return f"{self.provenance_author_id} → {self.record_title}"
+        return f"{self.id} {self.record_title}"
 
     class Meta:
         verbose_name = "Processed Author"

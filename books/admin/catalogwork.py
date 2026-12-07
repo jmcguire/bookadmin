@@ -19,7 +19,6 @@ class WorkAdmin(admin.ModelAdmin):
 
     readonly_fields = [
         "title",
-        "author",
         "description",
         "first_published_date",
         "first_published_year",
@@ -34,7 +33,6 @@ class WorkAdmin(admin.ModelAdmin):
             {
                 "fields": (
                     "title",
-                    "author",
                     "description",
                 )
             },

@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 import structlog
 
 from books.common import FileProvider
+from books.models import ProvenanceRecord
 
 logger = structlog.get_logger(__name__)
 
@@ -24,5 +25,5 @@ class ProcessorBase(ABC):
         pass
 
     @abstractmethod
-    def process(self, provenance_record_id: int) -> bool:
+    def process(self, provenance_record: ProvenanceRecord) -> bool:
         pass

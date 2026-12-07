@@ -14,7 +14,7 @@ logger = structlog.get_logger(__name__)
 
 class FileImporterOnix(FileImporter):
     def __init__(self) -> None:
-        super().__init__(FileProvider.onix)
+        super().__init__(FileProvider.ONIX)
 
     def _load_file_contents(self, f: BinaryIO) -> list[etree._Element]:
         tree = etree.parse(f)

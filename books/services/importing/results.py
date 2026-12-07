@@ -40,7 +40,7 @@ class ProvenanceImportOut(ModelSchema):
 
     class Meta:
         model = ProvenanceImport
-        fields = ["id", "provider", "uri", "imported_on", "filename", "results"]
+        fields = ["id", "provider", "imported_on", "filename", "results"]
 
     @staticmethod
     def resolve_stats(obj):

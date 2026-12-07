@@ -5,7 +5,7 @@ import isbnlib
 import structlog
 from lxml import etree
 
-from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
+from books.models import ProcessedEdition, ProvenanceRecord
 from books.models.processed_data_schemas import ProcessedAuthorData, ProcessedEditionData
 
 from .common import ThreeDates
@@ -28,13 +28,8 @@ class ContributorRoles(StrEnum):
 
 
 class OnixProcessor(ProcessorBase):
-    def process(self, provenance_record_id: int) -> bool:
-        provenance = ProvenanceRecord.objects.get(pk=id)
-        if not provenance:
-            logger.warning("edition provenance not found", id=id)
-            return False
-
-        if not "xml" not in provenance.unprocessed_data:
+    def process(self, provenance_record: ProvenanceRecord) -> bool:
+        if not "xml" not in provenance_record.unprocessed_data:
             logger.warning("xml data wasn't stored correctly", id=id)
             return False
 
@@ -42,13 +37,13 @@ class OnixProcessor(ProcessorBase):
         # authors_processed =
         # for contribution, author in authors_data.each():
 
-        data = self.get_edition(provenance.unprocessed_data["xml"])
+        data = self.get_edition(provenance_record.unprocessed_data)
         if not data:
             logger.warning("unable to convert edition provenance data", id=id)
             return False
 
         ProcessedEdition.objects.update_or_create(
-            provenance_edition=provenance,
+            provenance_record=provenance_record,
             defaults={"data": data.model_dump(), "record_title": data.title},
         )
 
@@ -79,14 +74,14 @@ class OnixProcessor(ProcessorBase):
         series_no = product.findtext("Series/NumberWithinSeries")
 
         # lang_orig = product.findtext("Language[LanguageRole='01']/LanguageCode")
-        lang = product.findtext("Language[LanguageRole='02']/LanguageCode")
+        # lang = product.findtext("Language[LanguageRole='02']/LanguageCode")
 
         # covers = product.xpath("MediaFile[(MediaFileTypeCode='04' or MediaFileTypeCode='06') and MediaFileLinkTypeCode='01']/MediaFileLink/text()")
 
-        publisher = product.findtext("Publisher/PublisherName")
-        imprint = product.findtext("Imprint/ImprintName")
-        if imprint:
-            publisher = imprint
+        # publisher = product.findtext("Publisher/PublisherName")
+        # imprint = product.findtext("Imprint/ImprintName")
+        # if imprint:
+        #    publisher = imprint
 
         # country = product.findtext("CountryOfPublication")
 
@@ -98,19 +93,15 @@ class OnixProcessor(ProcessorBase):
 
         edition.title = title
         edition.description = f"Series: {series}, #{series_no}" if series else None
-        edition.translator = None
-        edition.introduction_by = None
         edition.year_published = year
-        edition.publisher = publisher
         edition.pages = None
-        edition.language = lang
         edition.identifiers = identifiers
         edition.subtitle = None
 
         return edition
 
     def get_author(
-        self, product_xml: str, provenance: ProvenanceEdition
+        self, product_xml: str, provenance_record: ProvenanceRecord
     ) -> dict[str, ProcessedAuthorData | None]:
         product = etree.fromstring(product_xml)
 
@@ -158,12 +149,10 @@ class OnixProcessor(ProcessorBase):
             author.century_active = birthdates.century
             author.deathday = deathdays.thedate
             author.deathyear = deathdays.year
-            author.nationality = []
-            author.language = []
             author.identifiers = {}
 
             # processed_author = ProcessedAuthor.objects.update_or_create(
-            #    provenance_whole=provenance,
+            #    provenance_record=provenance_record,
             #    defaults={"data": author.model_dump(), "record_title": author.name},
             # )
 

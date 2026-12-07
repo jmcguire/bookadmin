@@ -24,7 +24,6 @@ from .processed import (
     ProcessedAuthor,
     ProcessedBase,
     ProcessedEdition,
-    ProcessedEditionToWorkMapping,
     ProcessedWork,
 )
 from .provenance import (
@@ -55,7 +54,6 @@ __all__ = [
     "ProcessedAuthor",
     "ProcessedBase",
     "ProcessedEdition",
-    "ProcessedEditionToWorkMapping",
     "ProcessedWork",
     "ProvenanceImport",
     "ProvenanceRecord",

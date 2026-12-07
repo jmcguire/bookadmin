@@ -44,7 +44,7 @@ def process_import(request, import_id: int):
     imp = get_object_or_404(ProvenanceImport, pk=import_id)
     processor = get_process_controller_by_imp(imp)
 
-    return processor.from_imp(import_id)
+    return processor.from_imp(imp)
 
 
 @process_api.post("single/{provenance_record_id}", response=ProcessingStats)
@@ -56,7 +56,10 @@ def process_single_record(request, provenance_record_id: int):
     imp = provenance_record.provenance_import
     processor = get_process_controller_by_imp(imp)
 
-    return processor.from_single(id)
+    return processor.from_single(provenance_record)
+
+
+# helper functions
 
 
 def get_process_controller_by_imp(imp: ProvenanceImport) -> ProcessController:

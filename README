@@ -49,6 +49,10 @@ the identity mapping step:
     identity mapping → catalog is many-to-one
     (so functionally, processed → catalog is many-to-one)
 
+(maybe: match authors, match works)
+    might need a step to connect editions with works
+    might need a step to connect editions and works with authors
+
 the decisioning step:
     now one or more process records are mapped to each catalog record
     we want to update the catalog record information with the best information from each
@@ -181,17 +185,15 @@ then to look for all values of a certain json attribute
 ```
 
 ```
-http get localhost:8000/books/api/imports/files
+http get localhost:8000/books/api/import/files
 
-http post localhost:8000/books/api/imports/files/authors.txt.gz/import
-http post localhost:8000/books/api/imports/files/works.txt.gz/import
-http post localhost:8000/books/api/imports/files/editions.txt.gz/import
+http post localhost:8000/books/api/import/files/openlibrary/one_of_each.txt
 
 http get localhost:8000/books/api/process/stats
 
-http post localhost:8000/books/api/process/process/import/1
-http post localhost:8000/books/api/process/process/import/2
-http post localhost:8000/books/api/process/process/import/3
+http post localhost:8000/books/api/process/import/1
+http post localhost:8000/books/api/process/import/2
+http post localhost:8000/books/api/process/import/3
 
 http get localhost:8000/books/api/process/stats
 
@@ -421,3 +423,5 @@ all requests will be rate limited on the backend, the tool will recognize that
 (heavily rate limited. this isn't a tool for machines to use, it's for humans)
 
 built in fireplaces. featuring your animal, on top of some books from your to-read pile
+
+set up common public attribution license, CPAL

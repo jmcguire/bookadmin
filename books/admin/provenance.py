@@ -1,7 +1,8 @@
 import json
 
 from django.contrib import admin
-from django.utils.html import format_html
+from django.urls import reverse
+from django.utils.html import format_html, format_html_join
 from lxml import etree
 
 from books.common import DataFormat
@@ -11,7 +12,7 @@ from books.models import ProvenanceImport, ProvenanceRecord
 @admin.register(ProvenanceImport)
 class ProvenanceImportAdmin(admin.ModelAdmin):
     search_fields = ["provider"]
-    readonly_fields = ["provider", "imported_on", "filename", "pretty_results"]
+    readonly_fields = ["provider", "imported_on", "filename", "pretty_results", "linked_records"]
     exclude = ["results"]
 
     @admin.display(description="Results")
@@ -19,6 +20,23 @@ class ProvenanceImportAdmin(admin.ModelAdmin):
         return format_html(
             "<pre style='white-space: pre-wrap'>{}</pre>",
             json.dumps(obj.results, indent=2, ensure_ascii=False),
+        )
+
+    @admin.display(description="Records")
+    def linked_records(self, obj):
+        return format_html(
+            "<ul>{}</ul>",
+            format_html_join(
+                "",
+                '<li><a href="{}">{}</a></li>',
+                (
+                    (
+                        reverse("admin:books_provenancerecord_change", args=[record.pk]),
+                        str(record),
+                    )
+                    for record in obj.records.all()
+                ),
+            ),
         )
 
 
@@ -31,17 +49,18 @@ class ProvenanceRecordAdmin(admin.ModelAdmin):
         "provenance_import",
         "record_type",
         "data_format",
-        "prety_data",
+        "pretty_data",
+        "linked_processed_records",
     ]
     exclude = ["unprocessed_data"]
 
     @admin.display(description="Unprocessed Data")
     def pretty_data(self, obj):
-        match self.data_format:
+        match obj.data_format:
             case DataFormat.JSON:
                 return format_html(
-                    "<pre style='white-space: pre-wrap'>{}</pre>",
-                    json.dumps(obj.unprocessed_data, indent=2, ensure_ascii=False),
+                    '<pre style="white-space: pre-wrap;">{}</pre>',
+                    json.dumps(json.loads(obj.unprocessed_data), indent=2, ensure_ascii=False),
                 )
             case DataFormat.XML:
                 return format_html(
@@ -52,3 +71,29 @@ class ProvenanceRecordAdmin(admin.ModelAdmin):
                         encoding="unicode",
                     ),
                 )
+            case _:
+                return "unknown format"
+
+    @admin.display(description="Processed Records")
+    def linked_processed_records(self, obj):
+        processed_types = [
+            ("Authors", "admin:books_processedauthor_change", obj.processed_authors),
+            ("Editions", "admin:books_processededition_change", obj.processed_editions),
+            ("Works", "admin:books_processedwork_change", obj.processed_works),
+        ]
+
+        return format_html_join(
+            "",
+            "<strong>{}</strong><ul>{}</ul>",
+            (
+                (
+                    name,
+                    format_html_join(
+                        "",
+                        '<li><a href="{}">{}</a></li>',
+                        ((reverse(url, args=[record.pk]), str(record)) for record in manager.all()),
+                    ),
+                )
+                for name, url, manager in processed_types
+            ),
+        )

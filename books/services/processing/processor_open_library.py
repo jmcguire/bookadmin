@@ -5,7 +5,6 @@ from datetime import date
 
 import isbnlib
 import structlog
-from structlog.contextvars import bind_contextvars
 
 from books.common import ProvenanceRecordType
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
@@ -26,19 +25,12 @@ class OpenLibraryTypeProcessorBase(ABC):
         pass
 
     @abstractmethod
-    def process(self, record: ProvenanceRecord) -> bool:
+    def process(self, record: ProvenanceRecord, json_data: dict) -> bool:
         pass
 
 
 class OpenLibraryProcessor(ProcessorBase):
-    def process(self, provenance_record_id: int) -> bool:
-        bind_contextvars(provenance_record_id=provenance_record_id)
-
-        provenance_record = ProvenanceRecord.objects.filter(pk=id).first()
-        if not provenance_record:
-            logger.warning("provenance record not found")
-            return False
-
+    def process(self, provenance_record: ProvenanceRecord) -> bool:
         json_data: dict
         try:
             json_data = json.loads(provenance_record.unprocessed_data)
@@ -56,22 +48,23 @@ class OpenLibraryProcessor(ProcessorBase):
             )
             return False
 
+        processor: OpenLibraryTypeProcessorBase
+
         match record_type:
             case ProvenanceRecordType.AUTHOR:
                 processor = OpenLibraryAuthorProcessor()
-                return processor.process(provenance_record, json_data)
             case ProvenanceRecordType.EDITION:
                 processor = OpenLibraryEditionProcessor()
-                return processor.process(provenance_record, json_data)
             case ProvenanceRecordType.WORK:
                 processor = OpenLibraryWorkProcessor()
-                return processor.process(provenance_record, json_data)
             case _:
                 logger.error(
                     "openlibrary is not set up to handle this type of record",
                     record_type=record_type,
                 )
                 return False
+
+        return processor.process(provenance_record, json_data)
 
 
 class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
@@ -119,23 +112,19 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         author.bio = author_json.get("bio", "")
 
         try:
-            author.birthday = date.strptime(author_json["birth_date"], "%d %B %Y").isoformat()
-            # todo birth_date is sometimes just a year
-            # need a second column birthyear
+            threedates = get_three_dates(author_json["birth_date"])
+            author.birthday = threedates.thedate
+            author.birthyear = threedates.year
+            author.century_active = threedates.century
         except KeyError, IndexError, TypeError, ValueError:
             pass
-
-        # todo this is temporary, for testing
-        author.birthyear = None
-        author.century_active = None
 
         try:
-            author.deathday = date.strptime(author_json["death_date"], "%d %B %Y").isoformat()
+            threedates = get_three_dates(author_json["death_date"])
+            author.deathday = threedates.thedate
+            author.deathyear = threedates.year
         except KeyError, IndexError, TypeError, ValueError:
             pass
-
-        # author.nationality = []
-        # author.language = []
 
         return author
 
@@ -156,6 +145,7 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         return True
 
     def convert(self, edition_json: dict) -> ProcessedEditionData | None:
+        # https://github.com/internetarchive/openlibrary-client/blob/master/olclient/schemata/edition.schema.json
         if not edition_json:
             return None
 
@@ -168,28 +158,12 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             return None
 
         try:
-            # todo could have multiple, see edition /books/OL17721466M
-            if edition_json["contributors"][0]["role"] == "Translator":
-                edition.translator = edition_json["contributors"][0]["name"]
-        except KeyError, IndexError, TypeError:
-            pass
-
-        try:
             threedates: ThreeDates = get_three_dates(edition_json["publish_date"])
             edition.year_published = threedates.year
         except KeyError:
             pass
 
-        edition.publisher = edition_json.get("publishers", [""])[0]
-        # todo is this ever multiple?
-
         edition.pages = edition_json.get("number_of_pages", None)
-
-        try:
-            edition.language = edition_json["languages"][0]["key"]
-            # this might not match the work language, even if there's no translator listed, should deal with that later
-        except KeyError, IndexError, TypeError:
-            pass
 
         try:
             edition.work = edition_json["works"][0]["key"]
@@ -199,11 +173,14 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             pass
 
         edition.identifiers["isbn13"] = []
-        if "isbn13" in edition_json:
-            edition.identifiers["isbn13"].extend(edition_json["isbn13"])
-        if "isbn" in edition_json:
-            isbns = [isbnlib.to_isbn13(isbn) for isbn in edition_json["isbn"]]
-            edition.identifiers["isbn_13"].extend(isbns)
+        if "isbn_13" in edition_json:
+            edition.identifiers["isbn13"].extend(edition_json["isbn_13"])
+        if "isbn_10" in edition_json:
+            isbns = [isbnlib.to_isbn13(isbn) for isbn in edition_json["isbn_10"]]
+            edition.identifiers["isbn13"].extend(isbns)
+        if "lccn" in edition_json:
+            edition.identifiers["lccn"] = edition_json["lccn"]
+        # also consider ocaid, oclc_numbers
         if "identifiers" in edition_json:
             edition.identifiers.update(edition_json["identifiers"])
 
@@ -217,6 +194,7 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         # edition_json["edition_name"]
         # edition_json["by_statement"] how the byline appears
         # edition_json["notes"] misc information
+        # if edition_json["contributors"][0]["role"] == "Translator":
 
         return edition
 
@@ -237,6 +215,7 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
         return True
 
     def convert(self, work_json: dict) -> ProcessedWorkData | None:
+        # https://github.com/internetarchive/openlibrary-client/blob/master/olclient/schemata/work.schema.json
         if not work_json:
             return None
 
@@ -269,6 +248,7 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
             pass
 
         try:
+            # invalid per the schema, but i've seen it in real data
             if work_json["authors"][0]["type"] == "/type/author_role":
                 work.author_id = work_json["authors"][0]["author"]["key"]
         except KeyError, IndexError, TypeError:
@@ -279,7 +259,7 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
 
 # these patterns correctly interpret 91% of works.first_published_date
 # (and they're in order of frequency)
-# of what's left, just getting a year is fine for openlibrary
+# of what's left, just getting a year is fine openlibrary (for now)
 
 DATE_FORMATS = [
     "%B %D, %Y",
@@ -333,5 +313,4 @@ def get_three_dates(mydate: str) -> ThreeDates:
 # %-m: Month as decimal number (1, 2)
 #
 # %y: Year without century, zero-padded (99, 00)
-# %-y: Year without century, no zero-padding (0, 99)
 # %Y: Year with century (2000, 1999)

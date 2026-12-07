@@ -25,7 +25,7 @@ class OpenLibraryColumns(IntEnum):
 
 class FileImporterOpenLibrary(FileImporter):
     def __init__(self) -> None:
-        super().__init__(FileProvider.openlibrary)
+        super().__init__(FileProvider.OPENLIBRARY)
 
     def _load_file_contents(self, f: BinaryIO) -> list:
         reader = csv.reader(
@@ -35,7 +35,7 @@ class FileImporterOpenLibrary(FileImporter):
         return [
             {
                 "type": r[OpenLibraryColumns.TYPE],
-                "data": json.loads(r[OpenLibraryColumns.JSON]),
+                "data": r[OpenLibraryColumns.JSON],
             }
             for r in reader
         ]
@@ -51,10 +51,13 @@ class FileImporterOpenLibrary(FileImporter):
                 )
 
                 for lineno, content in enumerate(self.contents):
-                    external_id = content["data"].get("key", None)
-                    revision = content["data"].get("revision", None)
-
-                    if not external_id or not revision:
+                    external_id: str
+                    revision: int
+                    try:
+                        json_data = json.loads(content["data"])
+                        external_id = json_data["key"]
+                        revision = json_data["revision"]
+                    except ValueError:
                         logger.warning("record has no key or no revision", line=lineno)
                         self.stats.failed += 1
                         continue

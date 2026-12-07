@@ -87,16 +87,12 @@ class WorkController(IdentityController[ProcessedWork]):
             # just keep the existing mapping
             return IdentifyResult.existing_to_existing
         else:
-            author = AuthorIDs.objects.get(pk=process_record.data["author_id"])
-
             catalog_work = CatalogWork.objects.create(
                 title=process_record.data["title"],
-                author=author.catalog_author,
                 description=process_record.data["description"],
                 first_published_date=process_record.data["first_published_date"],
                 first_published_year=process_record.data["first_published_year"],
                 first_published_century=process_record.data["first_published_century"],
-                language=None,  # process_record.data["language"],
             )
 
             IdentityMappingWork.objects.create(

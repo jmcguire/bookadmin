@@ -12,8 +12,8 @@ from books.models import (
 
 @admin.register(ProcessedAuthor)
 class ProcessedAuthorAdmin(admin.ModelAdmin):
-    search_fields = ["provenance_author", "record_title"]
-    readonly_fields = ["provenance_author", "record_title", "pretty_data"]
+    search_fields = ["record_title"]
+    readonly_fields = ["provenance_record", "record_title", "pretty_data"]
     exclude = ["data"]
 
     @admin.display(description="Processed Data")
@@ -26,8 +26,8 @@ class ProcessedAuthorAdmin(admin.ModelAdmin):
 
 @admin.register(ProcessedEdition)
 class ProcessedEditionAdmin(admin.ModelAdmin):
-    search_fields = ["provenance_edition", "record_title"]
-    readonly_fields = ["provenance_edition", "record_title", "pretty_data"]
+    search_fields = ["record_title"]
+    readonly_fields = ["provenance_record", "record_title", "pretty_data"]
     exclude = ["data"]
 
     @admin.display(description="Processed Data")
@@ -40,8 +40,8 @@ class ProcessedEditionAdmin(admin.ModelAdmin):
 
 @admin.register(ProcessedWork)
 class ProcessedWorkAdmin(admin.ModelAdmin):
-    search_fields = ["provenance_work", "record_title"]
-    readonly_fields = ["provenance_work", "record_title", "pretty_data"]
+    search_fields = ["record_title"]
+    readonly_fields = ["provenance_record", "record_title", "pretty_data"]
     exclude = ["data"]
 
     @admin.display(description="Processed Data")

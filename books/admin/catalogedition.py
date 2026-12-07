@@ -13,7 +13,7 @@ class EditionAdmin(admin.ModelAdmin):
 
     @admin.display(description="Work")
     def work_name(self, obj):
-        return obj.work.title
+        return obj.work.title if obj.work else ""
 
     # record display
 
@@ -24,6 +24,7 @@ class EditionAdmin(admin.ModelAdmin):
         "pages",
         "title",
         "year_published",
+        "work",
     ]
     empty_value_display = ""
     fieldsets = (
