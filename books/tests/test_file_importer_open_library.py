@@ -1,4 +1,5 @@
 import gzip
+from pathlib import Path
 
 import pytest
 
@@ -13,32 +14,34 @@ WORK = '/type/work	/works/OL157104W	20	2026-09-04T11:26:51.795361	{"title":"Жи
 class TestFileImporterOpenLibrary:
     @pytest.fixture(autouse=True)
     def setup_basics(self, tmp_path, settings):
+        self.provider = "openlibrary"
+        Path(tmp_path / self.provider).mkdir()
         settings.DOWNLOAD_DIR = tmp_path
         self.directory = tmp_path
         self.importer = FileImporterOpenLibrary()
 
     def test_load_missing_file(self):
-        assert self.importer.load_file("missing.txt") is False
+        assert self.importer.load_file(self.provider, "missing.txt") is False
 
     def test_load_dangerous_file(self):
-        assert self.importer.load_file("/etc/passwd") is False
+        assert self.importer.load_file(self.provider, "/etc/passwd") is False
 
     def test_load_zipped_file(self):
-        file = self.directory / "openlibrarymixed.txt.gz"
+        file = self.directory / self.provider / "openlibrarymixed.txt.gz"
 
         with gzip.open(file, "wt") as f:
             f.write(f"{AUTHOR}\n{EDITION}\n{WORK}\n")
 
-        assert self.importer.load_file(file) is True
+        assert self.importer.load_file(self.provider, file) is True
         assert self.importer.stats.lines == 3
         assert self.importer.stats.size == file.stat().st_size
 
     def test_load_regular_file(self):
-        file = self.directory / "openlibrarymixed.txt"
+        file = self.directory / self.provider / "openlibrarymixed.txt"
 
         file.write_text(f"{AUTHOR}\n{EDITION}\n{WORK}\n")
 
-        assert self.importer.load_file(file) is True
+        assert self.importer.load_file(self.provider, file) is True
         assert self.importer.stats.lines == 3
         assert self.importer.stats.size == file.stat().st_size
 

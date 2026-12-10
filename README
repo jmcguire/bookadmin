@@ -127,6 +127,12 @@ mypy for static analysis typing that understands django
 lxml for xml parsing
 `uv add --dev lxml-stubs` to instal mypy stubs for lxml (the normal way uses pip, which we don't use)
 
+# react notes
+
+vite - build
+tailwind - css
+shadcn - prebuilt components
+
 # vs code notes
 
 use ruff to auto-format on save, and auto-sort imports

@@ -188,13 +188,17 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         # edition_json["full_title"]
         # edition_json["subtitle"]
         # edition_json["other_titles"]
-        # edition_json["authors"]
         # edition_json["physical_format"]
         # edition_json["publish_country"]
         # edition_json["edition_name"]
         # edition_json["by_statement"] how the byline appears
         # edition_json["notes"] misc information
-        # if edition_json["contributors"][0]["role"] == "Translator":
+
+        # contributors can come from
+        # edition_json["authors"] array of dict (which may have roles due to new formatting)
+        # https://github.com/internetarchive/openlibrary/issues/12314?utm_source=chatgpt.com
+        # edition_json["contributors"] array of dict with role/name
+        # edition_json["contributions"] array of strings
 
         return edition
 

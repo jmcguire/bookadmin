@@ -1,0 +1,50 @@
+import { BrowserRouter, Route, Routes } from "react-router";
+import { MenuCrumb } from "./MenuCrumb";
+
+import { Files } from "./components/core/Files";
+import { File } from "./components/core/File";
+import { Imports } from "./components/core/Imports";
+import { Import } from "./components/core/Import";
+import { ProvenanceRecord } from "@/components/core/ProvenanceRecord"
+import { ProvenanceRecords } from "@/components/core/ProvenanceRecords"
+import { ProcessedRecord } from "@/components/core/ProcessedRecord"
+import { ProcessedRecords } from "@/components/core/ProcessedRecords"
+import { Catalog } from "@/components/core/Catalog"
+import { CatalogAuthor } from "@/components/core/CatalogAuthor"
+import { CatalogAuthors } from "@/components/core/CatalogAuthors"
+import { CatalogEdition } from "@/components/core/CatalogEdition"
+import { CatalogEditions } from "@/components/core/CatalogEditions"
+import { CatalogWork } from "@/components/core/CatalogWork"
+import { CatalogWorks } from "@/components/core/CatalogWorks"
+
+function App() {
+	return (
+		<BrowserRouter>
+			<header className="flex items-center justify-center p-6">
+				<MenuCrumb />
+			</header>
+
+			<main className="flex flex-col items-center gap-6 p-6">
+				<Routes>
+					<Route path="/files" element={<Files />} />
+					<Route path="/files/:provider/:filename" element={<File />} />
+					<Route path="/imports" element={<Imports />} />
+					<Route path="/imports/:id" element={<Import />} />
+					<Route path="/provenance/" element={<ProvenanceRecords />} />
+					<Route path="/provenance/:id" element={<ProvenanceRecord />} />
+					<Route path="/processed/" element={<ProcessedRecords />} />
+					<Route path="/processed/:id" element={<ProcessedRecord />} />
+					<Route path="/catalog/author" element={<CatalogAuthors />} />
+					<Route path="/catalog/author/:id" element={<CatalogAuthor />} />
+					<Route path="/catalog/work" element={<CatalogWorks />} />
+					<Route path="/catalog/work/:id" element={<CatalogWork />} />
+					<Route path="/catalog/edition" element={<CatalogEditions />} />
+					<Route path="/catalog/edition/:id" element={<CatalogEdition />} />
+					<Route path="/catalog" element={<Catalog />} />
+				</Routes>
+			</main>
+		</BrowserRouter>
+	);
+}
+
+export default App;

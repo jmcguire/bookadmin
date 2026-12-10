@@ -18,7 +18,17 @@ class ProvenanceImport(models.Model):
     results = models.JSONField(null=True, blank=True)
 
     def __str__(self):
-        return f"{self.id} {self.provider} {self.filename} {self.imported_on.strftime('%Y-%m-%d %H:%M:%S')}"
+        return f"{self.id} {self.relative_filename()} "
+        # {self.imported_on.strftime('%Y-%m-%d %H:%M:%S')}
+
+    def final_filename(self) -> str:
+        i = self.filename.rfind("/")
+        if i == -1:
+            return ""
+        return self.filename[i + 1 :]
+
+    def relative_filename(self) -> str:
+        return self.provider + "/" + self.final_filename()
 
     def stats(self):
         return {

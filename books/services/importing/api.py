@@ -10,7 +10,7 @@ from .file_importer import FileImporter
 from .file_importer_onix import FileImporterOnix
 from .file_importer_open_library import FileImporterOpenLibrary
 from .file_list_controller import FileListController
-from .results import FileImportResults, FileList, ImportsList, ProvenanceImportOut
+from .results import FileImportResults, FileList, FileListItem, ImportsList, ProvenanceImportOut
 
 import_api = NinjaAPI()
 
@@ -32,7 +32,7 @@ def get_imports(request):
 @import_api.get("import/{import_id}", response=ProvenanceImportOut)
 @bound_subroutine_name("api")
 def get_import(request, import_id: int):
-    imp = get_object_or_404(ProvenanceImport, import_id)
+    imp = get_object_or_404(ProvenanceImport, pk=import_id)
     return imp
 
 
@@ -46,6 +46,18 @@ def get_files(request):
         raise HttpError(404, "no files found")
 
     return file_list
+
+
+@import_api.get("files/{provider}/{filename}", response=FileListItem)
+@bound_subroutine_name("api")
+def get_file(request, provider: FileProvider, filename: str):
+    file_list_controller = FileListController()
+    file = file_list_controller.get_one(provider, filename)
+
+    if not file:
+        raise HttpError(404, "file not found")
+
+    return file
 
 
 @import_api.post("files/{provider}/{filename}", response=FileImportResults)

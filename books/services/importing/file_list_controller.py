@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import structlog
 from django.conf import settings
 from ninja import Schema
 
@@ -7,6 +8,8 @@ from books.common import FileProvider
 from books.models import ProvenanceImport
 
 from .results import FileList, FileListItem, ProvenanceImportOut
+
+logger = structlog.get_logger(__name__)
 
 
 class FileListController:
@@ -17,41 +20,66 @@ class FileListController:
         # list of imports, for collating
         imp_hash = {}
         for imp in ProvenanceImport.objects.all():
-            imp_hash[imp.filename] = imp
+            imp_hash[imp.relative_filename()] = imp
 
         files = []
-        for import_file_type in IMPORTFILETYPES:
-            if not import_file_type.directory.is_dir():
+        for provider, directory in IMPORTFILETYPES.items():
+            if not directory.is_dir():
+                logger.warning("provider doesn't have a directory", provider=provider)
                 continue
 
-            for file in import_file_type.directory.iterdir():
+            for file in directory.iterdir():
                 if not file.is_file():
                     continue
 
-                possible_imp = imp_hash.get(import_file_type.relative_filename(file.name))
+                possible_imp = imp_hash.get(provider + "/" + file.name, None)
 
                 files.append(
                     FileListItem(
                         file=file.name,
-                        provider=import_file_type.provider,
+                        provider=provider,
                         imp=ProvenanceImportOut.model_validate(possible_imp)
                         if possible_imp is not None
                         else None,
+                        size=file.stat().st_size,
                     )
                 )
 
         return FileList(files=files)
 
+    def get_one(self, provider: FileProvider, filename: str) -> FileListItem | None:
+        if provider not in IMPORTFILETYPES:
+            logger.error("provider doesn't have a directory", provider=provider)
+            return None
 
-class ImportFileType(Schema):
-    directory: Path
-    provider: FileProvider
+        provider_directory = IMPORTFILETYPES[provider]
+        file: Path = (provider_directory / filename).resolve()
 
-    def relative_filename(self, file: str) -> str:
-        return f"{self.provider}/{file}"
+        if not file.is_file():
+            logger.error(
+                "file doesn't exist, or isn't a file",
+                provider=provider,
+                filename=filename,
+                file=file,
+            )
+            return None
+
+        if file.parent.parent != settings.DOWNLOAD_DIR:
+            logger.error("file in wrong directory", provider=provider, filename=filename, file=file)
+            return None
+
+        possible_imp = ProvenanceImport.objects.filter(filename=file).first()
+
+        return FileListItem(
+            file=file.name,
+            provider=provider,
+            imp=ProvenanceImportOut.model_validate(possible_imp)
+            if possible_imp is not None
+            else None,
+            size=file.stat().st_size,
+        )
 
 
-IMPORTFILETYPES = [
-    ImportFileType(directory=settings.DOWNLOAD_DIR / file_provider.value, provider=file_provider)
-    for file_provider in FileProvider
-]
+IMPORTFILETYPES = {
+    file_provider: settings.DOWNLOAD_DIR / file_provider.value for file_provider in FileProvider
+}

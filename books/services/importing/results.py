@@ -24,6 +24,7 @@ class FileImportResults(Schema):
 class FileListItem(Schema):
     file: str
     provider: FileProvider
+    size: int
     imp: ProvenanceImportOut | None
 
 
@@ -41,7 +42,3 @@ class ProvenanceImportOut(ModelSchema):
     class Meta:
         model = ProvenanceImport
         fields = ["id", "provider", "imported_on", "filename", "results"]
-
-    @staticmethod
-    def resolve_stats(obj):
-        return obj.stats()
