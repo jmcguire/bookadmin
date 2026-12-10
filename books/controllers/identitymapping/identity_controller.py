@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from books.models import ProcessedBase
 
-from .results import IdentifyResult, IdentifyResults
+from ...results.results_identity import IdentifyResult, IdentifyResults
 
 
 class IdentityController[T: ProcessedBase](ABC):

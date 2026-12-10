@@ -11,6 +11,12 @@ class ProvenanceRecordType(models.TextChoices):
     PRODUCT = "product", "Product"
 
 
+class CatalogRecordType(models.TextChoices):
+    AUTHOR = "author", "Author"
+    EDITION = "edition", "Edition"
+    WORK = "work", "Work"
+
+
 class FileProvider(models.TextChoices):
     OPENLIBRARY = "openlibrary", "Open Library"
     ONIX = "onix", "Onix"

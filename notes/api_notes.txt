@@ -1,17 +1,45 @@
-for provenance importing:
+apis
 
-check usual sources for new files
- - put
- - looks through a a configured list of sources
- - the config also gets the inital date to start with, so it won't look at older files than the initial import
- - for each source it gets a list of update files that can be downloaded
- - filters out anything we already have
- - return: a list of possible files to download from each source, also any sources that gave an error
+GET  files/
+GET  files/{:provider}/{:filename}
+POST files/{:provider}/{:filename}:import
 
-download an update
- - post
- - input: source and filename
- - download a zip file to a local directory
- - (if download is too big, may not return, instead will ask for an email to send a "complete" message)
- - (if download in progress for that file, returns an error)
- - returns: name of source, filename, size
+GET  imports/
+GET  imports/{:id}
+POST imports/{:id}:process
+
+GET  provenance/
+GET  provenance/{:id}
+POST provenance/{:id}:process
+GET  provenance/unprocessed
+POST provenance/unprocessed:process
+
+GET  processed/
+POST processed/{:id}:identifyandmap
+GET  processed/unmapped
+POST processed/unmapped:identifyandmap
+
+a identitymapping record  is a 1-to-1 table to processed, so an identity record is returned with a processed record
+
+GET  catalog/authors/
+GET  catalog/authors/{:id}
+PUT  catalog/authors/{:id}
+
+GET  catalog/works/
+GET  catalog/works/{:id}
+PUT  catalog/works/{:id}
+
+GET  catalog/editions/
+GET  catalog/editions/{:id}
+PUT  catalog/editions/{:id}
+
+PUTs are edits to the decision table
+
+a decision record is a 1-to-1 table to catalog, so a decision record is returned with a catalog record
+
+queries on listing apis may include:
+- limit (default 10)
+- offset (default 10)
+- sort (default pk)
+- q (no default)
+- type (no default) (typically: author, work, edition)

@@ -1,8 +1,8 @@
-from ninja import ModelSchema, Schema
+from ninja import Schema
 from pydantic import BaseModel
 
 from books.common import FileProvider
-from books.models import ProvenanceImport
+from books.results.results_imports import ProvenanceImportOut
 
 
 class FileImportStats(BaseModel):
@@ -30,15 +30,3 @@ class FileListItem(Schema):
 
 class FileList(Schema):
     files: list[FileListItem]
-
-
-class ImportsList(Schema):
-    imports: list[ProvenanceImportOut]
-
-
-class ProvenanceImportOut(ModelSchema):
-    stats: dict
-
-    class Meta:
-        model = ProvenanceImport
-        fields = ["id", "provider", "imported_on", "filename", "results"]

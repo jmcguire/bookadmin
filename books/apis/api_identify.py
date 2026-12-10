@@ -2,12 +2,11 @@ from ninja import NinjaAPI
 from ninja.errors import HttpError
 
 from books.common import bound_subroutine_name
+from books.controllers.identitymapping.author_controller import AuthorController
+from books.controllers.identitymapping.edition_controller import EditionController
+from books.controllers.identitymapping.work_controller import WorkController
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
-
-from .author_controller import AuthorController
-from .edition_controller import EditionController
-from .results import IdentifyResults
-from .work_controller import WorkController
+from books.results.results_identity import IdentifyResults
 
 identitymapping_api = NinjaAPI()
 

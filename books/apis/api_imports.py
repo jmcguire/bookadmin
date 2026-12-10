@@ -1,0 +1,50 @@
+import structlog
+from django.shortcuts import get_object_or_404
+from ninja import NinjaAPI
+from ninja.errors import HttpError
+from structlog.contextvars import bind_contextvars
+
+from books.common import bound_subroutine_name
+from books.controllers.processing.common import get_process_controller_by_imp
+from books.models import ProvenanceImport
+from books.results.results_imports import (
+    ImportsList,
+    ProvenanceImportOut,
+)
+from books.results.results_processed import ProcessingStats
+
+logger = structlog.get_logger(__name__)
+
+import_api = NinjaAPI()
+
+
+@import_api.post("{import_id}:process", response=ProcessingStats)
+@bound_subroutine_name("api")
+def process_import(request, import_id: int):
+    bind_contextvars(import_id=import_id)
+
+    imp = get_object_or_404(ProvenanceImport, pk=import_id)
+    processor = get_process_controller_by_imp(imp)
+
+    return processor.from_imp(imp)
+
+
+@import_api.get("{import_id}", response=ProvenanceImportOut)
+@bound_subroutine_name("api")
+def get_import(request, import_id: int):
+    imp = get_object_or_404(ProvenanceImport, pk=import_id)
+    return imp
+
+
+@import_api.get("", response=ImportsList)
+@bound_subroutine_name("api")
+def get_imports(request):
+    imports = ProvenanceImport.objects.all()
+
+    logger = structlog.get_logger(__name__)
+    logger.info("get_imports", count=len(imports))
+
+    if not imports:
+        raise HttpError(404, "no imports found")
+
+    return ImportsList(imports=imports)

@@ -1,15 +1,17 @@
 from django.urls import path
 
-from . import views
-from .services.identitymapping.api import identitymapping_api
-from .services.importing.api import import_api
-from .services.processing.api import process_api, unprocessed_api
+from books.apis.api_provenance import provenance_api
+
+from .apis.api_files import files_api
+from .apis.api_identify import identitymapping_api
+from .apis.api_imports import import_api
+from .apis.api_processed import process_api
 
 app_name = "books"
 urlpatterns = [
-    path("", views.IndexView.as_view(), name="index"),
-    path("api/import/", import_api.urls),
-    path("api/process/", process_api.urls),
-    path("api/unprocessed/", unprocessed_api.urls),
+    path("api/files/", files_api.urls),
+    path("api/imports/", import_api.urls),
+    path("api/processed/", process_api.urls),
+    path("api/provenance/", provenance_api.urls),
     path("api/identitymapping/", identitymapping_api.urls),
 ]

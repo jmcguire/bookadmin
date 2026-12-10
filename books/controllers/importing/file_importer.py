@@ -10,7 +10,7 @@ from structlog.contextvars import bind_contextvars
 from books.common import FileProvider
 from books.models import ProvenanceImport
 
-from .results import FileImportStats
+from ...results.results_files import FileImportStats
 
 logger = structlog.get_logger(__name__)
 

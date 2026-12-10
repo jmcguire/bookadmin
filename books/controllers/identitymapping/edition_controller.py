@@ -14,8 +14,8 @@ from books.models import (
     ProcessedEdition,
 )
 
+from ...results.results_identity import IdentifyResult, IdentifyResults
 from .identity_controller import IdentityController
-from .results import IdentifyResult, IdentifyResults
 
 logger = structlog.get_logger(__name__)
 

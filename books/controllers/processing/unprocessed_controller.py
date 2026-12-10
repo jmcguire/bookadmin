@@ -6,7 +6,7 @@ from books.models import (
     ProvenanceRecord,
 )
 
-from .results import UnprocessedRecords, UnprocessedStats
+from ...results.results_processed import UnprocessedRecords, UnprocessedStats
 
 
 class UnprocessedController:

@@ -7,7 +7,8 @@ from ninja import Schema
 from books.common import FileProvider
 from books.models import ProvenanceImport
 
-from .results import FileList, FileListItem, ProvenanceImportOut
+from ...results.results_files import FileList, FileListItem
+from ...results.results_imports import ProvenanceImportOut
 
 logger = structlog.get_logger(__name__)
 
