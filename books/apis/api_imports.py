@@ -58,4 +58,4 @@ def get_imports(request):
     if not imports:
         raise HttpError(404, "no imports found")
 
-    return ImportsList(imports=imports)
+    return {"imports": imports}

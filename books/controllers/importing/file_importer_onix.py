@@ -27,7 +27,7 @@ class FileImporterOnix(FileImporter):
         try:
             with transaction.atomic():
                 imp = ProvenanceImport.objects.create(
-                    filename=self.filename, provider=self.provider.value
+                    filename=str(self.filename), provider=self.provider.value
                 )
 
                 for product in self.contents:

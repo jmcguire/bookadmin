@@ -4,8 +4,9 @@ from ninja import NinjaAPI
 from ninja.errors import HttpError
 
 from books.common import ProvenanceRecordType, bound_subroutine_name
+from books.model_views.unifed_processed_records import UnifedProcessedRecords
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
-from books.results.results_processed import ProcessedResult
+from books.results.results_processed import ProcessedRecordDetailResult, ProcessedRecordResult
 
 logger = structlog.get_logger(__name__)
 
@@ -24,7 +25,7 @@ def identify_processed(request, type: ProvenanceRecordType, id: int):
             raise HttpError(400, "not implemented")
 
 
-@process_api.get("{type}/{id}", response=ProcessedResult)
+@process_api.get("{type}/{id}", response=ProcessedRecordDetailResult)
 @bound_subroutine_name("api")
 def get_processed(request, type: ProvenanceRecordType, id: int):
     match type:
@@ -36,7 +37,7 @@ def get_processed(request, type: ProvenanceRecordType, id: int):
             return get_object_or_404(ProcessedEdition, pk=id)
 
 
-@process_api.get("", response=list[ProcessedResult])
+@process_api.get("", response=list[ProcessedRecordResult])
 @bound_subroutine_name("api")
-def list_processed(request, type: ProvenanceRecordType):
-    pass
+def list_processed(request):
+    return UnifedProcessedRecords().get_all()
