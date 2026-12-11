@@ -14,6 +14,21 @@ class CatalogAuthorRecordResult(ModelSchema):
             "print_name",
             "birthday",
             "birthyear",
+            "century_active",
+        ]
+
+
+class CatalogAuthorRecordDetailResult(ModelSchema):
+    class Meta:
+        model = CatalogAuthor
+        fields = [
+            "id",
+            "given_name",
+            "family_name",
+            "sort_name",
+            "print_name",
+            "birthday",
+            "birthyear",
             "deathday",
             "deathyear",
             "century_active",
@@ -22,10 +37,22 @@ class CatalogAuthorRecordResult(ModelSchema):
             "updated_at",
         ]
 
-    # todo: count contributions
+    # todo: count contributions, count processed
 
 
 class CatalogWorkRecordResult(ModelSchema):
+    class Meta:
+        model = CatalogWork
+        fields = [
+            "id",
+            "title",
+            "first_published_date",
+            "first_published_year",
+            "first_published_century",
+        ]
+
+
+class CatalogWorkRecordDetailResult(ModelSchema):
     class Meta:
         model = CatalogWork
         fields = [
@@ -39,10 +66,20 @@ class CatalogWorkRecordResult(ModelSchema):
             "updated_at",
         ]
 
-    # todo: editions, contributors
+    # todo: editions, contributors, count processed
 
 
 class CatalogEditionRecordResult(ModelSchema):
+    class Meta:
+        model = CatalogEdition
+        fields = [
+            "id",
+            "title",
+            "year_published",
+        ]
+
+
+class CatalogEditionRecordDetailResult(ModelSchema):
     class Meta:
         model = CatalogEdition
         fields = [
@@ -55,4 +92,4 @@ class CatalogEditionRecordResult(ModelSchema):
             "updated_at",
         ]
 
-    # todo: work, contributors
+    # todo: work, contributors, count processed

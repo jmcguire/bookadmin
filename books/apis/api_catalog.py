@@ -2,11 +2,14 @@ import structlog
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 
-from books.common import CatalogRecordType, bound_subroutine_name
+from books.common import bound_subroutine_name
 from books.models import CatalogAuthor, CatalogEdition, CatalogWork
 from books.results.results_catalog import (
+    CatalogAuthorRecordDetailResult,
     CatalogAuthorRecordResult,
+    CatalogEditionRecordDetailResult,
     CatalogEditionRecordResult,
+    CatalogWorkRecordDetailResult,
     CatalogWorkRecordResult,
 )
 
@@ -14,34 +17,43 @@ logger = structlog.get_logger(__name__)
 
 catalog_api = NinjaAPI()
 
+# individual endpoints
 
-@catalog_api.get(
-    "{catalog_type}/{id}",
-    response=CatalogAuthorRecordResult | CatalogEditionRecordResult | CatalogWorkRecordResult,
-)
+
+@catalog_api.get("authors/{id}", response=CatalogAuthorRecordDetailResult)
 @bound_subroutine_name("api")
-def get_catalog_record(request, catalog_type: CatalogRecordType, id: int):
-    match catalog_type:
-        case CatalogRecordType.AUTHOR:
-            return get_object_or_404(CatalogAuthor, pk=id)
-        case CatalogRecordType.WORK:
-            return get_object_or_404(CatalogWork, pk=id)
-        case CatalogRecordType.EDITION:
-            return get_object_or_404(CatalogEdition, pk=id)
+def get_catalog_author_record(request, id: int):
+    return get_object_or_404(CatalogAuthor, pk=id)
 
 
-@catalog_api.get(
-    "{catalog_type}",
-    response=list[CatalogAuthorRecordResult]
-    | list[CatalogEditionRecordResult]
-    | list[CatalogWorkRecordResult],
-)
+@catalog_api.get("works/{id}", response=CatalogWorkRecordDetailResult)
 @bound_subroutine_name("api")
-def get_catalog_records(request, catalog_type: CatalogRecordType):
-    match catalog_type:
-        case CatalogRecordType.AUTHOR:
-            return CatalogAuthor.objects.all()
-        case CatalogRecordType.WORK:
-            return CatalogWork.objects.all()
-        case CatalogRecordType.EDITION:
-            return CatalogEdition.objects.all()
+def get_catalog_work_record(request, id: int):
+    return get_object_or_404(CatalogWork, pk=id)
+
+
+@catalog_api.get("editions/{id}", response=CatalogEditionRecordDetailResult)
+@bound_subroutine_name("api")
+def get_catalog_edition_record(request, id: int):
+    return get_object_or_404(CatalogEdition, pk=id)
+
+
+# listing endpoints
+
+
+@catalog_api.get("authors", response=list[CatalogAuthorRecordResult])
+@bound_subroutine_name("api")
+def get_catalog_author_records(request):
+    return CatalogAuthor.objects.all()
+
+
+@catalog_api.get("works", response=list[CatalogWorkRecordResult])
+@bound_subroutine_name("api")
+def get_catalog_work_records(request):
+    return CatalogWork.objects.all()
+
+
+@catalog_api.get("editions", response=list[CatalogEditionRecordResult])
+@bound_subroutine_name("api")
+def get_catalog_edition_records(request):
+    return CatalogEdition.objects.all()
