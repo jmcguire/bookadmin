@@ -13,9 +13,9 @@ from books.models import (
     IdentityMappingEdition,
     ProcessedEdition,
 )
+from books.results.results_identity import IdentifyResult, IdentifyResults
 
-from ...results.results_identity import IdentifyResult, IdentifyResults
-from .identity_controller import IdentityController
+from .identity_controller_base import IdentityControllerBase
 
 logger = structlog.get_logger(__name__)
 
@@ -25,7 +25,7 @@ class ISBNFoundMissing(Schema):
     missing: int = 0
 
 
-class EditionController(IdentityController[ProcessedEdition]):
+class EditionController(IdentityControllerBase[ProcessedEdition]):
     def __init__(self):
         pass
 
@@ -39,6 +39,22 @@ class EditionController(IdentityController[ProcessedEdition]):
                 setattr(results, field, getattr(results, field, 0) + 1)
             except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
                 logger.exception("identify work failed")
+                results.error += 1
+
+        return results
+
+    def identify_by_import(self, import_id: int) -> IdentifyResults:
+        results = IdentifyResults()
+
+        for process_author in ProcessedEdition.objects.filter(
+            provenance_record__provenance_import_id=import_id
+        ):
+            try:
+                result = self.identify_single(process_author)
+                field = result.name
+                setattr(results, field, getattr(results, field) + 1)
+            except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
+                logger.exception("identify edition failed")
                 results.error += 1
 
         return results

@@ -1,7 +1,7 @@
-from books.services.processing.processor_base import ProcessorBase
-
 from books.models import ProvenanceImport, ProvenanceRecord
 from books.results.results_processed import ProcessingStats
+
+from .processor_base import ProcessorBase
 
 
 class ProcessController:

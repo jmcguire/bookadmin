@@ -2,18 +2,16 @@ from pathlib import Path
 
 import structlog
 from django.conf import settings
-from ninja import Schema
 
 from books.common import FileProvider
 from books.models import ProvenanceImport
-
-from ...results.results_files import FileList, FileListItem
-from ...results.results_imports import ProvenanceImportOut
+from books.results.results_files import FileList, FileListItem
+from books.results.results_imports import ProvenanceImportOut
 
 logger = structlog.get_logger(__name__)
 
 
-class FileListController:
+class FileController:
     def __init__(self):
         pass
 

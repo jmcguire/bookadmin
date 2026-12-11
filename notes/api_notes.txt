@@ -7,17 +7,28 @@ POST files/{:provider}/{:filename}:import
 GET  imports/
 GET  imports/{:id}
 POST imports/{:id}:process
+POST imports/{:id}:identify
+
+# most work happens on an import, so we put the basic actions here
 
 GET  provenance/
 GET  provenance/{:id}
 POST provenance/{:id}:process
-GET  provenance/unprocessed
-POST provenance/unprocessed:process
+
+query params:
+- processed=bool
+- import=id
+- external_id=id
 
 GET  processed/
-POST processed/{:id}:identifyandmap
-GET  processed/unmapped
-POST processed/unmapped:identifyandmap
+GET  processed/{:id}
+POST processed/{:id}:identify
+
+query params:
+- identified=bool
+- type=author, work, edition, product
+- import=id
+- q on record_title
 
 a identitymapping record  is a 1-to-1 table to processed, so an identity record is returned with a processed record
 
@@ -42,4 +53,3 @@ queries on listing apis may include:
 - offset (default 10)
 - sort (default pk)
 - q (no default)
-- type (no default) (typically: author, work, edition)

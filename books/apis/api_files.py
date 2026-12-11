@@ -5,7 +5,7 @@ from books.common import FileProvider, bound_subroutine_name
 from books.controllers.importing.file_importer import FileImporter
 from books.controllers.importing.file_importer_onix import FileImporterOnix
 from books.controllers.importing.file_importer_open_library import FileImporterOpenLibrary
-from books.controllers.importing.file_list_controller import FileListController
+from books.controllers.importing.file_list_controller import FileController
 
 from ..results.results_files import (
     FileImportResults,
@@ -42,7 +42,7 @@ def import_file(request, provider: FileProvider, filename: str):
 @file_api.get("{provider}/{filename}", response=FileListItem)
 @bound_subroutine_name("api")
 def get_file(request, provider: FileProvider, filename: str):
-    file_list_controller = FileListController()
+    file_list_controller = FileController()
     file = file_list_controller.get_one(provider, filename)
 
     if not file:
@@ -54,7 +54,7 @@ def get_file(request, provider: FileProvider, filename: str):
 @file_api.get("", response=FileList)
 @bound_subroutine_name("api")
 def get_files(request):
-    file_list_controller = FileListController()
+    file_list_controller = FileController()
     file_list = file_list_controller.list_all()
 
     if not file_list.files:

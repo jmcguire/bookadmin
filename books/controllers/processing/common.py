@@ -1,11 +1,13 @@
+import structlog
 from ninja import Schema
 from ninja.errors import HttpError
 
-from books.apis.api_imports import logger
 from books.common import FileProvider
 from books.controllers.processing.processor import ProcessController
 from books.controllers.processing.processor_base import get_processor_by_provider
 from books.models import ProvenanceImport
+
+logger = structlog.get_logger(__name__)
 
 
 class ThreeDates(Schema):

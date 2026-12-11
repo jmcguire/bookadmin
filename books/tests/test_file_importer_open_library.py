@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from books.services.importing.file_importer_open_library import FileImporterOpenLibrary
+from books.controllers.importing.file_importer_open_library import FileImporterOpenLibrary
 
 # careful with the tab-delimiters
 AUTHOR = '/type/author	/authors/OL2962563A	10	2026-02-11T14:41:35.758335	{"name":"Василий Семёнович Гроссман","birth_date":"1905","death_date":"1964","personal_name":"Vasiliĭ Semenovich Grossman","type":{"key":"/type/author"},"key":"/authors/OL2962563A","latest_revision":10,"revision":10}'

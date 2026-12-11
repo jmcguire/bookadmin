@@ -191,21 +191,12 @@ then to look for all values of a certain json attribute
 ```
 
 ```
-http get localhost:8000/books/api/import/files
+http get localhost:8000/books/api/files
+http post localhost:8000/books/api/files/openlibrary/one_of_each.txt:import
 
-http post localhost:8000/books/api/import/files/openlibrary/one_of_each.txt
-
-http get localhost:8000/books/api/process/stats
-
-http post localhost:8000/books/api/process/import/1
-http post localhost:8000/books/api/process/import/2
-http post localhost:8000/books/api/process/import/3
-
-http get localhost:8000/books/api/process/stats
-
-http post localhost:8000/books/api/identitymapping/authors 
-http post localhost:8000/books/api/identitymapping/works
-http post localhost:8000/books/api/identitymapping/editions
+http get localhost:8000/books/api/imports/1
+http post localhost:8000/books/api/imports/1:process
+http post localhost:8000/books/api/imports/1:identify
 ```
 
 notify mac at the end of a long running command, only for iterm2

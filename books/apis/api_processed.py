@@ -1,42 +1,42 @@
 import structlog
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
+from ninja.errors import HttpError
 
-from books.common import bound_subroutine_name, ProvenanceRecordType
+from books.common import ProvenanceRecordType, bound_subroutine_name
+from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
+from books.results.results_processed import ProcessedResult
 
 logger = structlog.get_logger(__name__)
 
 process_api = NinjaAPI()
 
 
-@process_api.get("unmapped:identifyandmap", response=None)
+@process_api.get("{type}/{id}:identify", response=None)
 @bound_subroutine_name("api")
-def identify_unmapped(request):
-    pass
-    # if ProcessedEdition.objects.count() == 0:
-    #    raise HttpError(404, "no editions processed records exist")
-    # edition_controller = EditionController()
-    # return edition_controller.identify_all()
+def identify_processed(request, type: ProvenanceRecordType, id: int):
+    match type:
+        case ProvenanceRecordType.AUTHOR:
+            raise HttpError(400, "not implemented")
+        case ProvenanceRecordType.WORK:
+            raise HttpError(400, "not implemented")
+        case ProvenanceRecordType.EDITION:
+            raise HttpError(400, "not implemented")
 
 
-@process_api.get("unmapped", response=None)
+@process_api.get("{type}/{id}", response=ProcessedResult)
 @bound_subroutine_name("api")
-def list_unmapped(request):
-    pass
+def get_processed(request, type: ProvenanceRecordType, id: int):
+    match type:
+        case ProvenanceRecordType.AUTHOR:
+            return get_object_or_404(ProcessedAuthor, pk=id)
+        case ProvenanceRecordType.WORK:
+            return get_object_or_404(ProcessedWork, pk=id)
+        case ProvenanceRecordType.EDITION:
+            return get_object_or_404(ProcessedEdition, pk=id)
 
 
-@process_api.get("{type}/{id}:identifyandmap", response=None)
+@process_api.get("", response=list[ProcessedResult])
 @bound_subroutine_name("api")
-def get_processed(request, provider: ProvenanceRecordType, id: int):
-    pass
-
-
-@process_api.get("{type}/{id}", response=None)
-@bound_subroutine_name("api")
-def get_processed(request, provider: ProvenanceRecordType,id: int):
-
-
-@process_api.get("", response=None)
-@bound_subroutine_name("api")
-def list_processed(request):
+def list_processed(request, type: ProvenanceRecordType):
     pass

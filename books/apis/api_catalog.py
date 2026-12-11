@@ -26,7 +26,7 @@ def get_catalog_record(request, catalog_type: CatalogRecordType, id: int):
             return get_object_or_404(CatalogAuthor, pk=id)
         case CatalogRecordType.WORK:
             return get_object_or_404(CatalogWork, pk=id)
-        case CatalogRecordType.EDITIONS:
+        case CatalogRecordType.EDITION:
             return get_object_or_404(CatalogEdition, pk=id)
 
 
@@ -43,5 +43,5 @@ def get_catalog_records(request, catalog_type: CatalogRecordType):
             return CatalogAuthor.objects.all()
         case CatalogRecordType.WORK:
             return CatalogWork.objects.all()
-        case CatalogRecordType.EDITIONS:
+        case CatalogRecordType.EDITION:
             return CatalogEdition.objects.all()

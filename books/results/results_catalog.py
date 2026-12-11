@@ -27,12 +27,13 @@ class CatalogAuthorRecordResult(ModelSchema):
 
 class CatalogWorkRecordResult(ModelSchema):
     class Meta:
-        model = CatalogEdition
+        model = CatalogWork
         fields = [
             "id",
             "title",
             "description",
-            "first_published_datefirst_published_year",
+            "first_published_date",
+            "first_published_year",
             "first_published_century",
             "created_at",
             "updated_at",
@@ -43,12 +44,13 @@ class CatalogWorkRecordResult(ModelSchema):
 
 class CatalogEditionRecordResult(ModelSchema):
     class Meta:
-        model = CatalogWork
+        model = CatalogEdition
         fields = [
             "id",
             "title",
             "description",
-            "year_publishedpages",
+            "year_published",
+            "pages",
             "created_at",
             "updated_at",
         ]
