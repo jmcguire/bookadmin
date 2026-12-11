@@ -1,21 +1,20 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import { MenuCrumb } from "./MenuCrumb";
-
-import { Files } from "./components/core/Files";
+import { Catalog } from "@/components/core/Catalog";
+import { CatalogAuthor } from "@/components/core/CatalogAuthor";
+import { CatalogAuthors } from "@/components/core/CatalogAuthors";
+import { CatalogEdition } from "@/components/core/CatalogEdition";
+import { CatalogEditions } from "@/components/core/CatalogEditions";
+import { CatalogWork } from "@/components/core/CatalogWork";
+import { CatalogWorks } from "@/components/core/CatalogWorks";
+import { ProcessedRecord } from "@/components/core/ProcessedRecord";
+import { ProcessedRecords } from "@/components/core/ProcessedRecords";
+import { ProvenanceRecord } from "@/components/core/ProvenanceRecord";
+import { ProvenanceRecords } from "@/components/core/ProvenanceRecords";
 import { File } from "./components/core/File";
-import { Imports } from "./components/core/Imports";
+import { Files } from "./components/core/Files";
 import { Import } from "./components/core/Import";
-import { ProvenanceRecord } from "@/components/core/ProvenanceRecord"
-import { ProvenanceRecords } from "@/components/core/ProvenanceRecords"
-import { ProcessedRecord } from "@/components/core/ProcessedRecord"
-import { ProcessedRecords } from "@/components/core/ProcessedRecords"
-import { Catalog } from "@/components/core/Catalog"
-import { CatalogAuthor } from "@/components/core/CatalogAuthor"
-import { CatalogAuthors } from "@/components/core/CatalogAuthors"
-import { CatalogEdition } from "@/components/core/CatalogEdition"
-import { CatalogEditions } from "@/components/core/CatalogEditions"
-import { CatalogWork } from "@/components/core/CatalogWork"
-import { CatalogWorks } from "@/components/core/CatalogWorks"
+import { Imports } from "./components/core/Imports";
+import { MenuCrumb } from "./MenuCrumb";
 
 function App() {
 	return (

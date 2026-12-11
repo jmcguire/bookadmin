@@ -1,75 +1,120 @@
-import type { Key, ReactNode } from "react"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import type { Key, ReactNode } from "react";
+import {
+	Table,
+	TableBody,
+	TableCell,
+	TableHead,
+	TableHeader,
+	TableRow,
+} from "@/components/ui/table";
 
 export type ListingColumn<T> = {
-    id: string
-    header: string
-    cell: (record: T) => ReactNode
-    width?: string
-    align?: "left" | "right"
-}
+	id: string;
+	header: string;
+	cell: (record: T) => ReactNode;
+	width?: string;
+	align?: "left" | "right";
+};
 
 type ListingTableProps<T> = {
-    title: string
-    records: T[]
-    columns: ListingColumn<T>[]
-    recordKey: (record: T) => Key
-    totalCount?: number
-    pagination?: ReactNode
-    loading?: boolean
-    error?: string
-}
+	title: string;
+	records: T[];
+	columns: ListingColumn<T>[];
+	recordKey: (record: T) => Key;
+	totalCount?: number;
+	pagination?: ReactNode;
+	loading?: boolean;
+	error?: string;
+};
 
 export function ListingTable<T>({
-    title, records, columns, recordKey, totalCount = records.length,
-    pagination, loading = false, error,
+	title,
+	records,
+	columns,
+	recordKey,
+	totalCount = records.length,
+	pagination,
+	loading = false,
+	error,
 }: ListingTableProps<T>) {
-    return (
-        <section className="w-[960px] shrink-0 space-y-6" aria-label={title} aria-busy={loading}>
-            <header className="flex items-baseline justify-between gap-6">
-                <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
-                <p className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
-                    {loading ? "Loading…" : error ? "Count unavailable" : `${totalCount.toLocaleString()} ${totalCount === 1 ? "record" : "records"}`}
-                </p>
-            </header>
-            <Table className="table-fixed" aria-label={title}>
-                <TableHeader className="bg-primary/10 [&_tr]:border-0">
-                    <TableRow className="hover:bg-transparent">
-                        {columns.map(column => (
-                            <TableHead
-                                key={column.id}
-                                scope="col"
-                                style={{ width: column.width, textAlign: column.align }}
-                                className="h-11 text-xs font-medium normal-case tracking-normal text-muted-foreground"
-                            >
-                                {column.header}
-                            </TableHead>
-                        ))}
-                    </TableRow>
-                </TableHeader>
-                <TableBody className="[&_tr:nth-child(even):not(:hover)]:bg-transparent!">
-                    {error || loading || records.length === 0 ? (
-                        <TableRow className="hover:bg-transparent">
-                            <TableCell colSpan={columns.length} className="py-12 text-center text-muted-foreground">
-                                {error ? <span role="alert">{error}</span> : loading ? "Loading records…" : "No records found."}
-                            </TableCell>
-                        </TableRow>
-                    ) : records.map(record => (
-                        <TableRow key={recordKey(record)} className="hover:bg-primary/5">
-                            {columns.map(column => (
-                                <TableCell
-                                    key={column.id}
-                                    style={{ textAlign: column.align }}
-                                    className="py-3.5 whitespace-normal break-words text-sm [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-ring"
-                                >
-                                    {column.cell(record)}
-                                </TableCell>
-                            ))}
-                        </TableRow>
-                    ))}
-                </TableBody>
-            </Table>
-            {pagination && <nav aria-label={`${title} pagination`} className="flex items-center justify-end gap-3">{pagination}</nav>}
-        </section>
-    )
+	return (
+		<section
+			className="w-[960px] shrink-0 space-y-6"
+			aria-label={title}
+			aria-busy={loading}
+		>
+			<header className="flex items-baseline justify-between gap-6">
+				<h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+				<p
+					className="text-sm tabular-nums text-muted-foreground"
+					aria-live="polite"
+				>
+					{loading
+						? "Loading…"
+						: error
+							? "Count unavailable"
+							: `${totalCount.toLocaleString()} ${totalCount === 1 ? "record" : "records"}`}
+				</p>
+			</header>
+			<Table className="table-fixed" aria-label={title}>
+				<TableHeader className="bg-primary/10 [&_tr]:border-0">
+					<TableRow className="hover:bg-transparent">
+						{columns.map((column) => (
+							<TableHead
+								key={column.id}
+								scope="col"
+								style={{ width: column.width, textAlign: column.align }}
+								className="h-11 text-xs font-medium normal-case tracking-normal text-muted-foreground"
+							>
+								{column.header}
+							</TableHead>
+						))}
+					</TableRow>
+				</TableHeader>
+				<TableBody className="[&_tr:nth-child(even):not(:hover)]:bg-transparent!">
+					{error || loading || records.length === 0 ? (
+						<TableRow className="hover:bg-transparent">
+							<TableCell
+								colSpan={columns.length}
+								className="py-12 text-center text-muted-foreground"
+							>
+								{error ? (
+									<span role="alert">{error}</span>
+								) : loading ? (
+									"Loading records…"
+								) : (
+									"No records found."
+								)}
+							</TableCell>
+						</TableRow>
+					) : (
+						records.map((record) => (
+							<TableRow
+								key={recordKey(record)}
+								className="relative hover:bg-primary/5"
+							>
+								{columns.map((column) => (
+									<TableCell
+										key={column.id}
+										style={{ textAlign: column.align }}
+										className="py-3.5 whitespace-normal break-words text-sm [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-ring"
+									>
+										{column.cell(record)}
+									</TableCell>
+								))}
+							</TableRow>
+						))
+					)}
+				</TableBody>
+			</Table>
+			{pagination && (
+				<nav
+					aria-label={`${title} pagination`}
+					className="flex items-center justify-end gap-3"
+				>
+					{pagination}
+				</nav>
+			)}
+		</section>
+	);
 }

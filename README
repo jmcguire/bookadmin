@@ -68,24 +68,41 @@ at this point there is a final set of catalog entries, interlinked
 
 every should be idempotent and repeatable
 
-# short todo, unordered
+# start
 
-unit tests
+terminal 1:
+`uv run python manage.py runserver`
+
+terminal 2:
+`cd books/frontend`
+`npm run dev`
+
+# short todo, loosly ordered
+
+map editions to works
+map authors to editions and works
+fix onix
+improve listing urls with paging, sorting, querying
+frontend: processed listing
+frontend: processed record
+frontend: provenance listing
+frontend: provenance record
+frontend: catalog author listing
+frontend: catalog author record
+frontend: catalog work listing
+frontend: catalog work record
+frontend: catalog edition listing
+frontend: catalog edition record
 decisioning
-overrides
-move stat endpoints under a unified stat api
-fix apis: restful urls, better returning error http codes
-frontend: admin cards
+identity overrides
 frontend: actions
-frontend: dashboard
-more robust pipeline, better result collecting, split authors v editions v works, can one exist without another?
+move stat endpoints under a unified stat api
+more robust pipeline, better result collecting
 language
 country
 genre
-translators
 covers
 there are some books in the medium import test that are already duplicates, investigate these
-import onix
 import marc
 import bookbrainz
 large import testing
@@ -109,12 +126,13 @@ chatgpt is poor at the "discovery" phase of ideation
 in wardly map terms, bad at the "explorers" phase, okay at the "settlers" phase, excellent at the "builders" phase
 i keep finding great data sources that chatgpt never surfaced, or did but discounted (MARC)
 i wish python had block scope
+chatgpt always gives three options, but it *doesn't* always recommend the middle one, which is normally the middle complexity, and that's unexpected
 
 it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 1 thing -> i write the code
 - if i have 2 things -> i copy/paste the code with a couple edits
 - if i have 5 things -> i refactor the code into generic methods
-- if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code than i save
+- if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code (or mental complexity) than i save
 
 # django notes
 
