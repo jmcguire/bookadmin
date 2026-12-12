@@ -82,13 +82,9 @@ terminal 2:
 map editions to works
 map authors to editions and works
 fix onix
-improve listing urls with paging, sorting, querying
-frontend: catalog author listing
-frontend: catalog author record
-frontend: catalog work listing
-frontend: catalog work record
-frontend: catalog edition listing
-frontend: catalog edition record
+add paging, sorting, querying to backend
+add paging, sorting, querying to frontend
+add linked input and output records to frontend, assume not many and jsut include a total list
 decisioning
 identity overrides
 frontend: hook up actions

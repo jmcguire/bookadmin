@@ -1,3 +1,16 @@
+// useful functions
+
+export function formattedDate(imp: ImportResponse): string {
+	return new Date(imp.imported_on).toLocaleDateString();
+}
+
+export function finalFilename(imp: ImportResponse): string {
+	const i = imp.filename.lastIndexOf("/");
+	return imp.filename.slice(i + 1);
+}
+
+// file responses
+
 export type FilesResponse = {
 	files: FileResponse[];
 };
@@ -8,6 +21,8 @@ export type FileResponse = {
 	imp: ImportResponse | null;
 	size: number;
 };
+
+// import responses
 
 export type ImportsResponse = {
 	imports: ImportResponse[];
@@ -23,14 +38,7 @@ export type ImportResponse = {
 	is_identified: boolean;
 };
 
-export function formattedDate(imp: ImportResponse): string {
-	return new Date(imp.imported_on).toLocaleDateString();
-}
-
-export function finalFilename(imp: ImportResponse): string {
-	const i = imp.filename.lastIndexOf("/");
-	return imp.filename.slice(i + 1);
-}
+// provenance responses
 
 export type ProvenanceRecordResponse = {
 	id: number;
@@ -54,6 +62,8 @@ export type ProvenanceRecordDetailResponse = {
 	is_processed: boolean;
 };
 
+// processed responses
+
 export type ProcessedRecordResponse = {
 	id: number;
 	type: string;
@@ -71,4 +81,59 @@ export type ProcessedRecordDetailResponse = {
 	identity_id: number | null;
 	identity_name: string | null;
 	identity_override: boolean | null;
+};
+
+// catalog responses
+
+export type CatalogAuthorResponse = {
+	id: number;
+	sort_name: string;
+	birthday: string | null;
+	birthyear: string | null;
+	century_active: string | null;
+};
+
+export type CatalogAuthorDetailResponse = {
+	id: number;
+	given_name: string | null;
+	family_name: string;
+	sort_name: string;
+	print_name: string;
+	birthday: string | null;
+	birthyear: string | null;
+	deathday: string | null;
+	deathyear: string | null;
+	century_active: string | null;
+	bio: string | null;
+};
+
+export type CatalogWorkResponse = {
+	id: number;
+	title: string;
+	first_published_date: string | null;
+	first_published_year: number | null;
+	first_published_century: number | null;
+};
+
+export type CatalogWorkDetailResponse = {
+	id: number;
+	title: string;
+	description: string | null;
+	first_published_date: string | null;
+	first_published_year: number | null;
+	first_published_century: number | null;
+};
+
+export type CatalogEditionResponse = {
+	id: number;
+	title: string;
+	year_published: number | null;
+};
+
+export type CatalogEditionDetailResponse = {
+	id: number;
+	title: string;
+	year_published: number | null;
+	description: string | null;
+	pages: number | null;
 };

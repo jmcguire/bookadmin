@@ -33,12 +33,12 @@ function App() {
 					<Route path="/provenance/:id" element={<ProvenanceRecord />} />
 					<Route path="/processed/" element={<ProcessedRecords />} />
 					<Route path="/processed/:type/:id" element={<ProcessedRecord />} />
-					<Route path="/catalog/author" element={<CatalogAuthors />} />
-					<Route path="/catalog/author/:id" element={<CatalogAuthor />} />
-					<Route path="/catalog/work" element={<CatalogWorks />} />
-					<Route path="/catalog/work/:id" element={<CatalogWork />} />
-					<Route path="/catalog/edition" element={<CatalogEditions />} />
-					<Route path="/catalog/edition/:id" element={<CatalogEdition />} />
+					<Route path="/catalog/authors" element={<CatalogAuthors />} />
+					<Route path="/catalog/authors/:id" element={<CatalogAuthor />} />
+					<Route path="/catalog/works" element={<CatalogWorks />} />
+					<Route path="/catalog/works/:id" element={<CatalogWork />} />
+					<Route path="/catalog/editions" element={<CatalogEditions />} />
+					<Route path="/catalog/editions/:id" element={<CatalogEdition />} />
 					<Route path="/catalog" element={<Catalog />} />
 				</Routes>
 			</main>
