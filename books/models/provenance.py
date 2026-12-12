@@ -35,6 +35,14 @@ class ProvenanceImport(models.Model):
             "records": self.records.count(),
         }
 
+    def is_processed(self) -> bool:
+        # todo
+        return False
+
+    def is_identified(self) -> bool:
+        # todo
+        return False
+
     class Meta:
         verbose_name = "Provenance Import"
         verbose_name_plural = "Provenance Imports"
@@ -76,6 +84,13 @@ class ProvenanceRecord(models.Model):
                 return json.loads(self.unprocessed_data)
             case DataFormat.XML:
                 return etree.from_string(self.unprocessed_data)
+
+    def is_processed(self) -> bool:
+        return (
+            self.processed_authors.exists()
+            or self.processed_works.exists()
+            or self.processed_editions.exists()
+        )
 
     class Meta:
         verbose_name = "Provenance Record"

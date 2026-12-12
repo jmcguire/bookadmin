@@ -83,10 +83,6 @@ map editions to works
 map authors to editions and works
 fix onix
 improve listing urls with paging, sorting, querying
-frontend: processed listing
-frontend: processed record
-frontend: provenance listing
-frontend: provenance record
 frontend: catalog author listing
 frontend: catalog author record
 frontend: catalog work listing
@@ -95,8 +91,8 @@ frontend: catalog edition listing
 frontend: catalog edition record
 decisioning
 identity overrides
-frontend: actions
-move stat endpoints under a unified stat api
+frontend: hook up actions
+move stat endpoints under a unified stat api?
 more robust pipeline, better result collecting
 language
 country
@@ -105,7 +101,7 @@ covers
 there are some books in the medium import test that are already duplicates, investigate these
 import marc
 import bookbrainz
-large import testing
+larger import testing (create an import with 100|1_000|10_0000 works and all their editions and authors)
 better typing with NewType helpers, union types
 openlibrary delete and redirect
 
@@ -127,6 +123,9 @@ in wardly map terms, bad at the "explorers" phase, okay at the "settlers" phase,
 i keep finding great data sources that chatgpt never surfaced, or did but discounted (MARC)
 i wish python had block scope
 chatgpt always gives three options, but it *doesn't* always recommend the middle one, which is normally the middle complexity, and that's unexpected
+okay some of this django magic is nice, like when using a Field on a return schema
+
+normally when i code i have some things where i don't necessarily know the exact best way to do something, so i just get it done. as ive grown as a developer, both in maturing and language expertise, i've added tools i can reach for to write more idiomatic and performant code, quickly. chatgpt lets me skip straight to that "correct" solution, without trying to work around things i don't know how to do yet. hell sometimes it gives me answers to things i don't know i don't know. which is spectacular, but i feel a loss of... discovery? ability to seek deep knowledge?
 
 it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 1 thing -> i write the code

@@ -9,6 +9,12 @@ import type { FileResponse, FilesResponse } from "../../responses";
 
 const columns: ListingColumn<FileResponse>[] = [
 	{
+		id: "provider",
+		header: "Provider",
+		width: "21%",
+		cell: (file) => file.provider,
+	},
+	{
 		id: "file",
 		header: "File",
 		width: "46%",
@@ -20,12 +26,6 @@ const columns: ListingColumn<FileResponse>[] = [
 				{file.file}
 			</Link>
 		),
-	},
-	{
-		id: "provider",
-		header: "Provider",
-		width: "21%",
-		cell: (file) => file.provider,
 	},
 	{
 		id: "size",

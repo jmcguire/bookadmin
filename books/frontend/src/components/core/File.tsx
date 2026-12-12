@@ -1,14 +1,14 @@
 import { filesize } from "filesize";
-import { CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
+import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import type { RelatedRecord } from "@/components/record/RelatedRecords";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Button } from "@/components/ui/button";
-import type { FileResponse } from "../../responses";
+import type { FileResponse } from "@/responses";
 
 export function File() {
 	const { provider, filename } = useParams();
@@ -53,16 +53,12 @@ export function File() {
 				<RecordField label="Size">
 					{filesize(file.size, { round: 0 })}
 				</RecordField>
-				<RecordField label="Import status">
-					{file.imp ? (
-						<span className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-							<CheckCircle aria-hidden="true" className="size-3.5" />
-							Imported
-						</span>
-					) : (
-						<span className="text-muted-foreground">Not imported</span>
-					)}
-				</RecordField>
+				<RecordFieldStatus
+					label="Import status"
+					yes="Imported"
+					no="Not imported"
+					check={!!file.imp}
+				/>
 			</RecordSection>
 		</RecordLayout>
 	);

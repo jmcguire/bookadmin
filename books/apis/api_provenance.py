@@ -7,7 +7,7 @@ from books.common import bound_subroutine_name
 from books.controllers.processing.common import get_process_controller_by_imp
 from books.models import ProvenanceRecord
 from books.results.results_processed import ProcessingStats
-from books.results.results_provenance import ProvenanceRecordResult
+from books.results.results_provenance import ProvenanceRecordDetailResult, ProvenanceRecordResult
 
 logger = structlog.get_logger(__name__)
 
@@ -26,7 +26,7 @@ def process_provenance_record(request, id: int):
     return processor.from_single(provenance_record)
 
 
-@provenance_api.get("{id}", response=ProvenanceRecordResult)
+@provenance_api.get("{id}", response=ProvenanceRecordDetailResult)
 @bound_subroutine_name("api")
 def get_provenance_record(request, id: int):
     return get_object_or_404(ProvenanceRecord, pk=id)

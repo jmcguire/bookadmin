@@ -32,7 +32,7 @@ function App() {
 					<Route path="/provenance/" element={<ProvenanceRecords />} />
 					<Route path="/provenance/:id" element={<ProvenanceRecord />} />
 					<Route path="/processed/" element={<ProcessedRecords />} />
-					<Route path="/processed/:id" element={<ProcessedRecord />} />
+					<Route path="/processed/:type/:id" element={<ProcessedRecord />} />
 					<Route path="/catalog/author" element={<CatalogAuthors />} />
 					<Route path="/catalog/author/:id" element={<CatalogAuthor />} />
 					<Route path="/catalog/work" element={<CatalogWorks />} />

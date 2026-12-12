@@ -1,14 +1,18 @@
-from ninja import ModelSchema, Schema
+from datetime import datetime
 
-from books.models import ProvenanceImport
+from ninja import Schema
+
+from books.common import FileProvider
 
 
-class ProvenanceImportOut(ModelSchema):
-    stats: dict
-
-    class Meta:
-        model = ProvenanceImport
-        fields = ["id", "provider", "imported_on", "filename", "results"]
+class ProvenanceImportOut(Schema):
+    id: int
+    provider: FileProvider
+    imported_on: datetime
+    filename: str
+    results: dict
+    is_processed: bool
+    is_identified: bool
 
 
 class ImportsList(Schema):

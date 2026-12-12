@@ -19,6 +19,8 @@ export type ImportResponse = {
 	imported_on: string;
 	filename: string;
 	results: string;
+	is_processed: boolean;
+	is_identified: boolean;
 };
 
 export function formattedDate(imp: ImportResponse): string {
@@ -30,15 +32,43 @@ export function finalFilename(imp: ImportResponse): string {
 	return imp.filename.slice(i + 1);
 }
 
-export type ProvenanceRecordsResponse = {
-	imports: ProvenanceRecordResponse[];
+export type ProvenanceRecordResponse = {
+	id: number;
+	record_type: string;
+	external_id: string;
+	revision: string;
+	import_id: number;
+	is_processed: boolean;
 };
 
-export type ProvenanceRecordResponse = {
+export type ProvenanceRecordDetailResponse = {
 	id: number;
 	data_format: string;
 	unprocessed_data: string;
 	record_type: string;
 	external_id: string;
 	revision: string;
+	import_id: number;
+	import_provider: string;
+	import_filename: string;
+	is_processed: boolean;
+};
+
+export type ProcessedRecordResponse = {
+	id: number;
+	type: string;
+	record_title: string;
+	provenance_record_id: number;
+	identity: boolean;
+};
+
+export type ProcessedRecordDetailResponse = {
+	id: number;
+	record_title: string;
+	data: Record<string, unknown>;
+	provenance_record_id: number;
+	import_id: number;
+	identity_id: number | null;
+	identity_name: string | null;
+	identity_override: boolean | null;
 };

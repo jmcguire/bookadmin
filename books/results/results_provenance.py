@@ -1,11 +1,25 @@
-from ninja import ModelSchema
+from ninja import Field, Schema
 
-from books.models import ProvenanceRecord
+from books.common import DataFormat, FileProvider, ProvenanceRecordType
 
 
-class ProvenanceRecordResult(ModelSchema):
-    class Meta:
-        model = ProvenanceRecord
-        fields = ["id", "external_id", "revision", "record_type", "unprocessed_data", "data_format"]
+class ProvenanceRecordResult(Schema):
+    id: int
+    external_id: str
+    revision: int
+    record_type: ProvenanceRecordType
+    import_id: int = Field(alias="provenance_import.id")
+    is_processed: bool
 
-    # todo: provenance_import
+
+class ProvenanceRecordDetailResult(Schema):
+    id: int
+    external_id: str
+    revision: int
+    record_type: ProvenanceRecordType
+    unprocessed_data: str
+    data_format: DataFormat
+    import_id: int = Field(alias="provenance_import.id")
+    import_provider: FileProvider = Field(alias="provenance_import.provider")
+    import_filename: str = Field(alias="provenance_import.filename")
+    is_processed: bool

@@ -13,9 +13,26 @@ import {
 
 const columns: ListingColumn<ImportResponse>[] = [
 	{
+		id: "id",
+		header: "ID",
+		width: "10%",
+		align: "right",
+		cell: (imp) => (
+			<span className="font-mono tabular-nums text-muted-foreground">
+				#{imp.id}
+			</span>
+		),
+	},
+	{
+		id: "provider",
+		header: "Provider",
+		width: "20%",
+		cell: (imp) => imp.provider,
+	},
+	{
 		id: "filename",
 		header: "Filename",
-		width: "46%",
+		width: "50%",
 		cell: (imp) => (
 			<Link
 				to={`/imports/${imp.id}`}
@@ -26,26 +43,9 @@ const columns: ListingColumn<ImportResponse>[] = [
 		),
 	},
 	{
-		id: "provider",
-		header: "Provider",
-		width: "21%",
-		cell: (imp) => imp.provider,
-	},
-	{
-		id: "id",
-		header: "ID",
-		width: "12%",
-		align: "right",
-		cell: (imp) => (
-			<span className="font-mono tabular-nums text-muted-foreground">
-				#{imp.id}
-			</span>
-		),
-	},
-	{
 		id: "date",
 		header: "Imported on",
-		width: "21%",
+		width: "20%",
 		align: "right",
 		cell: (imp) => <span className="tabular-nums">{formattedDate(imp)}</span>,
 	},

@@ -1,11 +1,9 @@
-import { filesize } from "filesize";
-import { CheckCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
+import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
-import type { RelatedRecord } from "@/components/record/RelatedRecords";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Button } from "@/components/ui/button";
 import type { ImportResponse } from "../../responses";
@@ -29,9 +27,12 @@ export function Import() {
 	const inputs = <RelatedRecords title="← Files" records={[]} />;
 	const outputs = <RelatedRecords title="Provenance →" records={[]} />;
 
-	const actions = <Button>Process File</Button>;
-
-	const isProcessed = false;
+	const actions = (
+		<>
+			<Button>Process Records</Button>
+			<Button>Identify Records</Button>
+		</>
+	);
 
 	return (
 		<RecordLayout
@@ -47,16 +48,18 @@ export function Import() {
 				<RecordField label="Provider">{imp.provider}</RecordField>
 				<RecordField label="Imported on">{formattedDate(imp)}</RecordField>
 				<RecordField label="Import results">TBD</RecordField>
-				<RecordField label="Process status">
-					{isProcessed ? (
-						<span className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-							<CheckCircle aria-hidden="true" className="size-3.5" />
-							Processed
-						</span>
-					) : (
-						<span className="text-muted-foreground">Not processed</span>
-					)}
-				</RecordField>
+				<RecordFieldStatus
+					label="Process status"
+					yes="All processed"
+					no="Not all processed"
+					check={!!imp.is_processed}
+				/>
+				<RecordFieldStatus
+					label="Identify status"
+					yes="All identified"
+					no="Not all identified"
+					check={!!imp.is_identified}
+				/>
 			</RecordSection>
 		</RecordLayout>
 	);
