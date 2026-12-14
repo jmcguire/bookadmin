@@ -204,13 +204,29 @@ then to look for all values of a certain json attribute
 ```
 
 ```
-http get localhost:8000/books/api/files
-http post localhost:8000/books/api/files/openlibrary/one_of_each.txt:import
+http get localhost:8000/books/api/files/
 
 http get localhost:8000/books/api/imports/1
+
+http post localhost:8000/books/api/files/openlibrary/one_of_each.txt:import
 http post localhost:8000/books/api/imports/1:process
 http post localhost:8000/books/api/imports/1:identify
+
+http post localhost:8000/books/api/files/openlibrary/medium_authors.txt.gz:import
+http post localhost:8000/books/api/files/openlibrary/medium_works.txt.gz:import
+http post localhost:8000/books/api/files/openlibrary/medium_editions.txt.gz:import
+http post localhost:8000/books/api/imports/1:process
+http post localhost:8000/books/api/imports/1:identify
+http post localhost:8000/books/api/imports/2:process
+http post localhost:8000/books/api/imports/2:identify
+http post localhost:8000/books/api/imports/3:process
+http post localhost:8000/books/api/imports/3:identify
+
 ```
+
+to get multiple keys
+(this works because openlibrary files are individual json objects, not an array of objects)
+`cut -f5 mediumlarge_editions_TOOBIG.txt| jq '{title, other_titles}'`
 
 notify mac at the end of a long running command, only for iterm2
 `your-long-command; printf '\e]9;Command finished!\a'`
@@ -329,6 +345,14 @@ and in onix i'm creating them all at the same time, so i have them ready
 well, better to hit this refactoring problen now than later
 it's also a problem that chatgpt didn't surface during a five day prep conversation
 which makes sense in my "llms are good at paved roads" theory
+
+howto code:
+- author links are in the processed record, not separated out until the identify step
+- when processing a product, each author link is to a process record (which is created at the time)
+- when processing a work/edition, each author link is to an external id
+- an external id table is filled out during processing time, a external_id -> author processed record
+- so each author link is either processed:<id> or opernlibrary:<id>
+- as author process records are being created, it fills in the author_external_id table
 
 
 # bucket of ideas

@@ -1,7 +1,9 @@
 db.sqlite3
+migrations/
 
 # too large for git
-downloads/onix_cup_hum_openlibrary.xml
+downloads/onix/onix_cup_hum_openlibrary.xml
+downloads/openlibrary/mediumlarge_*
 **/*TOOBIG*
 
 # Python-generated files

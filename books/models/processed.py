@@ -73,3 +73,19 @@ class ProcessedAuthor(ProcessedBase):
     class Meta:
         verbose_name = "Processed Author"
         verbose_name_plural = "Processed Authors"
+
+
+class ExternalIDtoProcessAuthor(models.Model):
+    external_id = models.CharField(max_length=200, primary_key=True)
+    processed_author = models.ForeignKey(
+        "books.ProcessedAuthor",
+        on_delete=models.PROTECT,
+        related_name="source_ids",
+    )
+
+    def __str__(self):
+        return f"{self.external_id} → {self.processed_author}"
+
+    class Meta:
+        verbose_name = "External Author ID → Processed Author"
+        verbose_name_plural = "External Author IDs → Processed Authors"

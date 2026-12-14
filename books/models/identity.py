@@ -44,19 +44,3 @@ class ISBN(models.Model):
     class Meta:
         verbose_name = "ISBN"
         verbose_name_plural = "ISBNs"
-
-
-class AuthorIDs(models.Model):
-    external_id = models.CharField(max_length=200, primary_key=True)
-    catalog_author = models.ForeignKey(
-        "books.CatalogAuthor",
-        on_delete=models.PROTECT,
-        related_name="source_ids",
-    )
-
-    def __str__(self):
-        return f"{self.external_id} -> {self.catalog_author}"
-
-    class Meta:
-        verbose_name = "Author ID"
-        verbose_name_plural = "Author IDs"

@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import Q, QuerySet
 
 from books.common import ContributorRole
 
@@ -10,6 +11,7 @@ from .abstract_models import TimeStampedFieldsMixin
 # an actual published book
 class CatalogEdition(TimeStampedFieldsMixin):
     title = models.CharField(max_length=200)
+    subtitle = models.CharField(max_length=200, null=True, blank=True)
     description = models.CharField(max_length=10000, null=True, blank=True)
     year_published = models.SmallIntegerField(null=True, blank=True)
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
@@ -41,6 +43,16 @@ class CatalogWork(TimeStampedFieldsMixin):
         verbose_name_plural = "Catalog Works"
 
 
+class CatalogAuthorQuerySet(models.QuerySet):
+    def match_any_name(self, name) -> QuerySet:
+        return self.filter(
+            Q(given_name__iexact=name)
+            | Q(family_name__iexact=name)
+            | Q(sort_name__iexact=name)
+            | Q(print_name__iexact=name)
+        )
+
+
 class CatalogAuthor(TimeStampedFieldsMixin):
     given_name = models.CharField(max_length=200)  # first name
     family_name = models.CharField(max_length=200)  # last name
@@ -56,6 +68,8 @@ class CatalogAuthor(TimeStampedFieldsMixin):
     century_active = models.CharField(max_length=10, null=True, blank=True)
 
     bio = models.CharField(max_length=500)
+
+    objects = CatalogAuthorQuerySet.as_manager()
 
     def save(self, **kwargs):
         # or use GeneratedField?
@@ -75,7 +89,7 @@ class WorkContributor(models.Model):
     catalog_work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
     catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
     role = models.CharField(max_length=50, choices=ContributorRole)
-    sequence = models.SmallIntegerField()
+    sequence = models.SmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -90,7 +104,7 @@ class EditionContributor(models.Model):
     catalog_edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
     catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
     role = models.CharField(max_length=50, choices=ContributorRole)
-    sequence = models.SmallIntegerField()
+    sequence = models.SmallIntegerField(null=True, blank=True)
 
     class Meta:
         constraints = [

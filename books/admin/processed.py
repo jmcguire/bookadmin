@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.utils.html import format_html
 
 from books.models import (
+    ExternalIDtoProcessAuthor,
     ProcessedAuthor,
     ProcessedEdition,
     ProcessedWork,
@@ -50,3 +51,18 @@ class ProcessedWorkAdmin(admin.ModelAdmin):
             "<pre style='white-space: pre-wrap'>{}</pre>",
             json.dumps(obj.data, indent=2, ensure_ascii=False),
         )
+
+
+@admin.register(ExternalIDtoProcessAuthor)
+class ExternalIDtoProcessAuthorAdmin(admin.ModelAdmin):
+    # listing display
+
+    list_display = [
+        "external_id",
+        "processed_author",
+    ]
+    search_fields = ["external_id"]
+
+    # record display
+
+    readonly_fields = ["external_id", "processed_author"]

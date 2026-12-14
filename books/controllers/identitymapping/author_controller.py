@@ -4,7 +4,6 @@ from django.db.models import Q
 from django.db.models.functions import Length
 
 from books.models import (
-    AuthorIDs,
     CatalogAuthor,
     IdentityMappingAuthor,
     ProcessedAuthor,
@@ -28,7 +27,7 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor]):
                 result = self.identify_single(process_author)
                 field = result.name
                 setattr(results, field, getattr(results, field) + 1)
-            except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
+            except ValueError, DatabaseError:
                 logger.exception("identify work failed")
                 results.error += 1
 
@@ -44,7 +43,7 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor]):
                 result = self.identify_single(process_author)
                 field = result.name
                 setattr(results, field, getattr(results, field) + 1)
-            except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
+            except ValueError, DatabaseError:
                 logger.exception("identify author failed")
                 results.error += 1
 
@@ -135,6 +134,7 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor]):
             return IdentifyResult.new_to_new
 
     def add_external_ids(self, process_record: ProcessedAuthor, catalog_author: CatalogAuthor):
-        AuthorIDs.objects.update_or_create(
-            external_id=process_record.data["external_id"], catalog_author=catalog_author
-        )
+        pass
+        # AuthorIDs.objects.update_or_create(
+        #    external_id=process_record.data["external_id"], catalog_author=catalog_author
+        # )

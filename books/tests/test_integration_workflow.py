@@ -36,14 +36,14 @@ class TestIntegrationWorkflow:
         assert response.status_code == 200
         assert response.json()["new_to_new"] == 3
 
-        response = client.get("/books/api/catalog/author")
+        response = client.get("/books/api/catalog/authors")
         assert response.status_code == 200
         assert len(response.json()) == 1
 
-        response = client.get("/books/api/catalog/work")
+        response = client.get("/books/api/catalog/works")
         assert response.status_code == 200
         assert len(response.json()) == 1
 
-        response = client.get("/books/api/catalog/edition")
+        response = client.get("/books/api/catalog/editions")
         assert response.status_code == 200
         assert len(response.json()) == 1

@@ -2,7 +2,6 @@ from django.contrib import admin
 
 from books.models import (
     ISBN,
-    AuthorIDs,
     IdentityMappingAuthor,
     IdentityMappingEdition,
     IdentityMappingWork,
@@ -55,29 +54,6 @@ class IdentityMappingWorkAdmin(admin.ModelAdmin):
     # record display
 
     readonly_fields = ["processed_work", "catalog_work", "manual_override"]
-
-
-@admin.register(AuthorIDs)
-class AuthorIdsAdmin(admin.ModelAdmin):
-    # listing display
-
-    list_display = [
-        "external_id",
-        "author_name",
-    ]
-    list_display_links = ["external_id"]
-    search_fields = ["external_id"]
-
-    @admin.display(description="Author")
-    def author_name(self, obj):
-        return obj.catalog_author.sort_name
-
-    # record display
-
-    readonly_fields = [
-        "external_id",
-        "catalog_author",
-    ]
 
 
 @admin.register(ISBN)

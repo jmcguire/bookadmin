@@ -5,16 +5,19 @@ from django.db import DatabaseError
 from django.db.models import F, Q, Value
 from django.db.models.functions import Lower, StrIndex
 from ninja import Schema
+from structlog.contextvars import bound_contextvars
 
 from books.models import (
     ISBN,
-    AuthorIDs,
     CatalogEdition,
+    EditionContributor,
     IdentityMappingEdition,
     ProcessedEdition,
 )
+from books.models.processed_data_schemas import ProcessedContributor
 from books.results.results_identity import IdentifyResult, IdentifyResults
 
+from .common import get_author_from_contributor_record
 from .identity_controller_base import IdentityControllerBase
 
 logger = structlog.get_logger(__name__)
@@ -33,34 +36,36 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
         results = IdentifyResults()
 
         for process_edition in ProcessedEdition.objects.all():
-            try:
-                result = self.identify_single(process_edition)
-                field: str = result.name
-                setattr(results, field, getattr(results, field, 0) + 1)
-            except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
-                logger.exception("identify work failed")
-                results.error += 1
+            with bound_contextvars(process_edition=process_edition):
+                try:
+                    result = self.identify_single(process_edition)
+                    field: str = result.name
+                    setattr(results, field, getattr(results, field, 0) + 1)
+                except ValueError, DatabaseError:
+                    logger.exception("identify work failed")
+                    results.error += 1
 
         return results
 
     def identify_by_import(self, import_id: int) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_author in ProcessedEdition.objects.filter(
+        for process_edition in ProcessedEdition.objects.filter(
             provenance_record__provenance_import_id=import_id
         ):
-            try:
-                result = self.identify_single(process_author)
-                field = result.name
-                setattr(results, field, getattr(results, field) + 1)
-            except ValueError, AuthorIDs.DoesNotExist, DatabaseError:
-                logger.exception("identify edition failed")
-                results.error += 1
+            with bound_contextvars(process_edition=process_edition):
+                try:
+                    result = self.identify_single(process_edition)
+                    field = result.name
+                    setattr(results, field, getattr(results, field) + 1)
+                except ValueError, DatabaseError:
+                    logger.exception("identify edition failed")
+                    results.error += 1
 
         return results
 
     def identify_single(self, process_record: ProcessedEdition) -> IdentifyResult:
-        logger.debug("identifying", record_title=process_record.record_title)
+        logger.debug("identifying edition")
 
         identitymap = IdentityMappingEdition.objects.filter(
             processed_edition=process_record
@@ -99,16 +104,19 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
 
         catalog_edition = CatalogEdition.objects.create(
             title=process_record.data["title"],
+            subtitle=process_record.data["subtitle"],
             description=process_record.data["description"] or "",
             year_published=process_record.data["year_published"] or None,
             pages=process_record.data["pages"],
             work=None,
         )
+        self.add_isbns(process_record, catalog_edition)
+        self.attach_contributors(process_record.data["contributors"], catalog_edition)
 
         if identitymap:
             identitymap.catalog_edition = catalog_edition
             identitymap.save()
-            return IdentifyResult.existing_to_new
+            return IdentifyResult.existing_to_existing
         else:
             IdentityMappingEdition.objects.create(
                 processed_edition=process_record,
@@ -144,13 +152,15 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
             if identitymap:
                 identitymap.catalog_edition = perfect_match
                 identitymap.save()
-                return IdentifyResult.existing_to_new
+                self.attach_contributors(process_record.data["contributors"], perfect_match)
+                return IdentifyResult.existing_to_existing
             else:
                 IdentityMappingEdition.objects.create(
                     processed_edition=process_record,
                     catalog_edition=perfect_match,
                 )
                 self.add_isbns(process_record, perfect_match)
+                self.attach_contributors(process_record.data["contributors"], perfect_match)
                 return IdentifyResult.new_to_existing
 
         # then look for a close match
@@ -177,19 +187,20 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
             if identitymap:
                 identitymap.catalog_edition = best_match
                 identitymap.save()
-                return IdentifyResult.existing_to_new
+                return IdentifyResult.existing_to_existing
             else:
                 IdentityMappingEdition.objects.create(
                     processed_edition=process_record,
                     catalog_edition=best_match,
                 )
-                self.add_isbns(process_record, best_match)
+                self.attach_contributors(process_record.data["contributors"], best_match)
                 return IdentifyResult.new_to_existing
 
         # if nothing matches, create a new entry
 
         catalog_edition = CatalogEdition.objects.create(
             title=process_record.data["title"],
+            subtitle=process_record.data["subtitle"],
             description=process_record.data["description"] or "",
             year_published=process_record.data["year_published"] or None,
             pages=process_record.data["pages"] or None,
@@ -199,7 +210,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
             processed_edition=process_record,
             catalog_edition=catalog_edition,
         )
-        self.add_isbns(process_record, catalog_edition)
+        self.attach_contributors(process_record.data["contributors"], catalog_edition)
 
         return IdentifyResult.new_to_new
 
@@ -209,18 +220,26 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
                 isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )
 
-    def fill_in_isbn_table(self) -> ISBNFoundMissing:
-        editions = ProcessedEdition.objects.all()
-        isbn = []
-        results = ISBNFoundMissing()
-        for edition in editions:
-            ids = []
-            try:
-                ids = edition.data["identifiers"]["isbn13"]
-            except ValueError:
-                results.missing += 1
-                continue
-            results.found += 1
-            isbn.extend(ids)
+    def attach_contributors(
+        self, contributors: list[ProcessedContributor], catalog_edition: CatalogEdition
+    ):
+        for contributor in contributors:
+            contributor = ProcessedContributor.model_validate(contributor)
 
-        return results
+            catalog_author = get_author_from_contributor_record(contributor)
+
+            if catalog_author is None:
+                logger.warning("didn't find a catalog author for", contributor=str(contributor))
+                continue
+
+            _, created = EditionContributor.objects.get_or_create(
+                catalog_edition=catalog_edition,
+                catalog_author=catalog_author,
+                role=contributor.role,
+            )
+            if created:
+                logger.debug("author by id was added to edition", catalog_author=catalog_author)
+            else:
+                logger.debug(
+                    "author by id already existed on edition", catalog_author=catalog_author
+                )

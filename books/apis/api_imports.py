@@ -24,8 +24,10 @@ import_api = NinjaAPI()
 @bound_subroutine_name("api")
 def identify_import(request, import_id: int):
     bind_contextvars(import_id=import_id)
+
     get_object_or_404(ProvenanceImport, pk=import_id)
     identity_controller = AllTypesController()
+
     return identity_controller.identify_by_import(import_id)
 
 

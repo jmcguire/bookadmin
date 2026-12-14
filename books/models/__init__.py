@@ -1,4 +1,4 @@
-from .catalog import CatalogAuthor, CatalogEdition, CatalogWork
+from .catalog import CatalogAuthor, CatalogEdition, CatalogWork, EditionContributor, WorkContributor
 from .decisions import (
     DecisionAuthor,
     DecisionEdition,
@@ -7,20 +7,18 @@ from .decisions import (
 )
 from .identity import (
     ISBN,
-    AuthorIDs,
     IdentityMappingAuthor,
     IdentityMappingEdition,
     IdentityMappingWork,
 )
 from .metadata import (
     Cover,
-    # Genre,
     Language,
-    # Movement,
     Nationality,
     Publisher,
 )
 from .processed import (
+    ExternalIDtoProcessAuthor,
     ProcessedAuthor,
     ProcessedBase,
     ProcessedEdition,
@@ -32,25 +30,22 @@ from .provenance import (
 )
 
 __all__ = [
-    "ISBN",
-    "AuthorIDs",
     "CatalogAuthor",
     "CatalogEdition",
     "CatalogWork",
-    # "AuthorXMovement",
     "Cover",
     "DecisionAuthor",
     "DecisionEdition",
     "DecisionEditionToWork",
     "DecisionWork",
-    # "Genre",
+    "EditionContributor",
+    "ExternalIDtoProcessAuthor",
     "IdentityMappingAuthor",
     "IdentityMappingEdition",
     "IdentityMappingWork",
+    "ISBN",
     "Language",
-    # "Movement",
     "Nationality",
-    # "WorkXGenre",
     "ProcessedAuthor",
     "ProcessedBase",
     "ProcessedEdition",
@@ -58,4 +53,5 @@ __all__ = [
     "ProvenanceImport",
     "ProvenanceRecord",
     "Publisher",
+    "WorkContributor",
 ]

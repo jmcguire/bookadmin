@@ -1,0 +1,79 @@
+import structlog
+
+from books.models import ExternalIDtoProcessAuthor, ProcessedAuthor, ProvenanceRecord
+from books.models.processed_data_schemas import ProcessedAuthorData
+
+from .common import get_three_dates
+from .processor_open_library_base import OpenLibraryTypeProcessorBase
+
+logger = structlog.get_logger(__name__)
+
+
+class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
+    def process(self, provenance_record: ProvenanceRecord, json_data: dict) -> bool:
+        data = self.convert(json_data)
+        if not data:
+            logger.warning("unable to convert author provenance data", id=id)
+            return False
+
+        processed_author, _ = ProcessedAuthor.objects.update_or_create(
+            provenance_record=provenance_record,
+            defaults={
+                "data": data.model_dump(),
+                "record_title": data.name,
+            },
+        )
+
+        ExternalIDtoProcessAuthor.objects.update_or_create(
+            external_id="openlibrary:" + data.external_id,
+            processed_author=processed_author,
+        )
+
+        return True
+
+    def convert(self, author_json: dict | None) -> ProcessedAuthorData | None:
+        # https://github.com/internetarchive/openlibrary-client/blob/master/olclient/schemata/author.schema.json
+        if not author_json:
+            return None
+
+        author = ProcessedAuthorData()
+        try:
+            author.external_id = author_json["key"]
+            author.revision = author_json["revision"]
+            author.name = author_json["name"]  # or author_json["personal_name"]
+        except KeyError, IndexError, TypeError, ValueError:
+            return None
+
+        # get the given name and family name
+        if "," in author.name:
+            author.family_name, author.given_name = author.name.split(",", 1)
+        elif " " in author.name:
+            author.given_name, author.family_name = author.name.split(" ", 1)
+        else:
+            author.family_name = author.name
+            author.given_name = ""
+
+        author.family_name = author.family_name.strip()
+        author.given_name = author.given_name.strip()
+
+        author.bio = author_json.get("bio", "")
+
+        try:
+            threedates = get_three_dates(author_json["birth_date"])
+            author.birthday = threedates.thedate
+            author.birthyear = threedates.year
+            author.century_active = threedates.century
+        except KeyError, IndexError, TypeError, ValueError:
+            pass
+
+        try:
+            threedates = get_three_dates(author_json["death_date"])
+            author.deathday = threedates.thedate
+            author.deathyear = threedates.year
+        except KeyError, IndexError, TypeError, ValueError:
+            pass
+
+        # author_json["alternate_names"] = [str]
+        # author_json["fuller_name"] = str
+        # author_json["personal_name"] = str
+        return author

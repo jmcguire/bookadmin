@@ -1,4 +1,8 @@
+from enum import StrEnum
+
 from ninja import Schema
+
+from books.common import ContributorRole
 
 
 class ProcessedDataBase(Schema):
@@ -8,11 +12,11 @@ class ProcessedDataBase(Schema):
 
 class ProcessedWorkData(ProcessedDataBase):
     title: str = ""
-    author_id: str = ""
     description: str = ""
     first_published_date: str | None = None
     first_published_year: int | None = None
     first_published_century: int | None = None
+    contributors: list[ProcessedContributor] = []
 
 
 class ProcessedAuthorData(ProcessedDataBase):
@@ -37,3 +41,20 @@ class ProcessedEditionData(ProcessedDataBase):
     work: str | None = None
     identifiers: dict[str, list[str]] = {}
     subtitle: str | None = None
+    contributors: list[ProcessedContributor] = []
+
+
+class ProcessedContributor(Schema):
+    role: ContributorRole
+    key: ProcessedContributorID | None = None
+    name: str | None = None
+
+
+class ProcessedContributorID(Schema):
+    where: ProcessedContributorIDWhere
+    id: str
+
+
+class ProcessedContributorIDWhere(StrEnum):
+    OPENLIBRARY = "openlibrary"
+    PROCESSEDRECORD = "processed_record"
