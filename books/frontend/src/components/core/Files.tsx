@@ -5,7 +5,7 @@ import {
 	type ListingColumn,
 	ListingTable,
 } from "@/components/listing/ListingTable";
-import type { FileResponse, FilesResponse } from "../../responses";
+import type { FileResponse } from "../../responses";
 
 const columns: ListingColumn<FileResponse>[] = [
 	{
@@ -50,7 +50,7 @@ const columns: ListingColumn<FileResponse>[] = [
 ];
 
 export function Files() {
-	const [files, setFiles] = useState<FilesResponse>({ files: [] });
+	const [files, setFiles] = useState<FileResponse[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string>();
 
@@ -68,7 +68,7 @@ export function Files() {
 	return (
 		<ListingTable
 			title="Files"
-			records={files.files}
+			records={files}
 			columns={columns}
 			recordKey={(file) => `${file.provider}/${file.file}`}
 			loading={loading}

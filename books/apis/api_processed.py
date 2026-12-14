@@ -1,10 +1,12 @@
 import structlog
 from django.shortcuts import get_object_or_404
-from ninja import NinjaAPI
+from ninja import NinjaAPI, Query
 from ninja.errors import HttpError
+from ninja.pagination import paginate
 
+from books.api_helpers.processed_helpers import ProcessedRecordsFilter, ProcessedSort
+from books.api_helpers.unifed_processed_records import UnifedProcessedRecords
 from books.common import ProvenanceRecordType, bound_subroutine_name
-from books.model_views.unifed_processed_records import UnifedProcessedRecords
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
 from books.results.results_processed import (
     ProcessedAuthorDetailResult,
@@ -49,6 +51,7 @@ def get_processed_edition(request, id: int):
 
 
 @process_api.get("", response=list[ProcessedRecordResult])
+@paginate
 @bound_subroutine_name("api")
-def list_processed(request):
-    return UnifedProcessedRecords().get_all()
+def list_processed(request, filters: Query[ProcessedRecordsFilter], sort: ProcessedSort = "-id"):
+    return UnifedProcessedRecords().list_all(filters.get_filter_expression()).order_by(sort, "-id")

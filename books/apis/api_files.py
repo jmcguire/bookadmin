@@ -1,5 +1,6 @@
 from ninja import NinjaAPI
 from ninja.errors import HttpError
+from ninja.pagination import paginate
 
 from books.common import FileProvider, bound_subroutine_name
 from books.controllers.importing.file_importer import FileImporter
@@ -9,7 +10,6 @@ from books.controllers.importing.file_list_controller import FileController
 
 from ..results.results_files import (
     FileImportResults,
-    FileList,
     FileListItem,
 )
 
@@ -51,13 +51,14 @@ def get_file(request, provider: FileProvider, filename: str):
     return file
 
 
-@file_api.get("", response=FileList)
+@file_api.get("", response=list[FileListItem])
+@paginate
 @bound_subroutine_name("api")
 def get_files(request):
     file_list_controller = FileController()
     file_list = file_list_controller.list_all()
 
-    if not file_list.files:
+    if not file_list:
         raise HttpError(404, "no files found")
 
     return file_list

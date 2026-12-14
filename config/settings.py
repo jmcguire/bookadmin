@@ -122,6 +122,12 @@ STATIC_URL = "static/"
 
 DOWNLOAD_DIR = BASE_DIR / "downloads"
 
+# for listing pages paging
+
+NINJA_PAGINATION_CLASS = "ninja.pagination.LimitOffsetPagination"
+NINJA_PAGINATION_PER_PAGE = 10
+NINJA_PAGINATION_MAX_LIMIT = 100
+
 # logging
 
 import structlog

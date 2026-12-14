@@ -5,7 +5,7 @@ from django.conf import settings
 
 from books.common import FileProvider
 from books.models import ProvenanceImport
-from books.results.results_files import FileList, FileListItem
+from books.results.results_files import FileListItem
 from books.results.results_imports import ProvenanceImportResult
 
 logger = structlog.get_logger(__name__)
@@ -15,7 +15,7 @@ class FileController:
     def __init__(self):
         pass
 
-    def list_all(self) -> FileList:
+    def list_all(self) -> list[FileListItem]:
         # list of imports, for collating
         imp_hash = {}
         for imp in ProvenanceImport.objects.all():
@@ -44,7 +44,7 @@ class FileController:
                     )
                 )
 
-        return FileList(files=files)
+        return files
 
     def get_one(self, provider: FileProvider, filename: str) -> FileListItem | None:
         if provider not in IMPORTFILETYPES:

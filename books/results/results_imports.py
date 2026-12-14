@@ -39,7 +39,3 @@ class ProvenanceImportDetailResult(Schema):
 class ProvenanceRecordSmallResult(Schema):
     id: int
     external_id: str
-
-
-class ImportsList(Schema):
-    imports: list[ProvenanceImportResult]

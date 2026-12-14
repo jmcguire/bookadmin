@@ -8,7 +8,6 @@ import {
 	formattedDate,
 	getFinalFilename,
 	type ImportResponse,
-	type ImportsResponse,
 } from "../../responses";
 
 const columns: ListingColumn<ImportResponse>[] = [
@@ -52,7 +51,7 @@ const columns: ListingColumn<ImportResponse>[] = [
 ];
 
 export function Imports() {
-	const [imports, setImports] = useState<ImportsResponse>({ imports: [] });
+	const [imports, setImports] = useState<ImportResponse[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string>();
 
@@ -70,7 +69,7 @@ export function Imports() {
 	return (
 		<ListingTable
 			title="Imports"
-			records={imports.imports}
+			records={imports}
 			columns={columns}
 			recordKey={(imp) => imp.id}
 			loading={loading}

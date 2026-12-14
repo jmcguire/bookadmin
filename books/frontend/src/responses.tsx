@@ -11,10 +11,6 @@ export function getFinalFilename(file: string): string {
 
 // file responses
 
-export type FilesResponse = {
-	files: FileResponse[];
-};
-
 export type FileResponse = {
 	file: string;
 	provider: string;
@@ -23,10 +19,6 @@ export type FileResponse = {
 };
 
 // import responses
-
-export type ImportsResponse = {
-	imports: ImportResponse[];
-};
 
 export type ImportResponse = {
 	id: number;

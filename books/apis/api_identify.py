@@ -6,7 +6,7 @@ from books.controllers.identitymapping.author_controller import AuthorController
 from books.controllers.identitymapping.edition_controller import EditionController
 from books.controllers.identitymapping.work_controller import WorkController
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
-from books.results.results_identity import IdentifyResults
+from books.results.results_identity import AuthorConnections, IdentifyResults
 
 identitymapping_api = NinjaAPI()
 
@@ -39,3 +39,15 @@ def map_editions(request):
 
     edition_controller = EditionController()
     return edition_controller.identify_all()
+
+
+@identitymapping_api.post("editions", response=AuthorConnections)
+@bound_subroutine_name("api")
+def map_author_connections(request):
+    edition_controller = EditionController()
+    work_controller = WorkController()
+
+    edition_stats = edition_controller.map_authors()
+    work_stats = work_controller.map_authors()
+
+    return AuthorConnections(edition=edition_stats, work=work_stats)

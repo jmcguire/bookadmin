@@ -15,7 +15,7 @@ from books.models import (
     ProcessedEdition,
 )
 from books.models.processed_data_schemas import ProcessedContributor
-from books.results.results_identity import IdentifyResult, IdentifyResults
+from books.results.results_identity import AuthorConnectionsInner, IdentifyResult, IdentifyResults
 
 from .common import get_author_from_contributor_record
 from .identity_controller_base import IdentityControllerBase
@@ -246,3 +246,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
                 logger.debug(
                     "author by id already existed on edition", catalog_author=catalog_author
                 )
+
+    def map_authors(self) -> AuthorConnectionsInner:
+        # todo
+        pass

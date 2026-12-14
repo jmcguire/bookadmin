@@ -80,11 +80,8 @@ terminal 2:
 # short todo, loosly ordered
 
 map editions to works
-map authors to editions and works
 fix onix
-add paging, sorting, querying to backend
 add paging, sorting, querying to frontend
-add linked input and output records to frontend, assume not many and jsut include a total list
 decisioning
 identity overrides
 frontend: hook up actions

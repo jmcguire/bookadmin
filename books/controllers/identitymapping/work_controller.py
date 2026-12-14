@@ -13,7 +13,7 @@ from books.models import (
     WorkContributor,
 )
 from books.models.processed_data_schemas import ProcessedContributor
-from books.results.results_identity import IdentifyResult, IdentifyResults
+from books.results.results_identity import AuthorConnectionsInner, IdentifyResult, IdentifyResults
 
 from .common import get_author_from_contributor_record
 from .identity_controller_base import IdentityControllerBase
@@ -187,3 +187,7 @@ class WorkController(IdentityControllerBase[ProcessedWork]):
                 logger.debug("author by id was added to work", catalog_author=catalog_author)
             else:
                 logger.debug("author by id already existed on work", catalog_author=catalog_author)
+
+    def map_authors(self) -> AuthorConnectionsInner:
+        # todo
+        pass

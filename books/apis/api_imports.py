@@ -1,17 +1,18 @@
 import structlog
 from django.shortcuts import get_object_or_404
-from ninja import NinjaAPI
-from ninja.errors import HttpError
+from ninja import NinjaAPI, Query
+from ninja.pagination import paginate
 from structlog.contextvars import bind_contextvars
 
+from books.api_helpers.import_helpers import ImportsFilter, ImportSort
 from books.common import bound_subroutine_name
 from books.controllers.identitymapping.all_types_controller import AllTypesController
 from books.controllers.identitymapping.identity_controller_base import IdentifyResults
 from books.controllers.processing.common import get_process_controller_by_imp
 from books.models import ProvenanceImport
 from books.results.results_imports import (
-    ImportsList,
     ProvenanceImportDetailResult,
+    ProvenanceImportResult,
 )
 from books.results.results_processed import ProcessingStats
 
@@ -49,15 +50,8 @@ def get_import(request, import_id: int):
     return imp
 
 
-@import_api.get("", response=ImportsList)
+@import_api.get("", response=list[ProvenanceImportResult])
+@paginate
 @bound_subroutine_name("api")
-def get_imports(request):
-    imports = ProvenanceImport.objects.all()
-
-    logger = structlog.get_logger(__name__)
-    logger.info("get_imports", count=len(imports))
-
-    if not imports:
-        raise HttpError(404, "no imports found")
-
-    return {"imports": imports}
+def list_imports(request, filters: Query[ImportsFilter], sort: ImportSort = "-id"):
+    return ProvenanceImport.objects.filter(filters.get_filter_expression()).order_by(sort, "-id")

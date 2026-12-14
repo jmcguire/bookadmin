@@ -19,3 +19,14 @@ class IdentifyResult(StrEnum):
     existing_to_new = auto()  # todo does this ever happen? yes.
     existing_manual_override = auto()
     error = auto()
+
+
+class AuthorConnectionsInner(Schema):
+    new: int = 0
+    extant: int = 0
+    couldnt: int = 0
+
+
+class AuthorConnections(Schema):
+    work: AuthorConnectionsInner
+    edition: AuthorConnectionsInner

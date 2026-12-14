@@ -26,7 +26,3 @@ class FileListItem(Schema):
     provider: FileProvider
     size: int
     imp: ProvenanceImportResult | None
-
-
-class FileList(Schema):
-    files: list[FileListItem]

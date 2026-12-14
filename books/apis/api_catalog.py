@@ -1,7 +1,16 @@
 import structlog
 from django.shortcuts import get_object_or_404
-from ninja import NinjaAPI
+from ninja import NinjaAPI, Query
+from ninja.pagination import paginate
 
+from books.api_helpers.catalog_helpers import (
+    AuthorSort,
+    CatalogAuthorsFilter,
+    CatalogEditionsFilter,
+    CatalogWorksFilter,
+    EditionSort,
+    WorkSort,
+)
 from books.common import bound_subroutine_name
 from books.models import CatalogAuthor, CatalogEdition, CatalogWork
 from books.results.results_catalog import (
@@ -42,18 +51,25 @@ def get_catalog_edition_record(request, id: int):
 
 
 @catalog_api.get("authors", response=list[CatalogAuthorRecordResult])
+@paginate
 @bound_subroutine_name("api")
-def get_catalog_author_records(request):
-    return CatalogAuthor.objects.all()
+def list_catalog_author_records(
+    request, filters: Query[CatalogAuthorsFilter], sort: AuthorSort = "-id"
+):
+    return CatalogAuthor.objects.filter(filters.get_filter_expression()).order_by(sort, "-id")
 
 
 @catalog_api.get("works", response=list[CatalogWorkRecordResult])
+@paginate
 @bound_subroutine_name("api")
-def get_catalog_work_records(request):
-    return CatalogWork.objects.all()
+def list_catalog_work_records(request, filters: Query[CatalogWorksFilter], sort: WorkSort = "-id"):
+    return CatalogWork.objects.filter(filters.get_filter_expression()).order_by(sort, "-id")
 
 
 @catalog_api.get("editions", response=list[CatalogEditionRecordResult])
+@paginate
 @bound_subroutine_name("api")
-def get_catalog_edition_records(request):
-    return CatalogEdition.objects.all()
+def list_catalog_edition_records(
+    request, filters: Query[CatalogEditionsFilter], sort: EditionSort = "-id"
+):
+    return CatalogEdition.objects.filter(filters.get_filter_expression()).order_by(sort, "-id")

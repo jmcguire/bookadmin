@@ -1,8 +1,10 @@
 import structlog
 from django.shortcuts import get_object_or_404
-from ninja import NinjaAPI
+from ninja import NinjaAPI, Query
+from ninja.pagination import paginate
 from structlog.contextvars import bind_contextvars
 
+from books.api_helpers.provenance_helpers import ProvenanceRecordsFilter, ProvenanceSort
 from books.common import bound_subroutine_name
 from books.controllers.processing.common import get_process_controller_by_imp
 from books.models import ProvenanceRecord
@@ -33,6 +35,9 @@ def get_provenance_record(request, id: int):
 
 
 @provenance_api.get("", response=list[ProvenanceRecordResult])
+@paginate
 @bound_subroutine_name("api")
-def get_provenance_records(request):
-    return ProvenanceRecord.objects.all()
+def list_provenance_records(
+    request, filters: Query[ProvenanceRecordsFilter], sort: ProvenanceSort = "-id"
+):
+    return ProvenanceRecord.objects.filter(filters.get_filter_expression()).order_by(sort, "-id")
