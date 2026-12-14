@@ -2,6 +2,14 @@ from datetime import date
 
 from ninja import Schema
 
+from books.models import CatalogAuthor, CatalogEdition, CatalogWork
+
+
+class ContributorResult(Schema):
+    id: int
+    title: str
+    role: str
+
 
 class CatalogAuthorRecordResult(Schema):
     id: int
@@ -24,7 +32,41 @@ class CatalogAuthorRecordDetailResult(Schema):
     deathyear: int | None
     century_active: int | None
     bio: str | None
-    # todo: contributions, count processed
+    work_contributions: list[ContributorResult]
+    edition_contributions: list[ContributorResult]
+    processed_records: list[ProcessedRecordsSmallResult]
+
+    @staticmethod
+    def resolve_work_contributions(obj: CatalogAuthor) -> list[ContributorResult]:
+        return [
+            ContributorResult(
+                id=c.catalog_work_id,
+                title=c.catalog_work.title,
+                role=c.role,
+            )
+            for c in obj.work_contributions.select_related("catalog_work").all()
+        ]
+
+    @staticmethod
+    def resolve_edition_contributions(obj: CatalogAuthor) -> list[ContributorResult]:
+        return [
+            ContributorResult(
+                id=c.catalog_edition_id,
+                title=c.catalog_edition.title,
+                role=c.role,
+            )
+            for c in obj.edition_contributions.select_related("catalog_edition").all()
+        ]
+
+    @staticmethod
+    def resolve_processed_records(obj: CatalogAuthor) -> list[ProcessedRecordsSmallResult]:
+        return [
+            ProcessedRecordsSmallResult(
+                id=identity.processed_author_id,
+                record_title=identity.processed_author.record_title,
+            )
+            for identity in obj.identities.select_related("processed_author").all()
+        ]
 
 
 class CatalogWorkRecordResult(Schema):
@@ -42,8 +84,29 @@ class CatalogWorkRecordDetailResult(Schema):
     first_published_date: date | None
     first_published_year: int | None
     first_published_century: int | None
+    contributors: list[ContributorResult]
+    processed_records: list[ProcessedRecordsSmallResult]
 
-    # todo: editions, contributors, count processed
+    @staticmethod
+    def resolve_contributors(obj: CatalogWork) -> list[ContributorResult]:
+        return [
+            ContributorResult(
+                id=contributor.catalog_author_id,
+                title=contributor.catalog_author.print_name,
+                role=contributor.role,
+            )
+            for contributor in obj.contributors.select_related("catalog_author").all()
+        ]
+
+    @staticmethod
+    def resolve_processed_records(obj: CatalogWork) -> list[ProcessedRecordsSmallResult]:
+        return [
+            ProcessedRecordsSmallResult(
+                id=identity.processed_work_id,
+                record_title=identity.processed_work.record_title,
+            )
+            for identity in obj.identities.select_related("processed_work").all()
+        ]
 
 
 class CatalogEditionRecordResult(Schema):
@@ -55,7 +118,37 @@ class CatalogEditionRecordResult(Schema):
 class CatalogEditionRecordDetailResult(Schema):
     id: int
     title: str
+    subtitle: str | None
     description: str | None
     year_published: int | None
     pages: int | None
-    # todo: work, contributors, count processed
+    contributors: list[ContributorResult]
+    processed_records: list[ProcessedRecordsSmallResult]
+
+    @staticmethod
+    def resolve_contributors(obj: CatalogEdition) -> list[ContributorResult]:
+        return [
+            ContributorResult(
+                id=contributor.catalog_author_id,
+                title=contributor.catalog_author.print_name,
+                role=contributor.role,
+            )
+            for contributor in obj.contributors.select_related("catalog_author").all()
+        ]
+
+    @staticmethod
+    def resolve_processed_records(obj: CatalogEdition) -> list[ProcessedRecordsSmallResult]:
+        return [
+            ProcessedRecordsSmallResult(
+                id=identity.processed_edition_id,
+                record_title=identity.processed_edition.record_title,
+            )
+            for identity in obj.identities.select_related("processed_edition").all()
+        ]
+
+    # todo: work
+
+
+class ProcessedRecordsSmallResult(Schema):
+    id: int
+    record_title: str

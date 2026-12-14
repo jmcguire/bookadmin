@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { RecordContributors } from "@/components/record/RecordContributors";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
+
 import type { CatalogAuthorDetailResponse } from "@/responses";
 
 export function CatalogAuthor() {
@@ -21,7 +23,17 @@ export function CatalogAuthor() {
 		return <p>Loading...</p>;
 	}
 
-	const inputs = <RelatedRecords title="← Processed" records={[]} />;
+	const inputs = (
+		<RelatedRecords
+			title="← Processed"
+			records={record.processed_records.map((processed) => ({
+				id: processed.id,
+				name: processed.record_title,
+				href: `/processed/edition/${processed.id}`,
+				type: "Processed Edition",
+			}))}
+		/>
+	);
 	const outputs = null;
 	const actions = null;
 
@@ -48,6 +60,17 @@ export function CatalogAuthor() {
 					{record.century_active}
 				</RecordField>
 				<RecordField label="Bio">{record.bio}</RecordField>
+
+				<RecordContributors
+					contributors={record.work_contributions}
+					label="Works"
+					type="works"
+				/>
+				<RecordContributors
+					contributors={record.edition_contributions}
+					label="Editions"
+					type="editions"
+				/>
 			</RecordSection>
 		</RecordLayout>
 	);

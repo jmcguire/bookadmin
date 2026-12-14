@@ -83,6 +83,11 @@ export type ProcessedRecordDetailResponse = {
 	identity_override: boolean | null;
 };
 
+export type ProcessedRecordsSmallResult = {
+	id: number;
+	record_title: string;
+};
+
 // catalog responses
 
 export type CatalogAuthorResponse = {
@@ -105,6 +110,15 @@ export type CatalogAuthorDetailResponse = {
 	deathyear: string | null;
 	century_active: string | null;
 	bio: string | null;
+	work_contributions: CatalogContributionResult[];
+	edition_contributions: CatalogContributionResult[];
+	processed_records: ProcessedRecordsSmallResult[];
+};
+
+export type CatalogContributionResult = {
+	id: number;
+	title: string;
+	role: string;
 };
 
 export type CatalogWorkResponse = {
@@ -122,6 +136,13 @@ export type CatalogWorkDetailResponse = {
 	first_published_date: string | null;
 	first_published_year: number | null;
 	first_published_century: number | null;
+	contributors: CatalogContributionResult[];
+	processed_records: ProcessedRecordsSmallResult[];
+};
+
+export type CatalogWorkSmallResponse = {
+	id: number;
+	title: string;
 };
 
 export type CatalogEditionResponse = {
@@ -133,7 +154,15 @@ export type CatalogEditionResponse = {
 export type CatalogEditionDetailResponse = {
 	id: number;
 	title: string;
+	subtitle: string;
 	year_published: number | null;
 	description: string | null;
 	pages: number | null;
+	contributors: CatalogContributionResult[];
+	processed_records: ProcessedRecordsSmallResult[];
+};
+
+export type CatalogEditionSmallResponse = {
+	id: number;
+	title: string;
 };

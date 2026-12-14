@@ -12,7 +12,9 @@ class IdentityMappingEdition(models.Model):
         primary_key=True,
         related_name="identity",
     )
-    catalog_edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
+    catalog_edition = models.ForeignKey(
+        "books.CatalogEdition", on_delete=models.PROTECT, related_name="identities"
+    )
     manual_override = models.BooleanField(default=False)
 
 
@@ -20,7 +22,9 @@ class IdentityMappingWork(models.Model):
     processed_work = models.OneToOneField(
         "books.ProcessedWork", on_delete=models.CASCADE, primary_key=True, related_name="identity"
     )
-    catalog_work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
+    catalog_work = models.ForeignKey(
+        "books.CatalogWork", on_delete=models.PROTECT, related_name="identities"
+    )
     manual_override = models.BooleanField(default=False)
 
 
@@ -28,7 +32,9 @@ class IdentityMappingAuthor(models.Model):
     processed_author = models.OneToOneField(
         "books.ProcessedAuthor", on_delete=models.CASCADE, primary_key=True, related_name="identity"
     )
-    catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
+    catalog_author = models.ForeignKey(
+        "books.CatalogAuthor", on_delete=models.PROTECT, related_name="identities"
+    )
     manual_override = models.BooleanField(default=False)
 
 

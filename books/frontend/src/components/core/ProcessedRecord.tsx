@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
+import { RecordFieldCode } from "@/components/record/RecordFieldCode";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
@@ -42,9 +43,7 @@ export function ProcessedRecord() {
 				<RecordField label="Record Type">{type}</RecordField>
 			</RecordSection>
 			<RecordSection title="Data">
-				<RecordField label="Data">
-					{JSON.stringify(record.data, null, 4)}
-				</RecordField>
+				<RecordFieldCode label="Data" value={record.data} />
 			</RecordSection>
 			<RecordSection title="Identity">
 				<RecordFieldStatus

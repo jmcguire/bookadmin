@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
+import { RecordFieldCode } from "@/components/record/RecordFieldCode";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
@@ -51,7 +52,10 @@ export function ProvenanceRecord() {
 			</RecordSection>
 			<RecordSection title="Data">
 				<RecordField label="Format">{record.data_format}</RecordField>
-				<RecordField label="Data">{record.unprocessed_data}</RecordField>
+				<RecordFieldCode
+					label="Unprocessed Data"
+					value={JSON.parse(record.unprocessed_data)}
+				/>
 			</RecordSection>
 			<RecordSection title="Import details">
 				<RecordField label="Import ID">{record.import_id}</RecordField>

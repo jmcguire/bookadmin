@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { RecordContributors } from "@/components/record/RecordContributors";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
@@ -21,7 +22,17 @@ export function CatalogWork() {
 		return <p>Loading...</p>;
 	}
 
-	const inputs = <RelatedRecords title="← Processed" records={[]} />;
+	const inputs = (
+		<RelatedRecords
+			title="← Processed"
+			records={record.processed_records.map((processed) => ({
+				id: processed.id,
+				name: processed.record_title,
+				href: `/processed/edition/${processed.id}`,
+				type: "Processed Edition",
+			}))}
+		/>
+	);
 	const outputs = null;
 	const actions = null;
 
@@ -37,6 +48,11 @@ export function CatalogWork() {
 			<RecordSection title="Details">
 				<RecordField label="ID">{record.id}</RecordField>
 				<RecordField label="Title">{record.title}</RecordField>
+				<RecordContributors
+					contributors={record.contributors}
+					label="Contributors"
+					type="authors"
+				/>
 				<RecordField label="Description">{record.description}</RecordField>
 				<RecordField label="First Published Date">
 					{record.first_published_date}

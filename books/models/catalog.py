@@ -86,8 +86,12 @@ class CatalogAuthor(TimeStampedFieldsMixin):
 
 
 class WorkContributor(models.Model):
-    catalog_work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
-    catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
+    catalog_work = models.ForeignKey(
+        "books.CatalogWork", on_delete=models.PROTECT, related_name="contributors"
+    )
+    catalog_author = models.ForeignKey(
+        "books.CatalogAuthor", on_delete=models.PROTECT, related_name="work_contributions"
+    )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)
 
@@ -101,8 +105,12 @@ class WorkContributor(models.Model):
 
 
 class EditionContributor(models.Model):
-    catalog_edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
-    catalog_author = models.ForeignKey("books.CatalogAuthor", on_delete=models.PROTECT)
+    catalog_edition = models.ForeignKey(
+        "books.CatalogEdition", on_delete=models.PROTECT, related_name="contributors"
+    )
+    catalog_author = models.ForeignKey(
+        "books.CatalogAuthor", on_delete=models.PROTECT, related_name="edition_contributions"
+    )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)
 

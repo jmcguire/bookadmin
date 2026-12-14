@@ -172,7 +172,10 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
                 Lower(Value(title)),
                 Lower(F("title")),
             )
-        ).filter(Q(title__icontains=title) | Q(title_in_variable__gt=0))
+        ).filter(
+            (Q(title__icontains=title) | Q(title_in_variable__gt=0))
+            & (Q(year_published=year_published) | Q(year_published__isnull=True))
+        )
 
         def similarity(a: str, b: str) -> float:
             return SequenceMatcher(None, a.casefold(), b.casefold()).ratio()

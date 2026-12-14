@@ -103,7 +103,11 @@ class WorkController(IdentityControllerBase[ProcessedWork]):
                 Lower(Value(title)),
                 Lower(F("title")),
             )
-        ).filter(Q(title__icontains=title) | Q(title_in_variable__gt=0))
+        ).filter(
+            (Q(title__icontains=title) | Q(title_in_variable__gt=0))
+            & Q(first_published_year=first_published_year)
+            | Q(first_published_year__isnull=True)
+        )
 
         def similarity(a: str, b: str) -> float:
             return SequenceMatcher(None, a.casefold(), b.casefold()).ratio()
