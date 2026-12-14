@@ -6,7 +6,7 @@ from django.conf import settings
 from books.common import FileProvider
 from books.models import ProvenanceImport
 from books.results.results_files import FileList, FileListItem
-from books.results.results_imports import ProvenanceImportOut
+from books.results.results_imports import ProvenanceImportResult
 
 logger = structlog.get_logger(__name__)
 
@@ -37,7 +37,7 @@ class FileController:
                     FileListItem(
                         file=file.name,
                         provider=provider,
-                        imp=ProvenanceImportOut.model_validate(possible_imp)
+                        imp=ProvenanceImportResult.model_validate(possible_imp)
                         if possible_imp is not None
                         else None,
                         size=file.stat().st_size,
@@ -72,7 +72,7 @@ class FileController:
         return FileListItem(
             file=file.name,
             provider=provider,
-            imp=ProvenanceImportOut.model_validate(possible_imp)
+            imp=ProvenanceImportResult.model_validate(possible_imp)
             if possible_imp is not None
             else None,
             size=file.stat().st_size,

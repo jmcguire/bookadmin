@@ -24,8 +24,35 @@ export function ProcessedRecord() {
 		return <p>Loading...</p>;
 	}
 
-	const inputs = <RelatedRecords title="← Provenance" records={[]} />;
-	const outputs = <RelatedRecords title="Catalog →" records={[]} />;
+	const inputs = (
+		<RelatedRecords
+			title="← Provenance"
+			records={[
+				{
+					id: record.provenance_record_id,
+					name: record.provenance_external_id,
+					type: "Provenance",
+					href: `/provenance/${record.provenance_record_id}`,
+				},
+			]}
+		/>
+	);
+
+	const outputs = record.identity_id ? (
+		<RelatedRecords
+			title="Catalog →"
+			records={[
+				{
+					id: record.identity_id,
+					name: record.identity_name,
+					type: type,
+					href: `/catalog/${type}s/${record.identity_id}`,
+				},
+			]}
+		/>
+	) : (
+		<RelatedRecords title="Catalog →" records={[]} />
+	);
 
 	const actions = <Button>Identify Record</Button>;
 
@@ -38,29 +65,18 @@ export function ProcessedRecord() {
 			inputs={inputs}
 			outputs={outputs}
 		>
-			<RecordSection title="Provenance Details">
+			<RecordSection title="Details">
 				<RecordField label="ID">{record.id}</RecordField>
 				<RecordField label="Record Type">{type}</RecordField>
-			</RecordSection>
-			<RecordSection title="Data">
-				<RecordFieldCode label="Data" value={record.data} />
-			</RecordSection>
-			<RecordSection title="Identity">
 				<RecordFieldStatus
 					label="Identity status"
 					yes="Identified"
 					no="Not identified"
 					check={!!record.identity_id}
 				/>
-				{!!record.identity_id && (
-					<>
-						<RecordField label={`${type} ID`}>{record.identity_id}</RecordField>
-						<RecordField label="Name">{record.identity_name}</RecordField>
-						<RecordField label="Override">
-							{record.identity_override ? "Yes" : "No"}
-						</RecordField>
-					</>
-				)}
+			</RecordSection>
+			<RecordSection title="Data">
+				<RecordFieldCode label="Data" value={record.data} />
 			</RecordSection>
 		</RecordLayout>
 	);

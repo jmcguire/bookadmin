@@ -4,9 +4,9 @@ export function formattedDate(imp: ImportResponse): string {
 	return new Date(imp.imported_on).toLocaleDateString();
 }
 
-export function finalFilename(imp: ImportResponse): string {
-	const i = imp.filename.lastIndexOf("/");
-	return imp.filename.slice(i + 1);
+export function getFinalFilename(file: string): string {
+	const i = file.lastIndexOf("/");
+	return file.slice(i + 1);
 }
 
 // file responses
@@ -33,12 +33,27 @@ export type ImportResponse = {
 	provider: string;
 	imported_on: string;
 	filename: string;
-	results: string;
-	is_processed: boolean;
-	is_identified: boolean;
+	is_processed: string;
+	is_identified: string;
+};
+
+export type ImportDetailResponse = {
+	id: number;
+	provider: string;
+	imported_on: string;
+	filename: string;
+	results: Record<string, number>;
+	is_processed: string;
+	is_identified: string;
+	provenance_records: ProvenanceRecordSmallResponse[];
 };
 
 // provenance responses
+
+export type ProvenanceRecordSmallResponse = {
+	id: number;
+	external_id: string;
+};
 
 export type ProvenanceRecordResponse = {
 	id: number;
@@ -60,6 +75,7 @@ export type ProvenanceRecordDetailResponse = {
 	import_provider: string;
 	import_filename: string;
 	is_processed: boolean;
+	processed_records: ProcessedRecordsSmallWithTypeResult[];
 };
 
 // processed responses
@@ -77,6 +93,7 @@ export type ProcessedRecordDetailResponse = {
 	record_title: string;
 	data: Record<string, unknown>;
 	provenance_record_id: number;
+	provenance_external_id: string;
 	import_id: number;
 	identity_id: number | null;
 	identity_name: string | null;
@@ -86,6 +103,12 @@ export type ProcessedRecordDetailResponse = {
 export type ProcessedRecordsSmallResult = {
 	id: number;
 	record_title: string;
+};
+
+export type ProcessedRecordsSmallWithTypeResult = {
+	id: number;
+	record_title: string;
+	type: string;
 };
 
 // catalog responses

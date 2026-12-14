@@ -5,8 +5,8 @@ import {
 	ListingTable,
 } from "@/components/listing/ListingTable";
 import {
-	finalFilename,
 	formattedDate,
+	getFinalFilename,
 	type ImportResponse,
 	type ImportsResponse,
 } from "../../responses";
@@ -38,7 +38,7 @@ const columns: ListingColumn<ImportResponse>[] = [
 				to={`/imports/${imp.id}`}
 				className="after:absolute after:inset-0 font-medium"
 			>
-				{finalFilename(imp)}
+				{getFinalFilename(imp.filename)}
 			</Link>
 		),
 	},

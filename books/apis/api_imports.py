@@ -11,7 +11,7 @@ from books.controllers.processing.common import get_process_controller_by_imp
 from books.models import ProvenanceImport
 from books.results.results_imports import (
     ImportsList,
-    ProvenanceImportOut,
+    ProvenanceImportDetailResult,
 )
 from books.results.results_processed import ProcessingStats
 
@@ -42,7 +42,7 @@ def process_import(request, import_id: int):
     return processor.from_imp(imp)
 
 
-@import_api.get("{import_id}", response=ProvenanceImportOut)
+@import_api.get("{import_id}", response=ProvenanceImportDetailResult)
 @bound_subroutine_name("api")
 def get_import(request, import_id: int):
     imp = get_object_or_404(ProvenanceImport, pk=import_id)

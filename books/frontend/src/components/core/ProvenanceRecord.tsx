@@ -8,6 +8,7 @@ import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Button } from "@/components/ui/button";
 import type { ProvenanceRecordDetailResponse } from "@/responses";
+import { getFinalFilename } from "@/responses";
 
 export function ProvenanceRecord() {
 	const { id } = useParams();
@@ -24,8 +25,31 @@ export function ProvenanceRecord() {
 		return <p>Loading...</p>;
 	}
 
-	const inputs = <RelatedRecords title="← Import" records={[]} />;
-	const outputs = <RelatedRecords title="Processed →" records={[]} />;
+	const inputs = (
+		<RelatedRecords
+			title="← Import"
+			records={[
+				{
+					id: record.import_id,
+					name: `${record.import_provider}: ${getFinalFilename(record.import_filename)}`,
+					type: "Import",
+					href: `/imports/${encodeURIComponent(record.import_id)}`,
+				},
+			]}
+		/>
+	);
+
+	const outputs = (
+		<RelatedRecords
+			title="Processed →"
+			records={record.processed_records.map((processed) => ({
+				id: processed.id,
+				name: processed.record_title,
+				href: `/processed/${processed.type}/${processed.id}`,
+				type: "Processed Edition",
+			}))}
+		/>
+	);
 
 	const actions = <Button>Process Record</Button>;
 
@@ -38,7 +62,7 @@ export function ProvenanceRecord() {
 			inputs={inputs}
 			outputs={outputs}
 		>
-			<RecordSection title="Provenance Details">
+			<RecordSection title="Details">
 				<RecordField label="ID">{record.id}</RecordField>
 				<RecordField label="External ID">{record.external_id}</RecordField>
 				<RecordField label="Revision">{record.revision}</RecordField>
@@ -56,13 +80,6 @@ export function ProvenanceRecord() {
 					label="Unprocessed Data"
 					value={JSON.parse(record.unprocessed_data)}
 				/>
-			</RecordSection>
-			<RecordSection title="Import details">
-				<RecordField label="Import ID">{record.import_id}</RecordField>
-				<RecordField label="Import Provider">
-					{record.import_provider}
-				</RecordField>
-				<RecordField label="Import File">{record.import_filename}</RecordField>
 			</RecordSection>
 		</RecordLayout>
 	);

@@ -2,7 +2,7 @@ from ninja import Schema
 from pydantic import BaseModel
 
 from books.common import FileProvider
-from books.results.results_imports import ProvenanceImportOut
+from books.results.results_imports import ProvenanceImportResult
 
 
 class FileImportStats(BaseModel):
@@ -25,7 +25,7 @@ class FileListItem(Schema):
     file: str
     provider: FileProvider
     size: int
-    imp: ProvenanceImportOut | None
+    imp: ProvenanceImportResult | None
 
 
 class FileList(Schema):

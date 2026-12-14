@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 export type RelatedRecord = {
-	id: number;
+	id: number | null;
 	name: string;
 	type: string;
 	href: string;
@@ -32,9 +32,11 @@ export function RelatedRecords({
 							>
 								{record.name}
 							</Link>
-							<p className="font-mono text-xs tabular-nums text-muted-foreground">
-								#{record.id}
-							</p>
+							{record.id && (
+								<p className="font-mono text-xs tabular-nums text-muted-foreground">
+									#{record.id}
+								</p>
+							)}
 						</li>
 					))}
 				</ul>

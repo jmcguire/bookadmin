@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
-import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
+import { RecordFieldStats } from "@/components/record/RecordFieldStats";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Button } from "@/components/ui/button";
-import type { ImportResponse } from "../../responses";
+import { getFinalFilename } from "@/responses";
+import type { ImportDetailResponse } from "../../responses";
 import { formattedDate } from "../../responses";
 
 export function Import() {
 	const { id } = useParams();
-	const [imp, setImp] = useState<ImportResponse>();
+	const [imp, setImp] = useState<ImportDetailResponse>();
 
 	useEffect(() => {
 		fetch(`/books/api/imports/${id}`)
@@ -24,8 +25,32 @@ export function Import() {
 		return <p>Loading...</p>;
 	}
 
-	const inputs = <RelatedRecords title="← Files" records={[]} />;
-	const outputs = <RelatedRecords title="Provenance →" records={[]} />;
+	const finalFilename = getFinalFilename(imp.filename);
+
+	const inputs = (
+		<RelatedRecords
+			title="← Files"
+			records={[
+				{
+					id: null,
+					name: `${imp.provider}: ${finalFilename}`,
+					type: "File",
+					href: `/files/${encodeURIComponent(imp.provider)}/${encodeURIComponent(finalFilename)}`,
+				},
+			]}
+		/>
+	);
+	const outputs = (
+		<RelatedRecords
+			title="Provenance →"
+			records={imp.provenance_records.map((provenance) => ({
+				id: provenance.id,
+				name: provenance.external_id,
+				href: `/provenance/${provenance.id}`,
+				type: "Proveance",
+			}))}
+		/>
+	);
 
 	const actions = (
 		<>
@@ -44,22 +69,12 @@ export function Import() {
 			outputs={outputs}
 		>
 			<RecordSection title="Import details">
-				<RecordField label="File">{imp.filename}</RecordField>
+				<RecordField label="File">{finalFilename}</RecordField>
 				<RecordField label="Provider">{imp.provider}</RecordField>
 				<RecordField label="Imported on">{formattedDate(imp)}</RecordField>
-				<RecordField label="Import results">TBD</RecordField>
-				<RecordFieldStatus
-					label="Process status"
-					yes="All processed"
-					no="Not all processed"
-					check={!!imp.is_processed}
-				/>
-				<RecordFieldStatus
-					label="Identify status"
-					yes="All identified"
-					no="Not all identified"
-					check={!!imp.is_identified}
-				/>
+				<RecordFieldStats label="Import results" stats={imp.results} />
+				<RecordField label="Process status">{imp.is_processed}</RecordField>
+				<RecordField label="Identity status">{imp.is_identified}</RecordField>
 			</RecordSection>
 		</RecordLayout>
 	);

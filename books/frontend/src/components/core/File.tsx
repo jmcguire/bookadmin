@@ -5,7 +5,6 @@ import { RecordField } from "@/components/record/RecordField";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
-import type { RelatedRecord } from "@/components/record/RelatedRecords";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Button } from "@/components/ui/button";
 import type { FileResponse } from "@/responses";
@@ -28,13 +27,19 @@ export function File() {
 	let outputs;
 	let actions;
 	if (file.imp) {
-		const imp: RelatedRecord = {
-			id: file.imp.id,
-			name: `import #${file.imp.id}`,
-			type: "Import",
-			href: `/imports/${encodeURIComponent(file.imp.id)}`,
-		};
-		outputs = <RelatedRecords title="Imports →" records={[imp]} />;
+		outputs = (
+			<RelatedRecords
+				title="Imports →"
+				records={[
+					{
+						id: file.imp.id,
+						name: `import #${file.imp.id}`,
+						type: "Import",
+						href: `/imports/${encodeURIComponent(file.imp.id)}`,
+					},
+				]}
+			/>
+		);
 	} else {
 		actions = <Button>Import File</Button>;
 	}

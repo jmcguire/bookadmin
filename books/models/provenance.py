@@ -35,13 +35,13 @@ class ProvenanceImport(models.Model):
             "records": self.records.count(),
         }
 
-    def is_processed(self) -> bool:
+    def is_processed(self) -> str:
         # todo
-        return False
+        return "not implemented"
 
-    def is_identified(self) -> bool:
+    def is_identified(self) -> str:
         # todo
-        return False
+        return "not implemented"
 
     class Meta:
         verbose_name = "Provenance Import"

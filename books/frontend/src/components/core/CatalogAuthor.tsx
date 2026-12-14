@@ -29,7 +29,7 @@ export function CatalogAuthor() {
 			records={record.processed_records.map((processed) => ({
 				id: processed.id,
 				name: processed.record_title,
-				href: `/processed/edition/${processed.id}`,
+				href: `/processed/author/${processed.id}`,
 				type: "Processed Edition",
 			}))}
 		/>

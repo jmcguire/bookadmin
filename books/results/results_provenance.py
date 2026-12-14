@@ -1,6 +1,7 @@
 from ninja import Field, Schema
 
 from books.common import DataFormat, FileProvider, ProvenanceRecordType
+from books.models import ProvenanceRecord
 
 
 class ProvenanceRecordResult(Schema):
@@ -23,3 +24,46 @@ class ProvenanceRecordDetailResult(Schema):
     import_provider: FileProvider = Field(alias="provenance_import.provider")
     import_filename: str = Field(alias="provenance_import.filename")
     is_processed: bool
+    processed_records: list[ProcessedRecordsSmallWithTypeResult]
+
+    @staticmethod
+    def resolve_processed_records(
+        obj: ProvenanceRecord,
+    ) -> list[ProcessedRecordsSmallWithTypeResult]:
+        processed_records: list[ProcessedRecordsSmallWithTypeResult] = []
+        processed_records.extend(
+            [
+                ProcessedRecordsSmallWithTypeResult(
+                    id=processed_record.id,
+                    record_title=processed_record.record_title,
+                    type="author",
+                )
+                for processed_record in obj.processed_authors.all()
+            ]
+        )
+        processed_records.extend(
+            [
+                ProcessedRecordsSmallWithTypeResult(
+                    id=processed_record.id,
+                    record_title=processed_record.record_title,
+                    type="edition",
+                )
+                for processed_record in obj.processed_editions.all()
+            ]
+        )
+        processed_records.extend(
+            [
+                ProcessedRecordsSmallWithTypeResult(
+                    id=processed_record.id, record_title=processed_record.record_title, type="work"
+                )
+                for processed_record in obj.processed_works.all()
+            ]
+        )
+
+        return processed_records
+
+
+class ProcessedRecordsSmallWithTypeResult(Schema):
+    id: int
+    record_title: str
+    type: str

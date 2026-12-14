@@ -31,6 +31,7 @@ class ProcessedAuthorDetailResult(Schema):
     record_title: str
     data: dict
     provenance_record_id: int
+    provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
     identity_id: int = Field(alias="identity.catalog_author.id")
     identity_name: str = Field(alias="identity.catalog_author.sort_name")
@@ -42,6 +43,7 @@ class ProcessedWorkDetailResult(Schema):
     record_title: str
     data: dict
     provenance_record_id: int
+    provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
     identity_id: int = Field(alias="identity.catalog_work.id")
     identity_name: str = Field(alias="identity.catalog_work.title")
@@ -53,6 +55,7 @@ class ProcessedEditionDetailResult(Schema):
     record_title: str
     data: dict
     provenance_record_id: int
+    provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
     identity_id: int = Field(alias="identity.catalog_edition.id")
     identity_name: str = Field(alias="identity.catalog_edition.title")
