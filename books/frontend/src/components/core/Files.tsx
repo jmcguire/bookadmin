@@ -1,11 +1,12 @@
 import { filesize } from "filesize";
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { ListingPagination } from "@/components/listing/ListingPagination";
 import {
 	type ListingColumn,
 	ListingTable,
 } from "@/components/listing/ListingTable";
-import type { FileResponse } from "../../responses";
+import { useListing } from "@/components/listing/useListing";
+import type { FileResponse } from "@/responses";
 
 const columns: ListingColumn<FileResponse>[] = [
 	{
@@ -50,29 +51,25 @@ const columns: ListingColumn<FileResponse>[] = [
 ];
 
 export function Files() {
-	const [files, setFiles] = useState<FileResponse[]>([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string>();
-
-	useEffect(() => {
-		fetch("/books/api/files")
-			.then((response) => {
-				if (!response.ok) throw new Error("Failed to load files");
-				return response.json();
-			})
-			.then((data) => setFiles(data))
-			.catch(() => setError("Unable to load files. Please try again."))
-			.finally(() => setLoading(false));
-	}, []);
+	const listing = useListing<FileResponse>("/books/api/files");
 
 	return (
 		<ListingTable
 			title="Files"
-			records={files}
+			records={listing.data.items}
 			columns={columns}
 			recordKey={(file) => `${file.provider}/${file.file}`}
-			loading={loading}
-			error={error}
+			totalCount={listing.data.count}
+			loading={listing.loading}
+			error={listing.error}
+			pagination={
+				<ListingPagination
+					count={listing.data.count}
+					limit={listing.limit}
+					offset={listing.offset}
+					onChange={listing.setPagination}
+				/>
+			}
 		/>
 	);
 }

@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+	type ListingFilter,
+	ListingFilters,
+} from "@/components/listing/ListingFilters";
+import { ListingPagination } from "@/components/listing/ListingPagination";
 import {
 	type ListingColumn,
 	ListingTable,
 } from "@/components/listing/ListingTable";
+import { useListing } from "@/components/listing/useListing";
 import type { ProcessedRecordResponse } from "@/responses";
 
 const columns: ListingColumn<ProcessedRecordResponse>[] = [
@@ -12,6 +17,7 @@ const columns: ListingColumn<ProcessedRecordResponse>[] = [
 		header: "ID",
 		width: "10%",
 		align: "right",
+		sortKey: "id",
 		cell: (record) => (
 			<Link
 				to={`/processed/${record.type}/${record.id}`}
@@ -25,12 +31,14 @@ const columns: ListingColumn<ProcessedRecordResponse>[] = [
 		id: "type",
 		header: "Type",
 		width: "20%",
+		sortKey: "type",
 		cell: (record) => record.type,
 	},
 	{
 		id: "record_title",
 		header: "Title",
 		width: "50%",
+		sortKey: "record_title",
 		cell: (record) => record.record_title,
 	},
 	{
@@ -40,40 +48,61 @@ const columns: ListingColumn<ProcessedRecordResponse>[] = [
 		align: "right",
 		cell: (record) => (
 			<span
-				className={record.identity ? "text-primary" : "text-muted-foreground"}
+				className={
+					record.is_identified ? "text-primary" : "text-muted-foreground"
+				}
 			>
-				{record.identity ? "Identified" : "Not identified"}
+				{record.is_identified ? "Identified" : "Not identified"}
 			</span>
 		),
 	},
 ];
 
-export function ProcessedRecords() {
-	const [records, setRecords] = useState<ProcessedRecordResponse[]>([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string>();
+const filters: ListingFilter[] = [
+	{
+		name: "q",
+		placeholder: "Search...",
+	},
+	{
+		name: "type",
+		placeholder: "All types",
+		options: [
+			{ value: "author", label: "Author" },
+			{ value: "edition", label: "Edition" },
+			{ value: "work", label: "Work" },
+		],
+	},
+];
 
-	useEffect(() => {
-		fetch("/books/api/processed")
-			.then((response) => {
-				if (!response.ok) throw new Error("Failed to load processed records");
-				return response.json();
-			})
-			.then((data) => setRecords(data))
-			.catch(() =>
-				setError("Unable to load processed records. Please try again."),
-			)
-			.finally(() => setLoading(false));
-	}, []);
+export function ProcessedRecords() {
+	const listing = useListing<ProcessedRecordResponse>("/books/api/processed");
 
 	return (
 		<ListingTable
 			title="Processed Records"
-			records={records}
+			records={listing.data.items}
 			columns={columns}
 			recordKey={(record) => record.id}
-			loading={loading}
-			error={error}
+			totalCount={listing.data.count}
+			loading={listing.loading}
+			error={listing.error}
+			sort={listing.sort}
+			onSort={listing.setSorting}
+			pagination={
+				<ListingPagination
+					count={listing.data.count}
+					limit={listing.limit}
+					offset={listing.offset}
+					onChange={listing.setPagination}
+				/>
+			}
+			toolbar={
+				<ListingFilters
+					filters={filters}
+					params={listing.params}
+					onApply={listing.setFilters}
+				/>
+			}
 		/>
 	);
 }

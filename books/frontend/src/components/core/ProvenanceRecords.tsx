@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+	type ListingFilter,
+	ListingFilters,
+} from "@/components/listing/ListingFilters";
+import { ListingPagination } from "@/components/listing/ListingPagination";
 import {
 	type ListingColumn,
 	ListingTable,
 } from "@/components/listing/ListingTable";
+import { useListing } from "@/components/listing/useListing";
 import type { ProvenanceRecordResponse } from "@/responses";
 
 const columns: ListingColumn<ProvenanceRecordResponse>[] = [
@@ -12,6 +17,7 @@ const columns: ListingColumn<ProvenanceRecordResponse>[] = [
 		header: "ID",
 		width: "10%",
 		align: "right",
+		sortKey: "id",
 		cell: (record) => (
 			<Link
 				to={`/provenance/${record.id}`}
@@ -25,12 +31,14 @@ const columns: ListingColumn<ProvenanceRecordResponse>[] = [
 		id: "record_type",
 		header: "Record Type",
 		width: "20%",
+		sortKey: "record_type",
 		cell: (record) => record.record_type,
 	},
 	{
 		id: "external_id",
 		header: "External ID",
 		width: "40%",
+		sortKey: "external_id",
 		cell: (record) => record.external_id,
 	},
 	{
@@ -61,32 +69,52 @@ const columns: ListingColumn<ProvenanceRecordResponse>[] = [
 	},
 ];
 
-export function ProvenanceRecords() {
-	const [records, setRecords] = useState<ProvenanceRecordResponse[]>([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string>();
+const filters: ListingFilter[] = [
+	{
+		name: "q",
+		placeholder: "Search...",
+	},
+	{
+		name: "record_type",
+		placeholder: "All record types",
+		options: [
+			{ value: "author", label: "Author" },
+			{ value: "edition", label: "Edition" },
+			{ value: "work", label: "Work" },
+			{ value: "product", label: "Product" },
+		],
+	},
+];
 
-	useEffect(() => {
-		fetch("/books/api/provenance")
-			.then((response) => {
-				if (!response.ok) throw new Error("Failed to load provenance records");
-				return response.json();
-			})
-			.then((data) => setRecords(data))
-			.catch(() =>
-				setError("Unable to load provenance records. Please try again."),
-			)
-			.finally(() => setLoading(false));
-	}, []);
+export function ProvenanceRecords() {
+	const listing = useListing<ProvenanceRecordResponse>("/books/api/provenance");
 
 	return (
 		<ListingTable
 			title="Provenance Records"
-			records={records}
+			records={listing.data.items}
 			columns={columns}
 			recordKey={(record) => record.id}
-			loading={loading}
-			error={error}
+			totalCount={listing.data.count}
+			loading={listing.loading}
+			error={listing.error}
+			sort={listing.sort}
+			onSort={listing.setSorting}
+			pagination={
+				<ListingPagination
+					count={listing.data.count}
+					limit={listing.limit}
+					offset={listing.offset}
+					onChange={listing.setPagination}
+				/>
+			}
+			toolbar={
+				<ListingFilters
+					filters={filters}
+					params={listing.params}
+					onApply={listing.setFilters}
+				/>
+			}
 		/>
 	);
 }

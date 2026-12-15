@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { Key, ReactNode } from "react";
 import {
 	Table,
@@ -14,6 +15,7 @@ export type ListingColumn<T> = {
 	cell: (record: T) => ReactNode;
 	width?: string;
 	align?: "left" | "right";
+	sortKey?: string;
 };
 
 type ListingTableProps<T> = {
@@ -25,6 +27,9 @@ type ListingTableProps<T> = {
 	pagination?: ReactNode;
 	loading?: boolean;
 	error?: string;
+	sort?: string;
+	onSort?: (sortKey: string) => void;
+	toolbar?: ReactNode;
 };
 
 export function ListingTable<T>({
@@ -36,6 +41,9 @@ export function ListingTable<T>({
 	pagination,
 	loading = false,
 	error,
+	sort,
+	onSort,
+	toolbar,
 }: ListingTableProps<T>) {
 	return (
 		<section
@@ -56,6 +64,9 @@ export function ListingTable<T>({
 							: `${totalCount.toLocaleString()} ${totalCount === 1 ? "record" : "records"}`}
 				</p>
 			</header>
+
+			{toolbar}
+
 			<Table className="table-fixed" aria-label={title}>
 				<TableHeader className="bg-primary/10 [&_tr]:border-0">
 					<TableRow className="hover:bg-transparent">
@@ -66,7 +77,24 @@ export function ListingTable<T>({
 								style={{ width: column.width, textAlign: column.align }}
 								className="h-11 text-xs font-medium normal-case tracking-normal text-muted-foreground"
 							>
-								{column.header}
+								{column.sortKey && onSort ? (
+									<button
+										type="button"
+										className="inline-flex cursor-pointer items-center gap-1.5 hover:text-foreground"
+										onClick={() => onSort(column.sortKey!)}
+									>
+										{column.header}
+										{sort === column.sortKey ? (
+											<ArrowUp className="size-3.5" />
+										) : sort === `-${column.sortKey}` ? (
+											<ArrowDown className="size-3.5" />
+										) : (
+											<ArrowUpDown className="size-3.5 opacity-40" />
+										)}
+									</button>
+								) : (
+									column.header
+								)}
 							</TableHead>
 						))}
 					</TableRow>

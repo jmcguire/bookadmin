@@ -9,6 +9,13 @@ export function getFinalFilename(file: string): string {
 	return file.slice(i + 1);
 }
 
+// listing support
+
+export type PaginationResponse<T> = {
+	items: T[];
+	count: number;
+};
+
 // file responses
 
 export type FileResponse = {
@@ -77,7 +84,7 @@ export type ProcessedRecordResponse = {
 	type: string;
 	record_title: string;
 	provenance_record_id: number;
-	identity: boolean;
+	is_identified: boolean;
 };
 
 export type ProcessedRecordDetailResponse = {

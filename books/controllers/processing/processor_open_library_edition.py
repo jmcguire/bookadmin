@@ -47,6 +47,7 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             return None
 
         edition.subtitle = edition_json.get("subtitle", None)
+        edition.description = edition_json.get("description", None)
 
         try:
             threedates: ThreeDates = get_three_dates(edition_json["publish_date"])

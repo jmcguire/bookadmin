@@ -1,9 +1,14 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import {
+	type ListingFilter,
+	ListingFilters,
+} from "@/components/listing/ListingFilters";
+import { ListingPagination } from "@/components/listing/ListingPagination";
 import {
 	type ListingColumn,
 	ListingTable,
 } from "@/components/listing/ListingTable";
+import { useListing } from "@/components/listing/useListing";
 import type { CatalogAuthorResponse } from "@/responses";
 
 const columns: ListingColumn<CatalogAuthorResponse>[] = [
@@ -12,6 +17,7 @@ const columns: ListingColumn<CatalogAuthorResponse>[] = [
 		header: "ID",
 		width: "10%",
 		align: "right",
+		sortKey: "id",
 		cell: (record) => (
 			<Link
 				to={`/catalog/authors/${record.id}`}
@@ -25,12 +31,14 @@ const columns: ListingColumn<CatalogAuthorResponse>[] = [
 		id: "name",
 		header: "Name",
 		width: "70%",
+		sortKey: "sort_name",
 		cell: (record) => record.sort_name,
 	},
 	{
 		id: "birth",
 		header: "Birth",
 		width: "20%",
+		sortKey: "birthyear",
 		cell: (record) =>
 			record.birthday
 				? record.birthday
@@ -42,33 +50,44 @@ const columns: ListingColumn<CatalogAuthorResponse>[] = [
 	},
 ];
 
-export function CatalogAuthors() {
-	const [records, setRecords] = useState<CatalogAuthorResponse[]>([]);
-	const [loading, setLoading] = useState(true);
-	const [error, setError] = useState<string>();
+const filters: ListingFilter[] = [
+	{
+		name: "q",
+		placeholder: "Search...",
+	},
+];
 
-	useEffect(() => {
-		fetch("/books/api/catalog/authors")
-			.then((response) => {
-				if (!response.ok)
-					throw new Error("Failed to load catalog author records");
-				return response.json();
-			})
-			.then((data) => setRecords(data))
-			.catch(() =>
-				setError("Unable to load catalof author records. Please try again."),
-			)
-			.finally(() => setLoading(false));
-	}, []);
+export function CatalogAuthors() {
+	const listing = useListing<CatalogAuthorResponse>(
+		"/books/api/catalog/authors",
+	);
 
 	return (
 		<ListingTable
 			title="Catalog Author Records"
-			records={records}
+			records={listing.data.items}
 			columns={columns}
 			recordKey={(record) => record.id}
-			loading={loading}
-			error={error}
+			totalCount={listing.data.count}
+			loading={listing.loading}
+			error={listing.error}
+			sort={listing.sort}
+			onSort={listing.setSorting}
+			pagination={
+				<ListingPagination
+					count={listing.data.count}
+					limit={listing.limit}
+					offset={listing.offset}
+					onChange={listing.setPagination}
+				/>
+			}
+			toolbar={
+				<ListingFilters
+					filters={filters}
+					params={listing.params}
+					onApply={listing.setFilters}
+				/>
+			}
 		/>
 	);
 }

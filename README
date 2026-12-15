@@ -81,7 +81,6 @@ terminal 2:
 
 map editions to works
 fix onix
-add paging, sorting, querying to frontend
 decisioning
 identity overrides
 frontend: hook up actions
@@ -97,6 +96,7 @@ import bookbrainz
 larger import testing (create an import with 100|1_000|10_0000 works and all their editions and authors)
 better typing with NewType helpers, union types
 openlibrary delete and redirect
+add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
 
 # complaints
 

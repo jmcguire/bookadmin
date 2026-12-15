@@ -24,6 +24,7 @@ class ProcessedRecordResult(Schema):
     type: CatalogRecordType
     record_title: str
     provenance_record_id: int
+    is_identified: bool
 
 
 class ProcessedAuthorDetailResult(Schema):
