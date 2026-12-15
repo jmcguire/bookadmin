@@ -1,3 +1,4 @@
+import { StatusDot } from "@/components/ui/status-dot";
 import { filesize } from "filesize";
 import { Link } from "react-router";
 import { ListingPagination } from "@/components/listing/ListingPagination";
@@ -43,9 +44,9 @@ const columns: ListingColumn<FileResponse>[] = [
 		width: "18%",
 		align: "right",
 		cell: (file) => (
-			<span className={file.imp ? "text-primary" : "text-muted-foreground"}>
+			<StatusDot tone={file.imp ? "success" : "neutral"}>
 				{file.imp ? "Imported" : "Not imported"}
-			</span>
+			</StatusDot>
 		),
 	},
 ];

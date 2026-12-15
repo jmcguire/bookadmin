@@ -1,3 +1,5 @@
+import { PageIcon } from "@/components/layout/PageIdentity";
+import { RelationshipFilterNotice } from "./RelationshipFilterNotice";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import type { Key, ReactNode } from "react";
 import {
@@ -47,12 +49,17 @@ export function ListingTable<T>({
 }: ListingTableProps<T>) {
 	return (
 		<section
-			className="w-[960px] shrink-0 space-y-6"
+			className="w-[1040px] shrink-0 space-y-6"
 			aria-label={title}
 			aria-busy={loading}
 		>
 			<header className="flex items-baseline justify-between gap-6">
-				<h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+				<div className="flex items-center gap-4">
+					<PageIcon />
+					<h1 className="text-3xl font-semibold tracking-tight text-foreground">
+						{title}
+					</h1>
+				</div>
 				<p
 					className="text-sm tabular-nums text-muted-foreground"
 					aria-live="polite"
@@ -65,16 +72,26 @@ export function ListingTable<T>({
 				</p>
 			</header>
 
+			<RelationshipFilterNotice />
 			{toolbar}
 
 			<Table className="table-fixed" aria-label={title}>
-				<TableHeader className="bg-primary/10 [&_tr]:border-0">
+				<TableHeader className="bg-muted/70 [&_tr]:border-0">
 					<TableRow className="hover:bg-transparent">
 						{columns.map((column) => (
 							<TableHead
 								key={column.id}
 								scope="col"
 								style={{ width: column.width, textAlign: column.align }}
+								aria-sort={
+									sort &&
+									column.sortKey &&
+									sort.replace(/^-/, "") === column.sortKey
+										? sort.startsWith("-")
+											? "descending"
+											: "ascending"
+										: undefined
+								}
 								className="h-11 text-xs font-medium normal-case tracking-normal text-muted-foreground"
 							>
 								{column.sortKey && onSort ? (
@@ -119,13 +136,13 @@ export function ListingTable<T>({
 						records.map((record) => (
 							<TableRow
 								key={recordKey(record)}
-								className="relative hover:bg-primary/5"
+								className="relative hover:bg-card"
 							>
 								{columns.map((column) => (
 									<TableCell
 										key={column.id}
 										style={{ textAlign: column.align }}
-										className="py-3.5 whitespace-normal break-words text-sm [&_a]:font-medium [&_a]:text-primary [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-ring"
+										className="py-3.5 whitespace-normal break-words text-sm text-body [&_a]:font-medium [&_a]:text-link [&_a]:underline-offset-4 [&_a:hover]:underline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-ring"
 									>
 										{column.cell(record)}
 									</TableCell>

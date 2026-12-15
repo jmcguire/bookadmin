@@ -16,7 +16,20 @@ export function useListing<T>(endpoint: string) {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string>();
 
+	const catalogType = params.has("catalog_id")
+		? params.get("catalog_type")
+		: null;
+	const scopedType =
+		endpoint === "/books/api/processed" &&
+		["author", "work", "edition"].includes(catalogType ?? "")
+			? catalogType
+			: null;
+	const typeConflict = Boolean(
+		scopedType && params.get("type") && params.get("type") !== scopedType,
+	);
 	const query = new URLSearchParams(params);
+	// The current API filters record type through `type`; keep catalog_type in the page URL as relationship context.
+	if (scopedType) query.set("type", scopedType);
 	query.set("limit", String(limit));
 	query.set("offset", String(offset));
 	query.set("sort", sort);
@@ -28,6 +41,12 @@ export function useListing<T>(endpoint: string) {
 
 		setLoading(true);
 		setError(undefined);
+		// A normal type filter cannot widen or change the relationship's record type.
+		if (typeConflict) {
+			setData({ items: [], count: 0 });
+			setLoading(false);
+			return;
+		}
 
 		fetch(url, { signal: controller.signal })
 			.then((response) => {
@@ -45,7 +64,7 @@ export function useListing<T>(endpoint: string) {
 			});
 
 		return () => controller.abort();
-	}, [url]);
+	}, [url, typeConflict]);
 
 	function setPagination(limit: number, offset: number) {
 		const next = new URLSearchParams(params);

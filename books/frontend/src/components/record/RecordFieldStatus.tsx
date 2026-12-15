@@ -1,4 +1,4 @@
-import { CheckCircle } from "lucide-react";
+import { StatusDot } from "@/components/ui/status-dot";
 import { RecordField } from "./RecordField";
 
 export function RecordFieldStatus({
@@ -14,14 +14,9 @@ export function RecordFieldStatus({
 }) {
 	return (
 		<RecordField label={label}>
-			{check ? (
-				<span className="inline-flex items-center gap-1.5 rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-					<CheckCircle aria-hidden="true" className="size-3.5" />
-					{yes}
-				</span>
-			) : (
-				<span className="text-muted-foreground">{no}</span>
-			)}
+			<StatusDot tone={check ? "success" : "neutral"}>
+				{check ? yes : no}
+			</StatusDot>
 		</RecordField>
 	);
 }

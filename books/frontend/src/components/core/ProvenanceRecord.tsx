@@ -27,7 +27,7 @@ export function ProvenanceRecord() {
 
 	const inputs = (
 		<RelatedRecords
-			title="← Import"
+			title="Source records"
 			records={[
 				{
 					id: record.import_id,
@@ -41,12 +41,13 @@ export function ProvenanceRecord() {
 
 	const outputs = (
 		<RelatedRecords
-			title="Processed →"
+			title="Created records"
+			viewAllHref={`/processed?provenance_record_id=${record.id}`}
 			records={record.processed_records.map((processed) => ({
 				id: processed.id,
 				name: processed.record_title,
 				href: `/processed/${processed.type}/${processed.id}`,
-				type: "Processed Edition",
+				type: `Processed ${processed.type}`,
 			}))}
 		/>
 	);
@@ -78,7 +79,7 @@ export function ProvenanceRecord() {
 				<RecordField label="Format">{record.data_format}</RecordField>
 				<RecordFieldCode
 					label="Unprocessed Data"
-					value={JSON.parse(record.unprocessed_data)}
+					value={record.unprocessed_data}
 				/>
 			</RecordSection>
 		</RecordLayout>

@@ -29,7 +29,7 @@ export function File() {
 	if (file.imp) {
 		outputs = (
 			<RelatedRecords
-				title="Imports →"
+				title="Created records"
 				records={[
 					{
 						id: file.imp.id,

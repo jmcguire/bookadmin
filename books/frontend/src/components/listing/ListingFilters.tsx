@@ -36,8 +36,9 @@ export function ListingFilters({
 					<select
 						key={filter.name}
 						name={filter.name}
+						aria-label={filter.placeholder}
 						defaultValue={params.get(filter.name) ?? ""}
-						className="h-9 rounded-md border bg-background px-3 text-sm"
+						className="h-9 rounded-md border bg-card px-3 text-sm"
 					>
 						<option value="">{filter.placeholder}</option>
 						{filter.options.map((option) => (
@@ -52,6 +53,7 @@ export function ListingFilters({
 						name={filter.name}
 						type="text"
 						placeholder={filter.placeholder}
+						aria-label={filter.placeholder}
 						defaultValue={params.get(filter.name) ?? ""}
 						className={filter.name === "q" ? "w-64" : "w-32"}
 					/>

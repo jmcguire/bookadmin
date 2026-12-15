@@ -12,7 +12,7 @@ export function RecordContributors({
 	label: string;
 }) {
 	return (
-		<RecordField label={label}>
+		<RecordField label={label} fullWidth>
 			<div className="max-h-48 space-y-1 overflow-y-auto">
 				{contributors.map((contributor) => (
 					<div

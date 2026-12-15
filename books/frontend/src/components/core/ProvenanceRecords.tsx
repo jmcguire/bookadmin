@@ -1,3 +1,4 @@
+import { StatusDot } from "@/components/ui/status-dot";
 import { Link } from "react-router";
 import {
 	type ListingFilter,
@@ -58,13 +59,9 @@ const columns: ListingColumn<ProvenanceRecordResponse>[] = [
 		width: "20%",
 		align: "right",
 		cell: (record) => (
-			<span
-				className={
-					record.is_processed ? "text-primary" : "text-muted-foreground"
-				}
-			>
+			<StatusDot tone={record.is_processed ? "success" : "neutral"}>
 				{record.is_processed ? "Processed" : "Not processed"}
-			</span>
+			</StatusDot>
 		),
 	},
 ];

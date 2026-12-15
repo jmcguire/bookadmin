@@ -29,7 +29,7 @@ export function Import() {
 
 	const inputs = (
 		<RelatedRecords
-			title="← Files"
+			title="Source records"
 			records={[
 				{
 					id: null,
@@ -42,12 +42,13 @@ export function Import() {
 	);
 	const outputs = (
 		<RelatedRecords
-			title="Provenance →"
+			title="Created records"
+			viewAllHref={`/provenance?import_id=${imp.id}`}
 			records={imp.provenance_records.map((provenance) => ({
 				id: provenance.id,
 				name: provenance.external_id,
 				href: `/provenance/${provenance.id}`,
-				type: "Proveance",
+				type: "Provenance",
 			}))}
 		/>
 	);
@@ -55,7 +56,7 @@ export function Import() {
 	const actions = (
 		<>
 			<Button>Process Records</Button>
-			<Button>Identify Records</Button>
+			<Button variant="outline">Identify Records</Button>
 		</>
 	);
 

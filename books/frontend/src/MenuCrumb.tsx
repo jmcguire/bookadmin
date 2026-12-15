@@ -19,7 +19,7 @@ export function MenuCrumb() {
 	];
 
 	return (
-		<Breadcrumb aria-label="Pipeline" className="w-[960px] shrink-0">
+		<Breadcrumb aria-label="Pipeline" className="w-full shrink-0">
 			<BreadcrumbList className="justify-between">
 				{menuChoices.map((menuChoice, index, array) => (
 					<Fragment key={menuChoice.name}>

@@ -24,12 +24,13 @@ export function CatalogWork() {
 
 	const inputs = (
 		<RelatedRecords
-			title="← Processed"
+			title="Source records"
+			viewAllHref={`/processed?catalog_id=${record.id}&catalog_type=work`}
 			records={record.processed_records.map((processed) => ({
 				id: processed.id,
 				name: processed.record_title,
 				href: `/processed/work/${processed.id}`,
-				type: "Processed Edition",
+				type: "Processed work",
 			}))}
 		/>
 	);
@@ -40,6 +41,7 @@ export function CatalogWork() {
 		<RecordLayout
 			type="Catalog Work"
 			name={record.title}
+			id={record.id}
 			subtitle={null}
 			actions={actions}
 			inputs={inputs}
@@ -53,7 +55,9 @@ export function CatalogWork() {
 					label="Contributors"
 					type="authors"
 				/>
-				<RecordField label="Description">{record.description}</RecordField>
+				<RecordField label="Description" fullWidth>
+					{record.description}
+				</RecordField>
 				<RecordField label="First Published Date">
 					{record.first_published_date}
 				</RecordField>

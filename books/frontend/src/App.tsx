@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+import { BrandMark } from "@/components/layout/BrandMark";
 import { BrowserRouter, Route, Routes } from "react-router";
 import { Catalog } from "@/components/core/Catalog";
 import { CatalogAuthor } from "@/components/core/CatalogAuthor";
@@ -19,29 +21,43 @@ import { MenuCrumb } from "./MenuCrumb";
 function App() {
 	return (
 		<BrowserRouter>
-			<header className="flex items-center justify-center p-6">
-				<MenuCrumb />
-			</header>
+			<div className="min-w-[1104px]">
+				<header className="mx-auto w-[1040px] border-b pb-6 pt-7">
+					<div className="mb-6 flex items-center justify-between">
+						<Link
+							to="/files"
+							className="flex items-center gap-2.5 text-base font-semibold tracking-tight text-foreground"
+						>
+							<BrandMark />
+							bookadmin
+						</Link>
+						<span className="font-mono text-[11px] uppercase tracking-widest text-muted-foreground">
+							Book catalog administration
+						</span>
+					</div>
+					<MenuCrumb />
+				</header>
 
-			<main className="flex flex-col items-center gap-6 p-6">
-				<Routes>
-					<Route path="/files" element={<Files />} />
-					<Route path="/files/:provider/:filename" element={<File />} />
-					<Route path="/imports" element={<Imports />} />
-					<Route path="/imports/:id" element={<Import />} />
-					<Route path="/provenance/" element={<ProvenanceRecords />} />
-					<Route path="/provenance/:id" element={<ProvenanceRecord />} />
-					<Route path="/processed/" element={<ProcessedRecords />} />
-					<Route path="/processed/:type/:id" element={<ProcessedRecord />} />
-					<Route path="/catalog/authors" element={<CatalogAuthors />} />
-					<Route path="/catalog/authors/:id" element={<CatalogAuthor />} />
-					<Route path="/catalog/works" element={<CatalogWorks />} />
-					<Route path="/catalog/works/:id" element={<CatalogWork />} />
-					<Route path="/catalog/editions" element={<CatalogEditions />} />
-					<Route path="/catalog/editions/:id" element={<CatalogEdition />} />
-					<Route path="/catalog" element={<Catalog />} />
-				</Routes>
-			</main>
+				<main className="mx-auto w-[1040px] py-8">
+					<Routes>
+						<Route path="/files" element={<Files />} />
+						<Route path="/files/:provider/:filename" element={<File />} />
+						<Route path="/imports" element={<Imports />} />
+						<Route path="/imports/:id" element={<Import />} />
+						<Route path="/provenance/" element={<ProvenanceRecords />} />
+						<Route path="/provenance/:id" element={<ProvenanceRecord />} />
+						<Route path="/processed/" element={<ProcessedRecords />} />
+						<Route path="/processed/:type/:id" element={<ProcessedRecord />} />
+						<Route path="/catalog/authors" element={<CatalogAuthors />} />
+						<Route path="/catalog/authors/:id" element={<CatalogAuthor />} />
+						<Route path="/catalog/works" element={<CatalogWorks />} />
+						<Route path="/catalog/works/:id" element={<CatalogWork />} />
+						<Route path="/catalog/editions" element={<CatalogEditions />} />
+						<Route path="/catalog/editions/:id" element={<CatalogEdition />} />
+						<Route path="/catalog" element={<Catalog />} />
+					</Routes>
+				</main>
+			</div>
 		</BrowserRouter>
 	);
 }

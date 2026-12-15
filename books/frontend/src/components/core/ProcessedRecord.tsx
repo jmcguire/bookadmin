@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordFieldCode } from "@/components/record/RecordFieldCode";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
@@ -26,7 +26,7 @@ export function ProcessedRecord() {
 
 	const inputs = (
 		<RelatedRecords
-			title="← Provenance"
+			title="Source records"
 			records={[
 				{
 					id: record.provenance_record_id,
@@ -40,26 +40,28 @@ export function ProcessedRecord() {
 
 	const outputs = record.identity_id ? (
 		<RelatedRecords
-			title="Catalog →"
+			title="Created records"
 			records={[
 				{
 					id: record.identity_id,
-					name: record.identity_name,
-					type: type,
+					name:
+						record.identity_name ?? `Catalog ${type} #${record.identity_id}`,
+					type: `Catalog ${type}`,
 					href: `/catalog/${type}s/${record.identity_id}`,
 				},
 			]}
 		/>
 	) : (
-		<RelatedRecords title="Catalog →" records={[]} />
+		<RelatedRecords title="Created records" records={[]} />
 	);
 
 	const actions = <Button>Identify Record</Button>;
 
 	return (
 		<RecordLayout
-			type="Processed Record"
-			name={`Processed ${type} #${record.id}`}
+			type={`Processed ${type}`}
+			name={record.record_title}
+			id={record.id}
 			subtitle={null}
 			actions={actions}
 			inputs={inputs}
@@ -68,12 +70,28 @@ export function ProcessedRecord() {
 			<RecordSection title="Details">
 				<RecordField label="ID">{record.id}</RecordField>
 				<RecordField label="Record Type">{type}</RecordField>
+			</RecordSection>
+			<RecordSection title="Identity mapping">
 				<RecordFieldStatus
 					label="Identity status"
 					yes="Identified"
 					no="Not identified"
 					check={!!record.identity_id}
 				/>
+				<RecordField label="Catalog record">
+					{record.identity_id != null ? (
+						<Link to={`/catalog/${type}s/${record.identity_id}`}>
+							{record.identity_name ?? `#${record.identity_id}`}
+						</Link>
+					) : null}
+				</RecordField>
+				<RecordField label="Override">
+					{record.identity_override == null
+						? null
+						: record.identity_override
+							? "Yes"
+							: "No"}
+				</RecordField>
 			</RecordSection>
 			<RecordSection title="Data">
 				<RecordFieldCode label="Data" value={record.data} />
