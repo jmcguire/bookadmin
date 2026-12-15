@@ -136,6 +136,7 @@ ruff for linting
 mypy for static analysis typing that understands django
 lxml for xml parsing
 `uv add --dev lxml-stubs` to instal mypy stubs for lxml (the normal way uses pip, which we don't use)
+rapidfuzz for matching
 
 # react notes
 
@@ -219,6 +220,11 @@ http post localhost:8000/books/api/imports/2:identify
 http post localhost:8000/books/api/imports/3:process
 http post localhost:8000/books/api/imports/3:identify
 
+http post localhost:8000/books/api/files/openlibrary/medium_works.txt.gz:import
+http post localhost:8000/books/api/imports/1:process
+http post localhost:8000/books/api/imports/1:identify
+
+
 ```
 
 to get multiple keys
@@ -253,9 +259,10 @@ xmlstarlet is like jq
 
 pv for progress on a large file
 jaw for a faster jq
-rapidgzip for faster gunzip
+rapidgzip for faster gunzip (rust client with rapidgzip-rs-cli)
 
-`pv ol_dump_editions_2026-10-31.txt.gz | gunzip -c | cut -f5 | jaq -c '.notes | values' >out`
+`pv ol_dump_editions_2026-10-31.txt.gz | rapidgzip -dc -P 0 | cut -f5 | jaq -c '.notes | values' >out`
+`rapidgzip-rs-cli -cd -P 4 ol_dump_works_2026-10-31.txt.gz | cut -f5 | jaq -c '.first_publish_date | values' >out`
 
 # other book social site notes
 

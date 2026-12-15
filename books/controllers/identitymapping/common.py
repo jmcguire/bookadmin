@@ -1,5 +1,6 @@
 import structlog
 from django.core.exceptions import ObjectDoesNotExist
+from rapidfuzz import fuzz
 
 from books.models import (
     CatalogAuthor,
@@ -40,3 +41,8 @@ def get_author_from_contributor_record(contributor: ProcessedContributor) -> Cat
 
     else:
         return None
+
+
+def similarity_on_normalized_strings(a: str, b: str) -> float:
+    # assuming these are already normalized titles
+    return fuzz.token_set_ratio(a, b)

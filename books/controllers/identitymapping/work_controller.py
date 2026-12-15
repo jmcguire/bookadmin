@@ -1,9 +1,5 @@
-from difflib import SequenceMatcher
-
 import structlog
 from django.db import DatabaseError
-from django.db.models import F, Q, Value
-from django.db.models.functions import Lower, StrIndex
 from structlog.contextvars import bound_contextvars
 
 from books.models import (
@@ -21,7 +17,9 @@ from .identity_controller_base import IdentityControllerBase
 logger = structlog.get_logger(__name__)
 
 
-class WorkController(IdentityControllerBase[ProcessedWork]):
+class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
+    catalog_model = CatalogWork
+
     def __init__(self):
         pass
 
@@ -64,86 +62,23 @@ class WorkController(IdentityControllerBase[ProcessedWork]):
         if identitymap and identitymap.manual_override:
             return IdentifyResult.existing_manual_override
 
-        # convenient variables
-        title = process_record.data["title"]
-        first_published_year = process_record.data.get("first_published_year", None)
-
-        perfect_matches = list(
-            CatalogWork.objects.filter(
-                Q(title__iexact=title)
-                & (
-                    Q(first_published_year=first_published_year)
-                    | Q(first_published_year__isnull=True)
-                )
-            )[:2]
-        )
-
-        if perfect_matches:
+        result = self._perfect_match(process_record)
+        if result:
             logger.debug("found a perfect match")
-            if len(perfect_matches) > 1:
-                logger.debug(
-                    "more than one perfect match",
-                    title=title,
-                    first_published_year=first_published_year,
-                )
-            return self._handle_match(process_record, identitymap, perfect_matches[0])
+            return self._handle_match(process_record, identitymap, result)
 
-        good_matches = list(CatalogWork.objects.filter(title__iexact=title)[:2])
-
-        if good_matches:
+        result = self._good_match(process_record)
+        if result:
             logger.debug("found a good match")
-            if len(perfect_matches) > 1:
-                logger.debug("more than one good match", title=title)
-            return self._handle_match(process_record, identitymap, good_matches[0])
+            return self._handle_match(process_record, identitymap, result)
 
-        # this complicated thing does:
-        # title (variable) in "title" (sql field) or "title" (sql field) in title (variable)
-        possible_match = CatalogWork.objects.alias(
-            title_in_variable=StrIndex(
-                Lower(Value(title)),
-                Lower(F("title")),
-            )
-        ).filter(
-            (Q(title__icontains=title) | Q(title_in_variable__gt=0))
-            & (Q(first_published_year=first_published_year) | Q(first_published_year__isnull=True))
-        )
+        result = self._ok_match(process_record)
+        if result:
+            logger.debug("found an ok match")
+            return self._handle_match(process_record, identitymap, result)
 
-        def similarity(a: str, b: str) -> float:
-            return SequenceMatcher(None, a.casefold(), b.casefold()).ratio()
-
-        best_match = max(
-            possible_match.all(),
-            key=lambda work: similarity(title, work.title),
-            default=None,
-        )
-
-        if best_match:
-            logger.debug("found a okay match")
-            return self._handle_match(process_record, identitymap, best_match)
-
-        # otherwise, make a new record
-
-        if identitymap:
-            # just keep the existing mapping
-            logger.debug("no matches found. would make a new record, but one already exists")
-            return IdentifyResult.existing_to_existing
-        else:
-            catalog_work = CatalogWork.objects.create(
-                title=process_record.data["title"],
-                description=process_record.data["description"],
-                first_published_date=process_record.data["first_published_date"],
-                first_published_year=process_record.data["first_published_year"],
-                first_published_century=process_record.data["first_published_century"],
-            )
-            logger.debug("made a new record", catalog_work=str(catalog_work))
-
-            IdentityMappingWork.objects.create(
-                processed_work=process_record,
-                catalog_work=catalog_work,
-            )
-
-            self.attach_contributors(process_record.data["contributors"], catalog_work)
-            return IdentifyResult.new_to_new
+        logger.debug("didn't find a match, creating")
+        return self._create_new(process_record, identitymap)
 
     def _handle_match(
         self,
@@ -154,18 +89,46 @@ class WorkController(IdentityControllerBase[ProcessedWork]):
         if identitymap:
             identitymap.catalog_work = catalog_work
             identitymap.save()
-
-            self.attach_contributors(process_record.data["contributors"], catalog_work)
+            self._attach_contributors(process_record.data["contributors"], catalog_work)
             return IdentifyResult.existing_to_existing
         else:
             IdentityMappingWork.objects.create(
                 processed_work=process_record,
                 catalog_work=catalog_work,
             )
-            self.attach_contributors(process_record.data["contributors"], catalog_work)
+            self._attach_contributors(process_record.data["contributors"], catalog_work)
             return IdentifyResult.new_to_existing
 
-    def attach_contributors(
+    def _create_new(
+        self, process_record: ProcessedWork, identitymap: IdentityMappingWork | None
+    ) -> IdentifyResult:
+
+        if identitymap:
+            # just keep the existing mapping
+            logger.debug("no matches found. would make a new record, but one already exists")
+            return IdentifyResult.existing_to_existing
+
+        catalog_work = CatalogWork.objects.create(
+            title=process_record.data["title"],
+            description=process_record.data["description"],
+            first_published_date=process_record.data["first_published_date"],
+            first_published_year=process_record.data["first_published_year"],
+            first_published_century=process_record.data["first_published_century"],
+            name_for_matching=process_record.data["name_for_matching"],
+            year_for_matching=process_record.data["year_for_matching"],
+        )
+        logger.debug("made a new record", catalog_work=str(catalog_work))
+
+        IdentityMappingWork.objects.create(
+            processed_work=process_record,
+            catalog_work=catalog_work,
+        )
+
+        self._attach_contributors(process_record.data["contributors"], catalog_work)
+
+        return IdentifyResult.new_to_new
+
+    def _attach_contributors(
         self, contributors: list[ProcessedContributor], catalog_work: CatalogWork
     ):
         for contributor in contributors:
@@ -189,4 +152,4 @@ class WorkController(IdentityControllerBase[ProcessedWork]):
 
     def map_authors(self) -> AuthorConnectionsInner:
         # todo
-        pass
+        return AuthorConnectionsInner()

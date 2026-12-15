@@ -1,9 +1,5 @@
-from difflib import SequenceMatcher
-
 import structlog
 from django.db import DatabaseError
-from django.db.models import F, Q, Value
-from django.db.models.functions import Lower, StrIndex
 from ninja import Schema
 from structlog.contextvars import bound_contextvars
 
@@ -28,7 +24,9 @@ class ISBNFoundMissing(Schema):
     missing: int = 0
 
 
-class EditionController(IdentityControllerBase[ProcessedEdition]):
+class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]):
+    catalog_model = CatalogEdition
+
     def __init__(self):
         pass
 
@@ -91,28 +89,37 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
         for isbn in isbns:
             isbnobj = ISBN.objects.filter(pk=isbn).first()
             if isbnobj is not None:
-                if identitymap:
-                    identitymap.catalog_edition = isbnobj.catalog_edition
-                    identitymap.save()
-                    return IdentifyResult.existing_to_existing
-                else:
-                    IdentityMappingEdition.objects.create(
-                        processed_edition=process_record,
-                        catalog_edition=isbnobj.catalog_edition,
-                    )
-                    return IdentifyResult.new_to_existing
+                return self._handle_match(process_record, identitymap, isbnobj.catalog_edition)
 
-        catalog_edition = CatalogEdition.objects.create(
-            title=process_record.data["title"],
-            subtitle=process_record.data["subtitle"],
-            description=process_record.data["description"] or "",
-            year_published=process_record.data["year_published"] or None,
-            pages=process_record.data["pages"],
-            work=None,
-        )
-        self.add_isbns(process_record, catalog_edition)
-        self.attach_contributors(process_record.data["contributors"], catalog_edition)
+        return self._create_new(process_record, identitymap)
 
+    def _identify_single_with_no_isbn(
+        self,
+        process_record: ProcessedEdition,
+        identitymap: IdentityMappingEdition | None,
+    ) -> IdentifyResult:
+        logger.debug("identifying without isbn")
+
+        result = self._perfect_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
+
+        result = self._good_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
+
+        result = self._ok_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
+
+        return self._create_new(process_record, identitymap)
+
+    def _handle_match(
+        self,
+        process_record: ProcessedEdition,
+        identitymap: IdentityMappingEdition | None,
+        catalog_edition: CatalogEdition,
+    ) -> IdentifyResult:
         if identitymap:
             identitymap.catalog_edition = catalog_edition
             identitymap.save()
@@ -124,82 +131,13 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
             )
             return IdentifyResult.new_to_new
 
-    def _identify_single_with_no_isbn(
-        self,
-        process_record: ProcessedEdition,
-        identitymap: IdentityMappingEdition | None,
+    def _create_new(
+        self, process_record: ProcessedEdition, identitymap: IdentityMappingEdition | None
     ) -> IdentifyResult:
-        logger.debug("identifying without isbn")
-
-        # todo:
-        # in the below, do we also want to match on author?
-        # on a perfect id == id?
-        # or on a strong name similarity?
-
-        # convenient variables
-        title = process_record.data["title"]
-        year_published = process_record.data["year_published"]
-
-        editions_no_isbn = CatalogEdition.objects.filter(isbns__isnull=True)
-
-        # first look for an exact match
-
-        perfect_match = editions_no_isbn.filter(
-            Q(title__iexact=title)
-            & (Q(year_published=year_published) | Q(year_published__isnull=True))
-        ).first()
-        if perfect_match:
-            if identitymap:
-                identitymap.catalog_edition = perfect_match
-                identitymap.save()
-                self.attach_contributors(process_record.data["contributors"], perfect_match)
-                return IdentifyResult.existing_to_existing
-            else:
-                IdentityMappingEdition.objects.create(
-                    processed_edition=process_record,
-                    catalog_edition=perfect_match,
-                )
-                self.add_isbns(process_record, perfect_match)
-                self.attach_contributors(process_record.data["contributors"], perfect_match)
-                return IdentifyResult.new_to_existing
-
-        # then look for a close match
-
-        # this complicated thing does:
-        # title (variable) in "title" (sql field) or "title" (sql field) in title (variable)
-        possible_match = editions_no_isbn.alias(
-            title_in_variable=StrIndex(
-                Lower(Value(title)),
-                Lower(F("title")),
-            )
-        ).filter(
-            (Q(title__icontains=title) | Q(title_in_variable__gt=0))
-            & (Q(year_published=year_published) | Q(year_published__isnull=True))
-        )
-
-        def similarity(a: str, b: str) -> float:
-            return SequenceMatcher(None, a.casefold(), b.casefold()).ratio()
-
-        best_match = max(
-            possible_match.all(),
-            key=lambda work: similarity(title, work.title),
-            default=None,
-        )
-
-        if best_match:
-            if identitymap:
-                identitymap.catalog_edition = best_match
-                identitymap.save()
-                return IdentifyResult.existing_to_existing
-            else:
-                IdentityMappingEdition.objects.create(
-                    processed_edition=process_record,
-                    catalog_edition=best_match,
-                )
-                self.attach_contributors(process_record.data["contributors"], best_match)
-                return IdentifyResult.new_to_existing
-
-        # if nothing matches, create a new entry
+        if identitymap:
+            # just keep the existing mapping
+            logger.debug("no matches found. would make a new record, but one already exists")
+            return IdentifyResult.existing_to_existing
 
         catalog_edition = CatalogEdition.objects.create(
             title=process_record.data["title"],
@@ -208,22 +146,25 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
             year_published=process_record.data["year_published"] or None,
             pages=process_record.data["pages"] or None,
             work=None,
+            name_for_matching=process_record.data["name_for_matching"],
+            year_for_matching=process_record.data["year_for_matching"],
         )
+        self._attach_contributors(process_record.data["contributors"], catalog_edition)
+        self._add_isbns(process_record, catalog_edition)
+
         IdentityMappingEdition.objects.create(
             processed_edition=process_record,
             catalog_edition=catalog_edition,
         )
-        self.attach_contributors(process_record.data["contributors"], catalog_edition)
-
         return IdentifyResult.new_to_new
 
-    def add_isbns(self, process_record: ProcessedEdition, catalog_edition: CatalogEdition):
+    def _add_isbns(self, process_record: ProcessedEdition, catalog_edition: CatalogEdition):
         for isbn13 in process_record.get_isbns():
             ISBN.objects.update_or_create(
                 isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )
 
-    def attach_contributors(
+    def _attach_contributors(
         self, contributors: list[ProcessedContributor], catalog_edition: CatalogEdition
     ):
         for contributor in contributors:
@@ -249,4 +190,4 @@ class EditionController(IdentityControllerBase[ProcessedEdition]):
 
     def map_authors(self) -> AuthorConnectionsInner:
         # todo
-        pass
+        return AuthorConnectionsInner()

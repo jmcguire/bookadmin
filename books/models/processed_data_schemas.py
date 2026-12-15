@@ -8,6 +8,8 @@ from books.common import ContributorRole
 class ProcessedDataBase(Schema):
     external_id: str = ""
     revision: int = 0
+    name_for_matching: str = ""
+    year_for_matching: int | None = None
 
 
 class ProcessedWorkData(ProcessedDataBase):

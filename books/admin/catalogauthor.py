@@ -26,6 +26,8 @@ class AuthorAdmin(admin.ModelAdmin):
         "deathday",
         "deathyear",
         "century_active",
+        "name_for_matching",
+        "year_for_matching",
     ]
     empty_value_display = ""
     fieldsets = (
@@ -36,6 +38,8 @@ class AuthorAdmin(admin.ModelAdmin):
                     "given_name",
                     "family_name",
                     "bio",
+                    "name_for_matching",
+                    "year_for_matching",
                 )
             },
         ),

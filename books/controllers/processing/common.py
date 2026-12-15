@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date
 
 import structlog
@@ -133,10 +134,12 @@ contributor_roles_map = {
 }
 
 
+# todo: rename
 class ThreeDates(Schema):
     thedate: str | None = None
     year: int | None = None
     century: int | None = None
+    year_for_matching: int | None = None
 
 
 # this is optimized for openlibrary, for now
@@ -165,6 +168,7 @@ def get_three_dates(mydate: str) -> ThreeDates:
                 thedate=first_published_date.isoformat(),
                 year=first_published_date.year,
                 century=(first_published_date.year // 100) + 1,
+                year_for_matching=first_published_date.year,
             )
         except ValueError:
             continue
@@ -176,13 +180,11 @@ def get_three_dates(mydate: str) -> ThreeDates:
             thedate=None,
             year=year,
             century=(year // 100) + 1,
+            year_for_matching=year,
         )
 
-    return ThreeDates(
-        thedate=None,
-        year=None,
-        century=None,
-    )
+    # todo: might just be a centtury, like "20c."
+    return ThreeDates(thedate=None, year=None, century=None, year_for_matching=None)
 
 
 # relevant strptime format codes
@@ -197,3 +199,10 @@ def get_three_dates(mydate: str) -> ThreeDates:
 #
 # %y: Year without century, zero-padded (99, 00)
 # %Y: Year with century (2000, 1999)
+
+
+def normalize_for_matching(s: str) -> str:
+    s = unicodedata.normalize("NFKD", s.casefold())
+    s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))
+    s = re.sub(r"[^\w\s]|_", " ", s)
+    return " ".join(s.split())

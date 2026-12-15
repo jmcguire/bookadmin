@@ -1,7 +1,7 @@
 import structlog
 from django.db import DatabaseError
 from django.db.models import Q
-from django.db.models.functions import Length
+from structlog.contextvars import bound_contextvars
 
 from books.models import (
     CatalogAuthor,
@@ -15,7 +15,9 @@ from .identity_controller_base import IdentityControllerBase
 logger = structlog.get_logger(__name__)
 
 
-class AuthorController(IdentityControllerBase[ProcessedAuthor]):
+class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
+    catalog_model = CatalogAuthor
+
     def __init__(self):
         pass
 
@@ -54,87 +56,57 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor]):
         if identitymap and identitymap.manual_override:
             return IdentifyResult.existing_manual_override
 
-        # convenient variables
-        family_name = process_record.data["family_name"].lower()
-        given_name = process_record.data["given_name"].lower()
-        birthday = process_record.data["birthday"] if process_record.data["birthday"] else None
-        birthyear = process_record.data["birthyear"]
-        century_active = process_record.data["century_active"]
+        result = self._perfect_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
 
-        possible_matches = CatalogAuthor.objects.filter(
-            Q(family_name__iexact=family_name)
-            & (
-                (Q(birthday=birthday) | Q(birthyear=birthyear) | Q(century_active=century_active))
-                | (
-                    Q(birthday__isnull=True)
-                    & Q(birthyear__isnull=True)
-                    & Q(century_active__isnull=True)
-                )
-            )
-        )
-        if possible_matches.count():
-            # almost certainly a match
-            # get all objects, and search for the one that matches the first name the best
-            best_choice = None
-            for catalog_author in possible_matches.order_by(Length("given_name")):
-                if given_name == catalog_author.given_name.lower():
-                    if identitymap:
-                        identitymap.catalog_author = catalog_author
-                        identitymap.save()
-                        return IdentifyResult.existing_to_existing
-                    else:
-                        IdentityMappingAuthor.objects.create(
-                            processed_author=process_record,
-                            catalog_author=catalog_author,
-                        )
-                        self.add_external_ids(process_record, catalog_author)
-                        return IdentifyResult.new_to_existing
-                elif (
-                    catalog_author.given_name
-                    and given_name[0:1] == catalog_author.given_name.lower()[0:1]
-                    and not best_choice
-                ):
-                    # it's a good choice so far
-                    best_choice = catalog_author
+        result = self._good_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
 
-            if best_choice:
-                # we didn't find an exact first name match, but we did find an partial match
-                if identitymap:
-                    identitymap.catalog_author = best_choice
-                    identitymap.save()
-                    return IdentifyResult.existing_to_existing
-                else:
-                    IdentityMappingAuthor.objects.create(
-                        processed_author=process_record,
-                        catalog_author=best_choice,
-                    )
-                    self.add_external_ids(process_record, best_choice)
-                    return IdentifyResult.new_to_existing
+        result = self._ok_match(process_record)
+        if result:
+            return self._handle_match(process_record, identitymap, result)
 
-        # otherwise, make a new record
+        return self._create_new(process_record, identitymap)
 
+    def _handle_match(
+        self,
+        process_record: ProcessedAuthor,
+        identitymap: IdentityMappingAuthor | None,
+        catalog_author: CatalogAuthor,
+    ) -> IdentifyResult:
         if identitymap:
-            # just keep the existing mapping
+            identitymap.catalog_author = catalog_author
+            identitymap.save()
             return IdentifyResult.existing_to_existing
         else:
-            catalog_author = CatalogAuthor.objects.create(
-                family_name=process_record.data["family_name"],
-                given_name=process_record.data["given_name"],
-                birthday=process_record.data["birthday"] or None,
-                birthyear=process_record.data["birthyear"],
-                century_active=process_record.data["century_active"],
-            )
-
             IdentityMappingAuthor.objects.create(
                 processed_author=process_record,
                 catalog_author=catalog_author,
             )
+            return IdentifyResult.new_to_existing
 
-            self.add_external_ids(process_record, catalog_author)
-            return IdentifyResult.new_to_new
+    def _create_new(
+        self, process_record: ProcessedAuthor, identitymap: IdentityMappingAuthor | None
+    ) -> IdentifyResult:
+        if identitymap:
+            # just keep the existing mapping
+            return IdentifyResult.existing_to_existing
 
-    def add_external_ids(self, process_record: ProcessedAuthor, catalog_author: CatalogAuthor):
-        pass
-        # AuthorIDs.objects.update_or_create(
-        #    external_id=process_record.data["external_id"], catalog_author=catalog_author
-        # )
+        catalog_author = CatalogAuthor.objects.create(
+            family_name=process_record.data["family_name"],
+            given_name=process_record.data["given_name"],
+            birthday=process_record.data["birthday"] or None,
+            birthyear=process_record.data["birthyear"],
+            century_active=process_record.data["century_active"],
+            name_for_matching=process_record.data["name_for_matching"],
+            year_for_matching=process_record.data["year_for_matching"],
+        )
+
+        IdentityMappingAuthor.objects.create(
+            processed_author=process_record,
+            catalog_author=catalog_author,
+        )
+
+        return IdentifyResult.new_to_new

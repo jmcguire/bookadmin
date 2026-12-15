@@ -25,6 +25,8 @@ class WorkAdmin(admin.ModelAdmin):
         "first_published_century",
         "created_at",
         "updated_at",
+        "name_for_matching",
+        "year_for_matching",
     ]
     empty_value_display = ""
     fieldsets = (
@@ -34,6 +36,8 @@ class WorkAdmin(admin.ModelAdmin):
                 "fields": (
                     "title",
                     "description",
+                    "name_for_matching",
+                    "year_for_matching",
                 )
             },
         ),

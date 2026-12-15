@@ -38,12 +38,12 @@ class TestIntegrationWorkflow:
 
         response = client.get("/books/api/catalog/authors")
         assert response.status_code == 200
-        assert len(response.json()) == 1
+        assert len(response.json()["items"]) == 1
 
         response = client.get("/books/api/catalog/works")
         assert response.status_code == 200
-        assert len(response.json()) == 1
+        assert len(response.json()["items"]) == 1
 
         response = client.get("/books/api/catalog/editions")
         assert response.status_code == 200
-        assert len(response.json()) == 1
+        assert len(response.json()["items"]) == 1

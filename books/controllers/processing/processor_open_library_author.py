@@ -3,7 +3,7 @@ import structlog
 from books.models import ExternalIDtoProcessAuthor, ProcessedAuthor, ProvenanceRecord
 from books.models.processed_data_schemas import ProcessedAuthorData
 
-from .common import get_three_dates
+from .common import get_three_dates, normalize_for_matching
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -41,6 +41,7 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
             author.external_id = author_json["key"]
             author.revision = author_json["revision"]
             author.name = author_json["name"]  # or author_json["personal_name"]
+            author.name_for_matching = normalize_for_matching(author_json["name"])
         except KeyError, IndexError, TypeError, ValueError:
             return None
 
@@ -56,13 +57,17 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         author.family_name = author.family_name.strip()
         author.given_name = author.given_name.strip()
 
-        author.bio = author_json.get("bio", "")
+        try:
+            author.bio = author_json["bio"]["value"]
+        except KeyError, IndexError, TypeError, ValueError:
+            pass
 
         try:
             threedates = get_three_dates(author_json["birth_date"])
             author.birthday = threedates.thedate
             author.birthyear = threedates.year
             author.century_active = threedates.century
+            author.year_for_matching = threedates.year_for_matching
         except KeyError, IndexError, TypeError, ValueError:
             pass
 

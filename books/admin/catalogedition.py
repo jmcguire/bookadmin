@@ -25,6 +25,8 @@ class EditionAdmin(admin.ModelAdmin):
         "title",
         "year_published",
         "work",
+        "name_for_matching",
+        "year_for_matching",
     ]
     empty_value_display = ""
     fieldsets = (
@@ -35,6 +37,8 @@ class EditionAdmin(admin.ModelAdmin):
                     "title",
                     "work",
                     "year_published",
+                    "name_for_matching",
+                    "year_for_matching",
                 )
             },
         ),

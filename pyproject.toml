@@ -12,6 +12,7 @@ dependencies = [
     "isbnlib>=3.10.14",
     "lxml>=6.2.1",
     "psycopg[binary]>=3.3.6",
+    "rapidfuzz>=3.14.7",
 ]
 
 [dependency-groups]

@@ -11,7 +11,7 @@ from books.models.processed_data_schemas import (
     ProcessedWorkData,
 )
 
-from .common import ThreeDates, contributor_roles_map, get_three_dates
+from .common import ThreeDates, contributor_roles_map, get_three_dates, normalize_for_matching
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -42,6 +42,7 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
             work.external_id = work_json["key"]
             work.revision = work_json["revision"]
             work.title = work_json["title"]
+            work.name_for_matching = normalize_for_matching(work_json["title"])
         except KeyError, IndexError, TypeError:
             return None
 
@@ -50,6 +51,7 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
             work.first_published_date = threedates.thedate
             work.first_published_year = threedates.year
             work.first_published_century = threedates.century
+            work.year_for_matching = threedates.year_for_matching
         except KeyError:
             pass
 

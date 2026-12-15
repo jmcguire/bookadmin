@@ -8,8 +8,16 @@ from .abstract_models import TimeStampedFieldsMixin
 # core tables that make up our book catalog
 
 
+class CatalogFieldsForMatching(models.Model):
+    name_for_matching = models.CharField(max_length=200)
+    year_for_matching = models.SmallIntegerField(null=True, blank=True)
+
+    class Meta:
+        abstract = True
+
+
 # an actual published book
-class CatalogEdition(TimeStampedFieldsMixin):
+class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=200, null=True, blank=True)
     description = models.CharField(max_length=10000, null=True, blank=True)
@@ -27,7 +35,7 @@ class CatalogEdition(TimeStampedFieldsMixin):
 
 
 # a piece of intellectual property
-class CatalogWork(TimeStampedFieldsMixin):
+class CatalogWork(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
     description = models.CharField(max_length=10000, null=True, blank=True)
 
@@ -50,10 +58,11 @@ class CatalogAuthorQuerySet(models.QuerySet):
             | Q(family_name__iexact=name)
             | Q(sort_name__iexact=name)
             | Q(print_name__iexact=name)
+            | Q(name_for_matching__exact=name)
         )
 
 
-class CatalogAuthor(TimeStampedFieldsMixin):
+class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     given_name = models.CharField(max_length=200)  # first name
     family_name = models.CharField(max_length=200)  # last name
     sort_name = models.CharField(max_length=200)  # last, first (normally)

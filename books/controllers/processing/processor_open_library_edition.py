@@ -12,7 +12,7 @@ from books.models.processed_data_schemas import (
     ProcessedEditionData,
 )
 
-from .common import ThreeDates, contributor_roles_map, get_three_dates
+from .common import ThreeDates, contributor_roles_map, get_three_dates, normalize_for_matching
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -43,15 +43,21 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             edition.external_id = edition_json["key"]
             edition.revision = edition_json["revision"]
             edition.title = edition_json["title"]
+            edition.name_for_matching = normalize_for_matching(edition_json["title"])
         except KeyError, IndexError, TypeError:
             return None
 
         edition.subtitle = edition_json.get("subtitle", None)
-        edition.description = edition_json.get("description", None)
+
+        try:
+            edition.description = edition_json["description"]["value"]
+        except KeyError, IndexError, TypeError, ValueError:
+            pass
 
         try:
             threedates: ThreeDates = get_three_dates(edition_json["publish_date"])
             edition.year_published = threedates.year
+            edition.year_for_matching = threedates.year_for_matching
         except KeyError:
             pass
 
