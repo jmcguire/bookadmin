@@ -24,7 +24,13 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     year_published = models.SmallIntegerField(null=True, blank=True)
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
 
-    work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT, null=True, blank=True)
+    work = models.ForeignKey(
+        "books.CatalogWork",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="editions",
+    )
 
     def __str__(self):
         return f"{self.id} {self.title}"

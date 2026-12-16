@@ -47,6 +47,8 @@ type AuthorSort = Literal[
     "-birthday",
     "birthyear",
     "-birthyear",
+    "num_sources",
+    "-num_sources",
 ]
 
 type EditionSort = Literal[
@@ -56,6 +58,8 @@ type EditionSort = Literal[
     "-title",
     "year_published",
     "-year_published",
+    "num_sources",
+    "-num_sources",
 ]
 
 type WorkSort = Literal[
@@ -67,4 +71,6 @@ type WorkSort = Literal[
     "-first_published_date",
     "first_published_year",
     "-first_published_year",
+    "num_sources",
+    "-num_sources",
 ]

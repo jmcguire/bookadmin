@@ -30,16 +30,23 @@ const columns: ListingColumn<CatalogEditionResponse>[] = [
 	{
 		id: "title",
 		header: "Title",
-		width: "70%",
+		width: "60%",
 		sortKey: "title",
 		cell: (record) => record.title,
 	},
 	{
 		id: "year",
 		header: "Year Published",
-		width: "20%",
+		width: "15%",
 		sortKey: "year_published",
 		cell: (record) => record.year_published,
+	},
+	{
+		id: "sources",
+		header: "Sources",
+		width: "15%",
+		sortKey: "num_sources",
+		cell: (record) => record.num_sources,
 	},
 ];
 

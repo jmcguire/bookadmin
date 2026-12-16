@@ -1,6 +1,6 @@
 from datetime import date
 
-from ninja import Schema
+from ninja import Field, Schema
 
 from books.models import CatalogAuthor, CatalogEdition, CatalogWork
 
@@ -17,7 +17,7 @@ class CatalogAuthorRecordResult(Schema):
     birthday: date | None
     birthyear: int | None
     century_active: int | None
-    # todo: count contributions
+    num_sources: int
 
 
 class CatalogAuthorRecordDetailResult(Schema):
@@ -75,6 +75,7 @@ class CatalogWorkRecordResult(Schema):
     first_published_date: date | None
     first_published_year: int | None
     first_published_century: int | None
+    num_sources: int
 
 
 class CatalogWorkRecordDetailResult(Schema):
@@ -86,6 +87,7 @@ class CatalogWorkRecordDetailResult(Schema):
     first_published_century: int | None
     contributors: list[ContributorResult]
     processed_records: list[ProcessedRecordsSmallResult]
+    editions: list[CatalogEditionRecordResult]
 
     @staticmethod
     def resolve_contributors(obj: CatalogWork) -> list[ContributorResult]:
@@ -108,11 +110,23 @@ class CatalogWorkRecordDetailResult(Schema):
             for identity in obj.identities.select_related("processed_work").all()
         ]
 
+    @staticmethod
+    def resolve_editions(obj: CatalogWork) -> list[CatalogEditionRecordResult]:
+        return [
+            CatalogEditionRecordResult(
+                id=edition.id,
+                title=edition.title,
+                year_published=edition.year_published,
+            )
+            for edition in obj.editions.all()
+        ]
+
 
 class CatalogEditionRecordResult(Schema):
     id: int
     title: str
     year_published: int | None
+    num_sources: int
 
 
 class CatalogEditionRecordDetailResult(Schema):
@@ -148,9 +162,10 @@ class CatalogEditionRecordDetailResult(Schema):
         ]
 
     @staticmethod
-    def resolve_work(obj: CatalogEdition) -> CatalogWorkRecordResult:
+    def resolve_work(obj: CatalogEdition) -> CatalogWorkRecordResult | None:
         if not obj.work:
             return None
+
         return CatalogWorkRecordResult(
             id=obj.work.id,
             title=obj.work.title,

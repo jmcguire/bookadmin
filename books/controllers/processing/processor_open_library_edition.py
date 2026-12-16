@@ -122,7 +122,7 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         # other fields to consider later
         # edition_json["full_title"] - normally just title + subtitle
         # edition_json["other_titles"] - often blank
-        # edition_json["work_titles"] - array of ??
+        # edition_json["work_titles"] - an extra title or two
         # edition_json["physical_format"]
         # edition_json["publish_country"]
         # edition_json["edition_name"] - e.g. "illustrated edition", "first mass market paperback"

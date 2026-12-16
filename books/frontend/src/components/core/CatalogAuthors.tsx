@@ -30,14 +30,14 @@ const columns: ListingColumn<CatalogAuthorResponse>[] = [
 	{
 		id: "name",
 		header: "Name",
-		width: "70%",
+		width: "60%",
 		sortKey: "sort_name",
 		cell: (record) => record.sort_name,
 	},
 	{
 		id: "birth",
 		header: "Birth",
-		width: "20%",
+		width: "15%",
 		sortKey: "birthyear",
 		cell: (record) =>
 			record.birthday
@@ -47,6 +47,13 @@ const columns: ListingColumn<CatalogAuthorResponse>[] = [
 					: record.century_active
 						? `${record.century_active} century`
 						: "unknown",
+	},
+	{
+		id: "sources",
+		header: "Sources",
+		width: "15%",
+		sortKey: "num_sources",
+		cell: (record) => record.num_sources,
 	},
 ];
 

@@ -1,12 +1,15 @@
 import { BookCopy, BookOpen } from "lucide-react";
 import { Link } from "react-router";
-import type { CatalogContributionResult } from "@/responses";
+import type {
+	CatalogContributionResult,
+	CatalogEditionResponse,
+} from "@/responses";
 
 export function ContributionList({
 	records,
 	type,
 }: {
-	records: CatalogContributionResult[];
+	records: CatalogContributionResult[] | CatalogEditionResponse[];
 	type: "works" | "editions";
 }) {
 	const Icon = type === "works" ? BookOpen : BookCopy;
@@ -14,7 +17,7 @@ export function ContributionList({
 		<ul className="divide-y">
 			{records.map((record) => (
 				<li
-					key={`${record.id}-${record.role}`}
+					key={`${record.id}`}
 					className="flex items-center gap-4 py-4 first:pt-0 last:pb-0"
 				>
 					<span
@@ -27,10 +30,17 @@ export function ContributionList({
 							to={`/catalog/${type}/${record.id}`}
 							className="break-words text-sm font-medium text-foreground underline-offset-4 hover:underline"
 						>
-							{record.title}
+							{record.title}{" "}
+							{record.year_published && (
+								<span className="ml-1 text-xs text-muted-foreground">
+									({record.year_published})
+								</span>
+							)}
 						</Link>
+
 						<p className="mt-1 text-xs text-muted-foreground">
-							{record.role} <span className="ml-2 font-mono">#{record.id}</span>
+							{record.role}
+							<span className="ml-2 font-mono">#{record.id}</span>
 						</p>
 					</div>
 				</li>

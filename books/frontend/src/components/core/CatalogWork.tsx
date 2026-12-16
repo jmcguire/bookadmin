@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { ContributionList } from "@/components/record/ContributionList";
 import { RecordContributors } from "@/components/record/RecordContributors";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CatalogWorkDetailResponse } from "@/responses";
 
 export function CatalogWork() {
@@ -47,27 +49,43 @@ export function CatalogWork() {
 			inputs={inputs}
 			outputs={outputs}
 		>
-			<RecordSection title="Details">
-				<RecordField label="ID">{record.id}</RecordField>
-				<RecordField label="Title">{record.title}</RecordField>
-				<RecordContributors
-					contributors={record.contributors}
-					label="Contributors"
-					type="authors"
-				/>
-				<RecordField label="Description" fullWidth>
-					{record.description}
-				</RecordField>
-				<RecordField label="First Published Date">
-					{record.first_published_date}
-				</RecordField>
-				<RecordField label="First Published Year">
-					{record.first_published_year}
-				</RecordField>
-				<RecordField label="First Published Century">
-					{record.first_published_century}
-				</RecordField>
-			</RecordSection>
+			<Tabs key={id} defaultValue="details">
+				<TabsList aria-label="Author sections">
+					<TabsTrigger value="details">Details</TabsTrigger>
+					<TabsTrigger value="editions">
+						Editions{" "}
+						<span className="text-xs tabular-nums text-muted-foreground">
+							{record.editions.length}
+						</span>
+					</TabsTrigger>
+				</TabsList>
+				<TabsContent value="details">
+					<RecordSection>
+						<RecordField label="ID">{record.id}</RecordField>
+						<RecordField label="Title">{record.title}</RecordField>
+						<RecordContributors
+							contributors={record.contributors}
+							label="Contributors"
+							type="authors"
+						/>
+						<RecordField label="Description" fullWidth>
+							{record.description}
+						</RecordField>
+						<RecordField label="First Published Date">
+							{record.first_published_date}
+						</RecordField>
+						<RecordField label="First Published Year">
+							{record.first_published_year}
+						</RecordField>
+						<RecordField label="First Published Century">
+							{record.first_published_century}
+						</RecordField>
+					</RecordSection>
+				</TabsContent>
+				<TabsContent value="editions">
+					<ContributionList records={record.editions} type="editions" />
+				</TabsContent>
+			</Tabs>
 		</RecordLayout>
 	);
 }

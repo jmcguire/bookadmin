@@ -30,14 +30,14 @@ const columns: ListingColumn<CatalogWorkResponse>[] = [
 	{
 		id: "title",
 		header: "Title",
-		width: "70%",
+		width: "60%",
 		sortKey: "title",
 		cell: (record) => record.title,
 	},
 	{
 		id: "year",
 		header: "First Published",
-		width: "20%",
+		width: "15%",
 		sortKey: "first_published_year",
 		cell: (record) =>
 			record.first_published_date
@@ -47,6 +47,13 @@ const columns: ListingColumn<CatalogWorkResponse>[] = [
 					: record.first_published_century
 						? `${record.first_published_century} century`
 						: "unknown",
+	},
+	{
+		id: "sources",
+		header: "Sources",
+		width: "15%",
+		sortKey: "num_sources",
+		cell: (record) => record.num_sources,
 	},
 ];
 

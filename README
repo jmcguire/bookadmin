@@ -77,7 +77,7 @@ terminal 2:
 `cd books/frontend`
 `npm run dev`
 
-# short todo, loosly ordered
+# short todo, loosely ordered
 
 fix onix
 decisioning
@@ -97,6 +97,17 @@ openlibrary delete and redirect
 add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
 improve contributor handling when it's a flat name with a parenthetical role
 better handling of given name family name for authors with non-english names
+
+## ultimate goal
+
+ultimately, focus on the iliad
+tons of editions
+many languages
+all translations, annotations, abridgements, etc should roll up to one work
+lots of fiddly text to extract, to get the translators, to get the matching titles
+descriptions are all over the map
+if we can get all this right here, it'll work anywhere
+
 
 # complaints
 

@@ -118,6 +118,7 @@ export type CatalogAuthorResponse = {
 	birthday: string | null;
 	birthyear: string | null;
 	century_active: string | null;
+	num_sources: number;
 };
 
 export type CatalogAuthorDetailResponse = {
@@ -149,6 +150,7 @@ export type CatalogWorkResponse = {
 	first_published_date: string | null;
 	first_published_year: number | null;
 	first_published_century: number | null;
+	num_sources: number;
 };
 
 export type CatalogWorkDetailResponse = {
@@ -160,6 +162,7 @@ export type CatalogWorkDetailResponse = {
 	first_published_century: number | null;
 	contributors: CatalogContributionResult[];
 	processed_records: ProcessedRecordsSmallResult[];
+	editions: CatalogEditionResponse[];
 };
 
 export type CatalogWorkSmallResponse = {
@@ -171,6 +174,7 @@ export type CatalogEditionResponse = {
 	id: number;
 	title: string;
 	year_published: number | null;
+	num_sources: number;
 };
 
 export type CatalogEditionDetailResponse = {
