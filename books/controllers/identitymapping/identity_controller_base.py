@@ -56,7 +56,14 @@ class IdentityControllerBase[T: ProcessedBase, U: CatalogFieldsForMatching](ABC)
         return None
 
         # todo
-        # match on title, plus something else. maybe on at least one author?
+        # match on title plus something else.
+        # e.g one author in common
+
+        # match authors if:
+        # same name, each author of different editions of the same work
+
+        # i'm building towards a post-identity matching step
+        # where we match catalog to catalog entries
 
         name_for_matching = process_record.data["name_for_matching"]
 

@@ -79,7 +79,6 @@ terminal 2:
 
 # short todo, loosly ordered
 
-map editions to works
 fix onix
 decisioning
 identity overrides
@@ -90,13 +89,14 @@ language
 country
 genre
 covers
-there are some books in the medium import test that are already duplicates, investigate these
 import marc
 import bookbrainz
-larger import testing (create an import with 100|1_000|10_0000 works and all their editions and authors)
+larger import testing (create an import with 1_000|10_0000 works and all their editions and authors)
 better typing with NewType helpers, union types
 openlibrary delete and redirect
 add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
+improve contributor handling when it's a flat name with a parenthetical role
+better handling of given name family name for authors with non-english names
 
 # complaints
 
@@ -221,6 +221,10 @@ http post localhost:8000/books/api/imports/3:process
 http post localhost:8000/books/api/imports/3:identify
 
 http post localhost:8000/books/api/files/openlibrary/medium_works.txt.gz:import
+http post localhost:8000/books/api/imports/1:process
+http post localhost:8000/books/api/imports/1:identify
+
+http post localhost:8000/books/api/files/openlibrary/mediumlarge_editions_TOOLARGE.txt:import
 http post localhost:8000/books/api/imports/1:process
 http post localhost:8000/books/api/imports/1:identify
 

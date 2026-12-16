@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { RecordContributors } from "@/components/record/RecordContributors";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
@@ -63,6 +63,18 @@ export function CatalogEdition() {
 					{record.year_published}
 				</RecordField>
 				<RecordField label="Pages">{record.pages}</RecordField>
+				<RecordField label="Work">
+					{record.work ? (
+						<Link
+							to={`/catalog/works/${record.work.id}`}
+							className="hover:underline"
+						>
+							{record.work.title}
+						</Link>
+					) : (
+						<span className="text-muted-foreground">—</span>
+					)}
+				</RecordField>
 			</RecordSection>
 		</RecordLayout>
 	);

@@ -14,22 +14,24 @@ export function RecordContributors({
 	return (
 		<RecordField label={label} fullWidth>
 			<div className="max-h-48 space-y-1 overflow-y-auto">
-				{contributors.map((contributor) => (
-					<div
-						key={`${contributor.id}-${contributor.role}`}
-						className="text-sm"
-					>
-						<Link
-							to={`/catalog/${type}/${contributor.id}`}
-							className="hover:underline"
+				{contributors
+					.toSorted((a, b) => a.title.localeCompare(b.title))
+					.map((contributor) => (
+						<div
+							key={`${contributor.id}-${contributor.role}`}
+							className="text-sm"
 						>
-							{contributor.title}
-						</Link>
-						<span className="ml-2 text-xs text-muted-foreground">
-							{contributor.role}
-						</span>
-					</div>
-				))}
+							<Link
+								to={`/catalog/${type}/${contributor.id}`}
+								className="hover:underline"
+							>
+								{contributor.title}
+							</Link>
+							<span className="ml-2 text-xs text-muted-foreground">
+								{contributor.role}
+							</span>
+						</div>
+					))}
 			</div>
 		</RecordField>
 	);

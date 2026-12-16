@@ -6,6 +6,7 @@ from structlog.contextvars import bound_contextvars
 from books.models import (
     ISBN,
     CatalogEdition,
+    CatalogWork,
     EditionContributor,
     IdentityMappingEdition,
     ProcessedEdition,
@@ -145,12 +146,12 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
             description=process_record.data["description"] or "",
             year_published=process_record.data["year_published"] or None,
             pages=process_record.data["pages"] or None,
-            work=None,
+            work=self._get_work(process_record.data["work"]),
             name_for_matching=process_record.data["name_for_matching"],
             year_for_matching=process_record.data["year_for_matching"],
         )
         self._attach_contributors(process_record.data["contributors"], catalog_edition)
-        self._add_isbns(process_record, catalog_edition)
+        self._add_isbns(process_record.get_isbns(), catalog_edition)
 
         IdentityMappingEdition.objects.create(
             processed_edition=process_record,
@@ -158,8 +159,8 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
         )
         return IdentifyResult.new_to_new
 
-    def _add_isbns(self, process_record: ProcessedEdition, catalog_edition: CatalogEdition):
-        for isbn13 in process_record.get_isbns():
+    def _add_isbns(self, isbns: list[str], catalog_edition: CatalogEdition):
+        for isbn13 in isbns:
             ISBN.objects.update_or_create(
                 isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )
@@ -187,6 +188,26 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
                 logger.debug(
                     "author by id already existed on edition", catalog_author=catalog_author
                 )
+
+    def _get_work(self, work: str) -> CatalogWork | None:
+        location, id = work.split(":")
+
+        match location:
+            case "openlibrary":
+                return CatalogWork.objects.filter(
+                    identities__processed_work__provenance_record__external_id=id
+                ).first()
+            case "processor":
+                return CatalogWork.objects.filter(
+                    identities__processed_work__provenance_record__id=id
+                ).first()
+            case _:
+                logger.error(
+                    "can't attach work to edition, unknown work id",
+                    work_location=location,
+                    work_id=id,
+                )
+                return None
 
     def map_authors(self) -> AuthorConnectionsInner:
         # todo

@@ -124,6 +124,7 @@ class CatalogEditionRecordDetailResult(Schema):
     pages: int | None
     contributors: list[ContributorResult]
     processed_records: list[ProcessedRecordsSmallResult]
+    work: CatalogWorkRecordResult | None
 
     @staticmethod
     def resolve_contributors(obj: CatalogEdition) -> list[ContributorResult]:
@@ -146,7 +147,17 @@ class CatalogEditionRecordDetailResult(Schema):
             for identity in obj.identities.select_related("processed_edition").all()
         ]
 
-    # todo: work
+    @staticmethod
+    def resolve_work(obj: CatalogEdition) -> CatalogWorkRecordResult:
+        if not obj.work:
+            return None
+        return CatalogWorkRecordResult(
+            id=obj.work.id,
+            title=obj.work.title,
+            first_published_date=obj.work.first_published_date,
+            first_published_year=obj.work.first_published_year,
+            first_published_century=obj.work.first_published_century,
+        )
 
 
 class ProcessedRecordsSmallResult(Schema):

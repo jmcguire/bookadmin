@@ -64,9 +64,9 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         edition.pages = edition_json.get("number_of_pages", None)
 
         try:
-            edition.work = edition_json["works"][0]["key"]
+            edition.work = f"openlibrary:{edition_json['works'][0]['key']}"
             # for the edition-to-work table
-            # todo, will this be multiple?
+            # despite being an array, this is never a multiple
         except KeyError, IndexError, TypeError:
             pass
 
@@ -122,6 +122,7 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         # other fields to consider later
         # edition_json["full_title"] - normally just title + subtitle
         # edition_json["other_titles"] - often blank
+        # edition_json["work_titles"] - array of ??
         # edition_json["physical_format"]
         # edition_json["publish_country"]
         # edition_json["edition_name"] - e.g. "illustrated edition", "first mass market paperback"

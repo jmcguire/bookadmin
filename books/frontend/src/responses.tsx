@@ -182,6 +182,7 @@ export type CatalogEditionDetailResponse = {
 	pages: number | null;
 	contributors: CatalogContributionResult[];
 	processed_records: ProcessedRecordsSmallResult[];
+	work: CatalogWorkResponse | null;
 };
 
 export type CatalogEditionSmallResponse = {
