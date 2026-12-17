@@ -85,8 +85,6 @@ identity overrides
 frontend: hook up actions
 move stat endpoints under a unified stat api?
 more robust pipeline, better result collecting
-language
-country
 genre
 covers
 import marc
@@ -154,6 +152,8 @@ rapidfuzz for matching
 vite - build
 tailwind - css
 shadcn - prebuilt components
+iso-639-3 - language codes
+i18n-iso-countries - country codes
 
 # vs code notes
 
@@ -413,3 +413,6 @@ all requests will be rate limited on the backend, the tool will recognize that
 built in fireplaces. featuring your animal, on top of some books from your to-read pile
 
 set up common public attribution license, CPAL
+
+ISO 639-3: three-letter codes for almost all living and dead languages
+ISO 3166: four letter codes for all countries since the standard started 1974

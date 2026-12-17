@@ -152,6 +152,10 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
             name_for_matching=process_record.data["name_for_matching"],
             year_for_matching=process_record.data["year_for_matching"],
         )
+
+        for lang in process_record.data.get("langs", []):
+            catalog_edition.add_lang(lang)
+
         self._attach_contributors(process_record.data["contributors"], catalog_edition)
         self._add_isbns(process_record.get_isbns(), catalog_edition)
 

@@ -126,6 +126,19 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
                     )
                 # else: add as an author?
 
+        # fun fact 500k, ~1%, have multiple languages, which seems high
+        edition.langs = [lang["key"][-3:] for lang in edition_json.get("languages", [])]
+
+        try:
+            # will this always be the same as works[0].key ?
+            edition.translation_of_normalized = normalize_for_matching(
+                edition_json["translation_of"]
+            )
+        except KeyError, IndexError, TypeError:
+            pass
+
+        return edition
+
         # other fields to consider later
         # edition_json["full_title"] - normally just title + subtitle
         # edition_json["other_titles"] - often blank
@@ -136,5 +149,3 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
         # edition_json["by_statement"] how the byline appears
         # edition_json["notes"] misc information
         # edition_json["type"] is always "/type/edition"
-
-        return edition

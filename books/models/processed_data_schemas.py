@@ -47,6 +47,8 @@ class ProcessedEditionData(ProcessedDataBase):
     identifiers: dict[str, list[str]] = {}
     subtitle: str | None = None
     contributors: list[ProcessedContributor] = []
+    langs: list[str] = []
+    translation_of_normalized: str | None = None
 
 
 class ProcessedContributor(Schema):

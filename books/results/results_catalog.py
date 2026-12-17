@@ -35,6 +35,7 @@ class CatalogAuthorRecordDetailResult(Schema):
     work_contributions: list[ContributorResult]
     edition_contributions: list[ContributorResult]
     processed_records: list[ProcessedRecordsSmallResult]
+    nationalities: list[str]
 
     @staticmethod
     def resolve_work_contributions(obj: CatalogAuthor) -> list[ContributorResult]:
@@ -67,6 +68,10 @@ class CatalogAuthorRecordDetailResult(Schema):
             )
             for identity in obj.identities.select_related("processed_author").all()
         ]
+
+    @staticmethod
+    def resolve_nationalities(obj: CatalogAuthor) -> list[str]:
+        return list(obj.nationalities.values_list("nation", flat=True))
 
 
 class CatalogWorkRecordResult(Schema):
@@ -139,6 +144,7 @@ class CatalogEditionRecordDetailResult(Schema):
     contributors: list[ContributorResult]
     processed_records: list[ProcessedRecordsSmallResult]
     work: CatalogWorkRecordResult | None
+    langs: list[str]
 
     @staticmethod
     def resolve_contributors(obj: CatalogEdition) -> list[ContributorResult]:
@@ -173,6 +179,10 @@ class CatalogEditionRecordDetailResult(Schema):
             first_published_year=obj.work.first_published_year,
             first_published_century=obj.work.first_published_century,
         )
+
+    @staticmethod
+    def resolve_langs(obj: CatalogEdition) -> list[str]:
+        return list(obj.langs.values_list("lang", flat=True))
 
 
 class ProcessedRecordsSmallResult(Schema):

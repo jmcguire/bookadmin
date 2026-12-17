@@ -4,7 +4,7 @@ from django.db.models import Q, QuerySet
 from books.common import ContributorRole
 
 from .abstract_models import TimeStampedFieldsMixin
-from .metadata import AuthorNationality
+from .metadata import AuthorNationality, EditionLanguage
 
 # core tables that make up our book catalog
 
@@ -32,6 +32,12 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
         blank=True,
         related_name="editions",
     )
+
+    def add_lang(self, lang):
+        EditionLanguage.objects.get_or_create(
+            catalog_edition=self,
+            lang=lang,
+        )
 
     def __str__(self):
         return f"{self.id} {self.title}"

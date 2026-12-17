@@ -13,6 +13,7 @@ from .identity import (
 )
 from .metadata import (
     AuthorNationality,
+    EditionLanguage,
 )
 from .processed import (
     ExternalIDtoProcessAuthor,
@@ -37,6 +38,7 @@ __all__ = [
     "DecisionWork",
     "EditionContributor",
     "ExternalIDtoProcessAuthor",
+    "EditionLanguage",
     "IdentityMappingAuthor",
     "IdentityMappingEdition",
     "IdentityMappingWork",

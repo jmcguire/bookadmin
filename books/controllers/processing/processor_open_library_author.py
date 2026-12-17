@@ -120,7 +120,7 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         match = re.search(r"^(.+) \( (.+) \) $", name, re.VERBOSE)
         if match:
             name = match.group(1).rstrip()
-            paren = match.group(2)
+            paren = match.group(2).lower()
             country = name_parenthetical_to_country.get(paren, None)
             role = name_parenthetical_to_role.get(paren, None)
 

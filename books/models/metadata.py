@@ -3,7 +3,6 @@ from django.db import models
 # various normalized information about books and authors
 
 
-# replace with a Field.choices
 class AuthorNationality(models.Model):
     catalog_author = models.ForeignKey(
         "books.CatalogAuthor",
@@ -17,5 +16,22 @@ class AuthorNationality(models.Model):
             models.UniqueConstraint(
                 fields=["catalog_author", "nation"],
                 name="unique_author_nationality",
+            )
+        ]
+
+
+class EditionLanguage(models.Model):
+    catalog_edition = models.ForeignKey(
+        "books.CatalogEdition",
+        on_delete=models.PROTECT,
+        related_name="langs",
+    )
+    lang = models.CharField(max_length=3)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["catalog_edition", "lang"],
+                name="unique_edition_language",
             )
         ]

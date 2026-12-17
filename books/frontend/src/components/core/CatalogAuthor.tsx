@@ -1,3 +1,5 @@
+import countries from "i18n-iso-countries";
+import en from "i18n-iso-countries/langs/en.json";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { ContributionList } from "@/components/record/ContributionList";
@@ -7,6 +9,8 @@ import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CatalogAuthorDetailResponse } from "@/responses";
+
+countries.registerLocale(en);
 
 export function CatalogAuthor() {
 	const { id } = useParams();
@@ -69,6 +73,15 @@ export function CatalogAuthor() {
 						<RecordField label="Death year">{record.deathyear}</RecordField>
 						<RecordField label="Century active">
 							{record.century_active}
+						</RecordField>
+						<RecordField label="Nationalities">
+							{record.nationalities.length > 0 ? (
+								record.nationalities.map((nation) => (
+									<span key={nation}>{countries.getName(nation, "en")}</span>
+								))
+							) : (
+								<span className="text-muted-foreground">—</span>
+							)}
 						</RecordField>
 						<RecordField label="Biography" fullWidth>
 							{record.bio}

@@ -136,6 +136,7 @@ export type CatalogAuthorDetailResponse = {
 	work_contributions: CatalogContributionResult[];
 	edition_contributions: CatalogContributionResult[];
 	processed_records: ProcessedRecordsSmallResult[];
+	nationalities: string[];
 };
 
 export type CatalogContributionResult = {
@@ -187,6 +188,7 @@ export type CatalogEditionDetailResponse = {
 	contributors: CatalogContributionResult[];
 	processed_records: ProcessedRecordsSmallResult[];
 	work: CatalogWorkResponse | null;
+	langs: string[];
 };
 
 export type CatalogEditionSmallResponse = {

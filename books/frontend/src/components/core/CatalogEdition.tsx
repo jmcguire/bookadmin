@@ -1,3 +1,4 @@
+import { iso6393 } from "iso-639-3";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { RecordContributors } from "@/components/record/RecordContributors";
@@ -6,6 +7,8 @@ import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
 import type { CatalogEditionDetailResponse } from "@/responses";
+
+const languages = new Map(iso6393.map((lang) => [lang.iso6393, lang.name]));
 
 export function CatalogEdition() {
 	const { id } = useParams();
@@ -63,6 +66,15 @@ export function CatalogEdition() {
 					{record.year_published}
 				</RecordField>
 				<RecordField label="Pages">{record.pages}</RecordField>
+				<RecordField label="Languages">
+					{record.langs.length > 0 ? (
+						record.langs.map((lang) => (
+							<span key={lang}>{languages.get(lang) ?? lang}</span>
+						))
+					) : (
+						<span className="text-muted-foreground">—</span>
+					)}
+				</RecordField>
 				<RecordField label="Work">
 					{record.work ? (
 						<Link
