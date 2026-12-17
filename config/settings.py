@@ -185,6 +185,7 @@ LOGGING = {
         "level": "INFO",
     },
     "loggers": {
+        "books": {"level": "DEBUG"},
         "django": {
             "handlers": ["console"],
             "level": "INFO",

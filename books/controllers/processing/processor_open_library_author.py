@@ -1,9 +1,17 @@
+import re
+
 import structlog
 
+from books.common import ContributorRole
 from books.models import ExternalIDtoProcessAuthor, ProcessedAuthor, ProvenanceRecord
 from books.models.processed_data_schemas import ProcessedAuthorData
 
-from .common import get_three_dates, normalize_for_matching
+from .common import (
+    get_three_dates,
+    name_parenthetical_to_country,
+    name_parenthetical_to_role,
+    normalize_for_matching,
+)
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -37,13 +45,19 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
             return None
 
         author = ProcessedAuthorData()
+        (name, nationality, forced_role) = self._parse_name(
+            author_json["name"]
+        )  # or author_json["personal_name"]
+
         try:
             author.external_id = author_json["key"]
             author.revision = author_json["revision"]
-            author.name = author_json["name"]  # or author_json["personal_name"]
-            author.name_for_matching = normalize_for_matching(author_json["name"])
+            author.name = name
         except KeyError, IndexError, TypeError, ValueError:
             return None
+
+        author.forced_role = forced_role
+        author.nationality = [nationality] if nationality else []
 
         # get the given name and family name
         if "," in author.name:
@@ -51,11 +65,14 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         elif " " in author.name:
             author.given_name, author.family_name = author.name.split(" ", 1)
         else:
-            author.family_name = author.name
-            author.given_name = ""
+            author.family_name = ""
+            author.given_name = author.name
 
         author.family_name = author.family_name.strip()
         author.given_name = author.given_name.strip()
+        author.name_for_matching = normalize_for_matching(
+            author.given_name + " " + author.family_name
+        )
 
         try:
             author.bio = author_json["bio"]["value"]
@@ -63,6 +80,7 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
             pass
 
         try:
+            # 20% have a birth_date
             threedates = get_three_dates(author_json["birth_date"])
             author.birthday = threedates.thedate
             author.birthyear = threedates.year
@@ -82,3 +100,28 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         # author_json["fuller_name"] = str
         # author_json["personal_name"] = str
         return author
+
+    def _parse_name(self, name: str) -> tuple[str, str | None, ContributorRole | None]:
+        country = None
+        role = None
+
+        # some parentheticals are split, probably due to a lazy transformation
+        name = re.sub(r"^ ([^(]+ \)) (.+) $", r"\2 \1", name, flags=re.VERBOSE)
+
+        # names with a parenthetical in the middle, like "asdf (qwer) zxcv", are almost always government agencies
+        # we leave the parenthetical, but if it's a country we'll translate it to a country code
+        match = re.search(r"\( (.+) \) .+", name, re.VERBOSE)
+        if match:
+            paren = match.group(1)
+            country = name_parenthetical_to_country.get(paren, None)
+            return (name, country, role)
+
+        # now look for, and remove, a parenthetical at the end
+        match = re.search(r"^(.+) \( (.+) \) $", name, re.VERBOSE)
+        if match:
+            name = match.group(1).rstrip()
+            paren = match.group(2)
+            country = name_parenthetical_to_country.get(paren, None)
+            role = name_parenthetical_to_role.get(paren, None)
+
+        return (name, country, role)

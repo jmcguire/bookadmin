@@ -34,9 +34,9 @@ class ProcessedAuthorDetailResult(Schema):
     provenance_record_id: int
     provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
-    identity_id: int = Field(alias="identity.catalog_author.id")
-    identity_name: str = Field(alias="identity.catalog_author.sort_name")
-    identity_override: bool = Field(alias="identity.manual_override")
+    identity_id: int | None = Field(alias="identity.catalog_author.id", default=None)
+    identity_name: str | None = Field(alias="identity.catalog_author.sort_name", default=None)
+    identity_override: bool | None = Field(alias="identity.manual_override", default=None)
 
 
 class ProcessedWorkDetailResult(Schema):
@@ -46,9 +46,9 @@ class ProcessedWorkDetailResult(Schema):
     provenance_record_id: int
     provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
-    identity_id: int = Field(alias="identity.catalog_work.id")
-    identity_name: str = Field(alias="identity.catalog_work.title")
-    identity_override: bool = Field(alias="identity.manual_override")
+    identity_id: int | None = Field(alias="identity.catalog_work.id", default=None)
+    identity_name: str | None = Field(alias="identity.catalog_work.title", default=None)
+    identity_override: bool | None = Field(alias="identity.manual_override", default=None)
 
 
 class ProcessedEditionDetailResult(Schema):
@@ -58,6 +58,6 @@ class ProcessedEditionDetailResult(Schema):
     provenance_record_id: int
     provenance_external_id: str = Field(alias="provenance_record.external_id")
     import_id: int = Field(alias="provenance_record.provenance_import_id")
-    identity_id: int = Field(alias="identity.catalog_edition.id")
-    identity_name: str = Field(alias="identity.catalog_edition.title")
-    identity_override: bool = Field(alias="identity.manual_override")
+    identity_id: int | None = Field(alias="identity.catalog_edition.id", default=None)
+    identity_name: str | None = Field(alias="identity.catalog_edition.title", default=None)
+    identity_override: bool | None = Field(alias="identity.manual_override", default=None)

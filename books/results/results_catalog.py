@@ -17,7 +17,7 @@ class CatalogAuthorRecordResult(Schema):
     birthday: date | None
     birthyear: int | None
     century_active: int | None
-    num_sources: int
+    num_sources: int | None = None
 
 
 class CatalogAuthorRecordDetailResult(Schema):
@@ -75,7 +75,7 @@ class CatalogWorkRecordResult(Schema):
     first_published_date: date | None
     first_published_year: int | None
     first_published_century: int | None
-    num_sources: int
+    num_sources: int | None = None
 
 
 class CatalogWorkRecordDetailResult(Schema):
@@ -126,7 +126,7 @@ class CatalogEditionRecordResult(Schema):
     id: int
     title: str
     year_published: int | None
-    num_sources: int
+    num_sources: int | None = None
 
 
 class CatalogEditionRecordDetailResult(Schema):

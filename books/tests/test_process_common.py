@@ -41,7 +41,25 @@ class ProcessCommonTest(SimpleTestCase):
             {"input": "13 February 1945", "expected_year": 1945},
             {"input": "1785", "expected_year": 1785},
             {"input": "11 July 1930", "expected_year": 1930},
+            {"input": "14 cent.", "expected_year": 1301},
+            {"input": "active 17 century", "expected_year": 1601},
+            {"input": "17th/18 cent.", "expected_year": 1701},
+            {"input": "17/18th cent.", "expected_year": 1701},
+            {"input": "17th cent.", "expected_year": 1601},
+            {"input": "fl. 4th cent. B.C.", "expected_year": -400},
+            {"input": "15th cent.", "expected_year": 1401},
+            {"input": "5th cent. B. C.", "expected_year": -500},
+            {"input": "4th or 3rd cent. B. C.", "expected_year": -300},
+            {"input": "1st cent.", "expected_year": 1},
+            {"input": "1st cent. B.C.", "expected_year": -100},
+            {"input": "21st century", "expected_year": 2001},
+            {"input": "active 73 B.C.", "expected_year": -73},
+            {"input": "approximately 19 B.C.", "expected_year": -19},
+            {"input": "42 B.C.", "expected_year": -42},
+            {"input": "6 B.C.", "expected_year": -6},
         ]
 
         for case in cases:
-            self.assertEqual(get_three_dates(str(case["input"])).year, case["expected_year"])
+            self.assertEqual(
+                get_three_dates(str(case["input"])).year_for_matching, case["expected_year"]
+            )

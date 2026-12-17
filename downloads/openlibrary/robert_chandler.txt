@@ -1,0 +1,1 @@
+/type/author	/authors/OL2077697A	2	2008-08-20T04:02:24.135771	{"name": "Robert Chandler", "personal_name": "Robert Chandler", "last_modified": {"type": "/type/datetime", "value": "2008-08-20T04:02:24.135771"}, "key": "/authors/OL2077697A", "type": {"key": "/type/author"}, "revision": 2}

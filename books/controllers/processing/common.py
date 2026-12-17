@@ -160,7 +160,6 @@ DATE_FORMATS = [
 
 
 def get_three_dates(mydate: str) -> ThreeDates:
-    first_published_date: date | None = None
     for date_format in DATE_FORMATS:
         try:
             first_published_date = date.strptime(mydate, date_format)
@@ -173,17 +172,75 @@ def get_three_dates(mydate: str) -> ThreeDates:
         except ValueError:
             continue
 
-    match = re.search(r"\b\d{4}\b", mydate)
+    # look for a 3-4 digit year (e.g. "1926", "approximately 390 B.C.") anywhere
+    match = re.search(
+        r"\b(\d{3,4})(?:\s+(B\.?\s*C\.?))?\b",
+        mydate,
+        flags=re.IGNORECASE,
+    )
     if match:
-        year = int(match.group())
+        year = int(match.group(1))
+        is_bc = match.group(2) is not None
+        century = (year - 1) // 100 + 1
+
+        if is_bc:
+            year *= -1
+            century *= -1
+
         return ThreeDates(
             thedate=None,
             year=year,
-            century=(year // 100) + 1,
+            century=century,
             year_for_matching=year,
         )
 
-    # todo: might just be a centtury, like "20c."
+    # look for a 1-2 digit year (e.g. "90 B.C."), it'll only be at the end
+    # there's not a lot of these
+    match = re.search(
+        r"\b(\d{1,2})(?:\s+(B\.?\s*C\.?))?$",
+        mydate,
+        flags=re.IGNORECASE,
+    )
+    if match:
+        year = int(match.group(1))
+        is_bc = match.group(2) is not None
+        century = (year - 1) // 100 + 1
+
+        if is_bc:
+            year *= -1
+            century *= -1
+
+        return ThreeDates(
+            thedate=None,
+            year=year,
+            century=century,
+            year_for_matching=year,
+        )
+
+    # look for a  century notation (e.g. "17 cent.", "17/18th cent.", "5th cent. B. C.")
+    match = re.search(
+        r"\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:century\b|cent\b\.?)(?:\s+(B\.?\s*C\.?))?",
+        mydate,
+        flags=re.IGNORECASE,
+    )
+    if match:
+        century = int(match.group(1))
+        is_bc = match.group(2) is not None
+
+        year_for_matching: int
+        if is_bc:
+            year_for_matching = -century * 100
+            century *= -1
+        else:
+            year_for_matching = (century - 1) * 100 + 1
+
+        return ThreeDates(
+            thedate=None,
+            year=None,
+            century=century,
+            year_for_matching=year_for_matching,
+        )
+
     return ThreeDates(thedate=None, year=None, century=None, year_for_matching=None)
 
 
@@ -206,3 +263,91 @@ def normalize_for_matching(s: str) -> str:
     s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))
     s = re.sub(r"[^\w\s]|_", " ", s)
     return " ".join(s.split())
+
+
+# sometimes an author's location is listen in a parenthetical in their name
+# these are the most common
+name_parenthetical_to_country = {
+    "U.S.": "USA",
+    "China": "CHN",
+    "Japan": "JPN",
+    "England": "GBR",
+    "France": "FRA",
+    "Germany": "DEU",
+    "Calif.": "USA",
+    "N.Y.": "USA",
+    "Great Britain": "GBR",
+    "Mass.": "USA",
+    "Korea": "KOR",
+    "Italy": "ITA",
+    "India": "IND",
+    # "Jerusalem": None,
+    "Indonesia": "IDN",
+    "Israel": "ISR",
+    "London, England": "GBR",
+    "Spain": "ESP",
+    "Russia": "RUS",
+    "Canada": "CAN",
+    "Brazil": "BRA",
+    "New York, N.Y.": "USA",
+    "Ill.": "USA",
+    "Mexico": "MEX",
+    "Scotland": "GBR",
+    "Pa.": "USA",
+    "Ont.": "CAN",
+    "Mich.": "USA",
+    "Ohio": "USA",
+    "Nigeria": "NGA",
+    "Argentina": "ARG",
+    "Brazil : State": "BRA",
+    "Netherlands": "NLD",
+    "N.J.": "USA",
+    "Belgium": "BEL",
+    "South Africa": "ZAF",
+    "Switzerland": "CHE",
+    "Akademiia nauk SSSR": "SUN",
+    "London": "GBR",
+    "Mexico : State": "MEX",
+    "Austria": "AUT",
+    "Boston, Mass.": "USA",
+    "Ireland": "IRL",
+    "Wales": "GBR",
+    "Vietnam": "VNM",
+    "Thailand": "THA",
+    "Wash.": "USA",
+    "Paris, France": "FRA",
+    "Conn.": "USA",
+    "Peru": "PER",
+    "Colombia": "COL",
+    "N.C.": "USA",
+    "Or.": "USA",
+    "Paris": "FRA",
+    "R.S.F.S.R.": "RUS",
+    "Soviet Union": "SUN",
+    "Chile": "CHL",
+    "Va.": "USA",
+    "Portugal": "PRT",
+    "Toronto, Ont.": "CAN",
+}
+
+# sometimes an author's role is listen in a parenthetical in their name
+# these are the most common
+name_parenthetical_to_role = {
+    "editor": ContributorRole.EDITOR,
+    "Editor": ContributorRole.EDITOR,
+    "ed.": ContributorRole.EDITOR,
+    "ed": ContributorRole.EDITOR,
+    "Ed.": ContributorRole.EDITOR,
+    "Author": ContributorRole.AUTHOR,
+    "Ed": ContributorRole.EDITOR,
+    "editors": ContributorRole.EDITOR,
+    "author": ContributorRole.AUTHOR,
+    "Editors": ContributorRole.EDITOR,
+    "eds.": ContributorRole.EDITOR,
+    "Translator": ContributorRole.TRANSLATOR,
+    "translator": ContributorRole.TRANSLATOR,
+    "Novelist": ContributorRole.AUTHOR,
+    "Illustrator": ContributorRole.ILLUSTRATOR,
+    "Poet": ContributorRole.AUTHOR,
+    "eds": ContributorRole.EDITOR,
+}

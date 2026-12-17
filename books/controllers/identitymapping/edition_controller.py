@@ -124,12 +124,14 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
         if identitymap:
             identitymap.catalog_edition = catalog_edition
             identitymap.save()
+            self._attach_contributors(process_record.data["contributors"], catalog_edition)
             return IdentifyResult.existing_to_existing
         else:
             IdentityMappingEdition.objects.create(
                 processed_edition=process_record,
                 catalog_edition=catalog_edition,
             )
+            self._attach_contributors(process_record.data["contributors"], catalog_edition)
             return IdentifyResult.new_to_new
 
     def _create_new(
@@ -171,7 +173,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
         for contributor in contributors:
             contributor = ProcessedContributor.model_validate(contributor)
 
-            catalog_author = get_author_from_contributor_record(contributor)
+            (catalog_author, forced_role) = get_author_from_contributor_record(contributor)
 
             if catalog_author is None:
                 logger.warning("didn't find a catalog author for", contributor=str(contributor))
@@ -180,7 +182,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
             _, created = EditionContributor.objects.get_or_create(
                 catalog_edition=catalog_edition,
                 catalog_author=catalog_author,
-                role=contributor.role,
+                role=forced_role if forced_role else contributor.role,
             )
             if created:
                 logger.debug("author by id was added to edition", catalog_author=catalog_author)

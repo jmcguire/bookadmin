@@ -2,6 +2,7 @@ import structlog
 from django.core.exceptions import ObjectDoesNotExist
 from rapidfuzz import fuzz
 
+from books.common import ContributorRole
 from books.models import (
     CatalogAuthor,
     ExternalIDtoProcessAuthor,
@@ -12,37 +13,56 @@ from books.models.processed_data_schemas import ProcessedContributor, ProcessedC
 logger = structlog.get_logger(__name__)
 
 
-def get_author_from_contributor_record(contributor: ProcessedContributor) -> CatalogAuthor | None:
+def get_author_from_contributor_record(
+    contributor: ProcessedContributor,
+) -> tuple[CatalogAuthor | None, ContributorRole | None]:
     if contributor.key is not None:
         key = contributor.key
+
+        processed_author: ProcessedAuthor
 
         try:
             match key.where:
                 case ProcessedContributorIDWhere.OPENLIBRARY:
                     processed_id = "openlibrary:" + key.id
-                    return ExternalIDtoProcessAuthor.objects.get(
+                    processed_author = ExternalIDtoProcessAuthor.objects.get(
                         pk=processed_id
-                    ).processed_author.identity.catalog_author
+                    ).processed_author
                 case ProcessedContributorIDWhere.PROCESSEDRECORD:
-                    return ProcessedAuthor.objects.get(pk=key.id).identity.catalog_author
+                    processed_author = ProcessedAuthor.objects.get(pk=key.id)
         except ObjectDoesNotExist:
-            return None
+            return (None, None)
+
+        logger.debug("found an author contribution via id", key=key)
+
+        return (processed_author.identity.catalog_author, processed_author.data["forced_role"])
 
     elif contributor.name is not None:
-        matches = CatalogAuthor.objects.match_any_name(contributor.name)
+        matches = CatalogAuthor.objects.match_any_name(contributor.name)[:1]
 
-        count = matches.count()
-        if count > 1:
+        if len(matches) == 0:
             logger.warning(
-                "found multiple authors for a contributor", name=contributor.name, count=count
+                "didn't find an author for a contributor",
+                name=contributor.name,
+            )
+            return (None, None)
+
+        if len(matches) > 1:
+            logger.warning(
+                "found multiple authors for a contributor",
+                name=contributor.name,
             )
 
-        return matches.first()
+        logger.debug("found an author contribution via name", name=contributor.name)
+
+        return (matches[0], None)
 
     else:
-        return None
+        logger.warning("contributor record requires a key or a name, this had neither")
+        return (None, None)
 
 
 def similarity_on_normalized_strings(a: str, b: str) -> float:
-    # assuming these are already normalized titles
+    # assuming these are already normalized strings
     return fuzz.token_set_ratio(a, b)
+    # returns a float from 100-0, NOT 1-0

@@ -102,8 +102,12 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             role = contributor["role"].lower()
             if role in contributor_roles_map:
                 edition.contributors.append(
-                    ProcessedContributor(role=contributor_roles_map[role], name=contributor["name"])
+                    ProcessedContributor(
+                        role=contributor_roles_map[role],
+                        name=normalize_for_matching(contributor["name"]),
+                    )
                 )
+            # else: add as an author?
 
         # 10m (16%) of editions have "contributions"
         # edition_json["contributions"] is an array of strings
@@ -116,8 +120,11 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
                 role = match.group(2).lower()
                 if "role" in contributor_roles_map:
                     edition.contributors.append(
-                        ProcessedContributor(role=contributor_roles_map[role], name=name)
+                        ProcessedContributor(
+                            role=contributor_roles_map[role], name=normalize_for_matching(name)
+                        )
                     )
+                # else: add as an author?
 
         # other fields to consider later
         # edition_json["full_title"] - normally just title + subtitle

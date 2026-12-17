@@ -104,6 +104,9 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
             year_for_matching=process_record.data["year_for_matching"],
         )
 
+        for nation in process_record.data.get("nationalities", []):
+            catalog_author.add_nationality(nation)
+
         IdentityMappingAuthor.objects.create(
             processed_author=process_record,
             catalog_author=catalog_author,

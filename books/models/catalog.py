@@ -4,6 +4,7 @@ from django.db.models import Q, QuerySet
 from books.common import ContributorRole
 
 from .abstract_models import TimeStampedFieldsMixin
+from .metadata import AuthorNationality
 
 # core tables that make up our book catalog
 
@@ -47,7 +48,7 @@ class CatalogWork(TimeStampedFieldsMixin, CatalogFieldsForMatching):
 
     first_published_date = models.DateField(null=True, blank=True)
     first_published_year = models.SmallIntegerField(null=True, blank=True)
-    first_published_century = models.CharField(max_length=10, null=True, blank=True)
+    first_published_century = models.SmallIntegerField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.id} {self.title}"
@@ -64,15 +65,16 @@ class CatalogAuthorQuerySet(models.QuerySet):
             | Q(family_name__iexact=name)
             | Q(sort_name__iexact=name)
             | Q(print_name__iexact=name)
-            | Q(name_for_matching__exact=name)
+            | Q(name_for_matching=name)
         )
 
 
 class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     given_name = models.CharField(max_length=200)  # first name
-    family_name = models.CharField(max_length=200)  # last name
+    family_name = models.CharField(max_length=200, null=True, blank=True)  # last name
     sort_name = models.CharField(max_length=200)  # last, first (normally)
     print_name = models.CharField(max_length=200)  # first last (normally)
+    # note: if there's only one name, e.g. Homer, then it's the given name
 
     # try to get specific, but sometimes we can't
     birthday = models.DateField(null=True, blank=True)
@@ -87,10 +89,20 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     objects = CatalogAuthorQuerySet.as_manager()
 
     def save(self, **kwargs):
-        # or use GeneratedField?
-        self.print_name = self.given_name + " " + self.family_name
-        self.sort_name = self.family_name + " " + self.given_name
+        if self.family_name:
+            self.print_name = self.given_name + " " + self.family_name
+            self.sort_name = self.family_name + ", " + self.given_name
+        else:
+            self.print_name = self.given_name
+            self.sort_name = self.given_name
+
         super().save(**kwargs)
+
+    def add_nationality(self, nation):
+        AuthorNationality.objects.get_or_create(
+            catalog_author=self,
+            nation=nation,
+        )
 
     def __str__(self):
         return f"{self.id} {self.print_name}"

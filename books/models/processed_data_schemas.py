@@ -32,6 +32,9 @@ class ProcessedAuthorData(ProcessedDataBase):
     deathday: str | None = None
     deathyear: int | None = None
     identifiers: dict = {}
+    nationality: list[str] = []
+    # sometimes authors are marked for a specific role for any contribution
+    forced_role: ContributorRole | None = None
 
 
 class ProcessedEditionData(ProcessedDataBase):

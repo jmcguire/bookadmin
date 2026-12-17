@@ -12,10 +12,7 @@ from .identity import (
     IdentityMappingWork,
 )
 from .metadata import (
-    Cover,
-    Language,
-    Nationality,
-    Publisher,
+    AuthorNationality,
 )
 from .processed import (
     ExternalIDtoProcessAuthor,
@@ -30,10 +27,10 @@ from .provenance import (
 )
 
 __all__ = [
+    "AuthorNationality",
     "CatalogAuthor",
     "CatalogEdition",
     "CatalogWork",
-    "Cover",
     "DecisionAuthor",
     "DecisionEdition",
     "DecisionEditionToWork",
@@ -44,14 +41,11 @@ __all__ = [
     "IdentityMappingEdition",
     "IdentityMappingWork",
     "ISBN",
-    "Language",
-    "Nationality",
     "ProcessedAuthor",
     "ProcessedBase",
     "ProcessedEdition",
     "ProcessedWork",
     "ProvenanceImport",
     "ProvenanceRecord",
-    "Publisher",
     "WorkContributor",
 ]

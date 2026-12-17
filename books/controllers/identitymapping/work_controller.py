@@ -134,7 +134,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
         for contributor in contributors:
             contributor = ProcessedContributor.model_validate(contributor)
 
-            catalog_author = get_author_from_contributor_record(contributor)
+            (catalog_author, forced_role) = get_author_from_contributor_record(contributor)
 
             if catalog_author is None:
                 logger.warning("didn't find a catalog author for", contributor=str(contributor))
@@ -143,7 +143,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
             _, created = WorkContributor.objects.get_or_create(
                 catalog_work=catalog_work,
                 catalog_author=catalog_author,
-                role=contributor.role,
+                role=forced_role if forced_role else contributor.role,
             )
             if created:
                 logger.debug("author by id was added to work", catalog_author=catalog_author)

@@ -53,7 +53,7 @@ const columns: ListingColumn<CatalogWorkResponse>[] = [
 		header: "Sources",
 		width: "15%",
 		sortKey: "num_sources",
-		cell: (record) => record.num_sources,
+		cell: (record) => record.num_sources ?? "—",
 	},
 ];
 
