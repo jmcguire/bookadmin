@@ -16,7 +16,7 @@ class ProvenanceRecordResult(Schema):
 class ProvenanceRecordDetailResult(Schema):
     id: int
     external_id: str
-    revision: int
+    revision: int | None
     record_type: ProvenanceRecordType
     unprocessed_data: str
     data_format: DataFormat

@@ -43,7 +43,7 @@ class ProcessedEditionData(ProcessedDataBase):
     year_published: int | None = None
     publisher: str | None = None
     pages: int | None = None
-    work: str | None = None
+    work: str | None = None  # todo: use ProcessedContributorID
     identifiers: dict[str, list[str]] = {}
     subtitle: str | None = None
     contributors: list[ProcessedContributor] = []

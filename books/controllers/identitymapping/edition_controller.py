@@ -203,7 +203,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
                 return CatalogWork.objects.filter(
                     identities__processed_work__provenance_record__external_id=id
                 ).first()
-            case "processor":
+            case "processed":
                 return CatalogWork.objects.filter(
                     identities__processed_work__provenance_record__id=id
                 ).first()

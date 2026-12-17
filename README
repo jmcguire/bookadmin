@@ -79,7 +79,6 @@ terminal 2:
 
 # short todo, loosely ordered
 
-fix onix
 decisioning
 identity overrides
 frontend: hook up actions
@@ -94,7 +93,6 @@ better typing with NewType helpers, union types
 openlibrary delete and redirect
 add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
 improve contributor handling when it's a flat name with a parenthetical role
-better handling of given name family name for authors with non-english names
 
 ## ultimate goal
 
