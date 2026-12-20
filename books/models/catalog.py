@@ -39,6 +39,13 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
             lang=lang,
         )
 
+    def add_langs(self, langs):
+        for lang in langs:
+            EditionLanguage.objects.get_or_create(
+                catalog_edition=self,
+                lang=lang,
+            )
+
     def __str__(self):
         return f"{self.id} {self.title}"
 
@@ -90,7 +97,7 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     # if nothing above is known, we still might know this
     century_active = models.CharField(max_length=10, null=True, blank=True)
 
-    bio = models.CharField(max_length=500)
+    bio = models.CharField(max_length=500, null=True, blank=True)
 
     objects = CatalogAuthorQuerySet.as_manager()
 
@@ -109,6 +116,13 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
             catalog_author=self,
             nation=nation,
         )
+
+    def add_nationalities(self, nations):
+        for nation in nations:
+            AuthorNationality.objects.get_or_create(
+                catalog_author=self,
+                nation=nation,
+            )
 
     def __str__(self):
         return f"{self.id} {self.print_name}"

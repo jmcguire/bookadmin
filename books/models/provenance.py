@@ -87,9 +87,9 @@ class ProvenanceRecord(models.Model):
 
     def is_processed(self) -> bool:
         return (
-            self.processed_authors.exists()
-            or self.processed_works.exists()
-            or self.processed_editions.exists()
+            self.processed_author.exists()
+            or self.processed_work.exists()
+            or self.processed_edition.exists()
         )
 
     class Meta:

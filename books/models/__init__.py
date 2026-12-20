@@ -2,7 +2,6 @@ from .catalog import CatalogAuthor, CatalogEdition, CatalogWork, EditionContribu
 from .decisions import (
     DecisionAuthor,
     DecisionEdition,
-    DecisionEditionToWork,
     DecisionWork,
 )
 from .identity import (
@@ -34,7 +33,6 @@ __all__ = [
     "CatalogWork",
     "DecisionAuthor",
     "DecisionEdition",
-    "DecisionEditionToWork",
     "DecisionWork",
     "EditionContributor",
     "ExternalIDtoProcessAuthor",

@@ -6,10 +6,12 @@ from structlog.contextvars import bind_contextvars
 
 from books.api_helpers.import_helpers import ImportsFilter, ImportSort
 from books.common import bound_subroutine_name
-from books.controllers.identitymapping.all_types_controller import AllTypesController
+from books.controllers.decision.decision_all_types_controller import DecisionAllTypesController
+from books.controllers.identitymapping.all_types_controller import IdentifyAllTypesController
 from books.controllers.identitymapping.identity_controller_base import IdentifyResults
 from books.controllers.processing.common import get_process_controller_by_imp
 from books.models import ProvenanceImport
+from books.results.results_decision import DecisionResults
 from books.results.results_imports import (
     ProvenanceImportDetailResult,
     ProvenanceImportResult,
@@ -21,13 +23,24 @@ logger = structlog.get_logger(__name__)
 import_api = NinjaAPI()
 
 
+@import_api.post("{import_id}:decide", response=DecisionResults)
+@bound_subroutine_name("api")
+def decision_import(request, import_id: int):
+    bind_contextvars(import_id=import_id)
+
+    get_object_or_404(ProvenanceImport, pk=import_id)
+    decision_controller = DecisionAllTypesController()
+
+    return decision_controller.decide_by_import(import_id)
+
+
 @import_api.post("{import_id}:identify", response=IdentifyResults)
 @bound_subroutine_name("api")
 def identify_import(request, import_id: int):
     bind_contextvars(import_id=import_id)
 
     get_object_or_404(ProvenanceImport, pk=import_id)
-    identity_controller = AllTypesController()
+    identity_controller = IdentifyAllTypesController()
 
     return identity_controller.identify_by_import(import_id)
 

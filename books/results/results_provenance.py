@@ -38,7 +38,7 @@ class ProvenanceRecordDetailResult(Schema):
                     record_title=processed_record.record_title,
                     type="author",
                 )
-                for processed_record in obj.processed_authors.all()
+                for processed_record in obj.processed_author.all()
             ]
         )
         processed_records.extend(
@@ -48,7 +48,7 @@ class ProvenanceRecordDetailResult(Schema):
                     record_title=processed_record.record_title,
                     type="edition",
                 )
-                for processed_record in obj.processed_editions.all()
+                for processed_record in obj.processed_edition.all()
             ]
         )
         processed_records.extend(
@@ -56,7 +56,7 @@ class ProvenanceRecordDetailResult(Schema):
                 ProcessedRecordsSmallWithTypeResult(
                     id=processed_record.id, record_title=processed_record.record_title, type="work"
                 )
-                for processed_record in obj.processed_works.all()
+                for processed_record in obj.processed_work.all()
             ]
         )
 

@@ -3,7 +3,7 @@ import re
 import isbnlib
 import structlog
 
-from books.common import ContributorRole
+from books.common import ContributorRole, DateSeries, normalize_for_matching
 from books.models import ProcessedEdition, ProvenanceRecord
 from books.models.processed_data_schemas import (
     ProcessedContributor,
@@ -12,7 +12,10 @@ from books.models.processed_data_schemas import (
     ProcessedEditionData,
 )
 
-from .common import ThreeDates, contributor_roles_map, get_three_dates, normalize_for_matching
+from .common import (
+    contributor_roles_map,
+    get_three_dates_from_openlibrary_data,
+)
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -55,9 +58,11 @@ class OpenLibraryEditionProcessor(OpenLibraryTypeProcessorBase):
             pass
 
         try:
-            threedates: ThreeDates = get_three_dates(edition_json["publish_date"])
-            edition.year_published = threedates.year
-            edition.year_for_matching = threedates.year_for_matching
+            date_series: DateSeries = get_three_dates_from_openlibrary_data(
+                edition_json["publish_date"]
+            )
+            edition.year_published = date_series.year
+            edition.year_for_matching = date_series.year_for_matching
         except KeyError:
             pass
 

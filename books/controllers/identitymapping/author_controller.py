@@ -24,13 +24,13 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
     def identify_all(self) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_author in ProcessedAuthor.objects.all():
+        for process_author in ProcessedAuthor.objects.all().iterator():
             try:
                 result = self.identify_single(process_author)
                 field = result.name
                 setattr(results, field, getattr(results, field) + 1)
             except ValueError, DatabaseError:
-                logger.exception("identify work failed")
+                logger.exception("identify author failed")
                 results.error += 1
 
         return results
@@ -38,8 +38,10 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
     def identify_by_import(self, import_id: int) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_author in ProcessedAuthor.objects.filter(
-            provenance_record__provenance_import_id=import_id
+        for process_author in (
+            ProcessedAuthor.objects.filter(provenance_record__provenance_import_id=import_id)
+            .distinct()
+            .iterator()
         ):
             try:
                 result = self.identify_single(process_author)

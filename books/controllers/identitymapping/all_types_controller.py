@@ -6,7 +6,7 @@ from .identity_controller_base import IdentityControllerBase
 from .work_controller import WorkController
 
 
-class AllTypesController:
+class IdentifyAllTypesController:
     def __init__(self) -> None:
         self.controllers: list[IdentityControllerBase] = [
             AuthorController(),

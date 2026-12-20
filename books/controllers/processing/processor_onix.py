@@ -4,7 +4,7 @@ import isbnlib
 import structlog
 from lxml import etree
 
-from books.common import ContributorRole
+from books.common import ContributorRole, DateSeries
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
 from books.models.processed_data_schemas import (
     ProcessedAuthorData,
@@ -15,7 +15,7 @@ from books.models.processed_data_schemas import (
     ProcessedWorkData,
 )
 
-from .common import ThreeDates, normalize_for_matching
+from ...common import normalize_for_matching
 from .processor_base import ProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -209,13 +209,13 @@ class OnixProcessor(ProcessorBase):
             # author.family_name = contributor.findtext("KeyNames", default="")
 
             birthdates = convert_date(contributor.findtext("PersonDate[PersonDateRole='007']/Date"))
-            author.birthday = birthdates.thedate
+            author.birthday = birthdates.isodate
             author.birthyear = birthdates.year
             author.century_active = birthdates.century
             author.year_for_matching = birthdates.year_for_matching
 
             deathdays = convert_date(contributor.findtext("PersonDate[PersonDateRole='008']/Date"))
-            author.deathday = deathdays.thedate
+            author.deathday = deathdays.isodate
             author.deathyear = deathdays.year
 
             bio = contributor.findtext("BiographicalNote")
@@ -261,7 +261,7 @@ class OnixProcessor(ProcessorBase):
         # work.description += f"\n\nSeries: {series}, #{series_no}" if series else None
 
         thedate = convert_date(product.findtext("PublicationDate"))
-        work.first_published_date = thedate.thedate
+        work.first_published_date = thedate.isodate
         work.first_published_year = thedate.year
         work.first_published_century = thedate.century
         work.year_for_matching = thedate.year_for_matching
@@ -269,10 +269,10 @@ class OnixProcessor(ProcessorBase):
         return work
 
 
-def convert_date(datein: str | None) -> ThreeDates:
+def convert_date(datein: str | None) -> DateSeries:
     if datein is None:
-        return ThreeDates(
-            thedate=None,
+        return DateSeries(
+            isodate=None,
             year=None,
             century=None,
             year_for_matching=None,
@@ -282,8 +282,8 @@ def convert_date(datein: str | None) -> ThreeDates:
 
     try:
         converteddate = date.strptime(datein, "%Y%m%d")
-        return ThreeDates(
-            thedate=converteddate.isoformat(),
+        return DateSeries(
+            isodate=converteddate.isoformat(),
             year=converteddate.year,
             century=(converteddate.year // 100) + 1,
             year_for_matching=converteddate.year,
@@ -293,15 +293,15 @@ def convert_date(datein: str | None) -> ThreeDates:
 
     year = int(datein[0:4])
     if year:
-        return ThreeDates(
-            thedate=None,
+        return DateSeries(
+            isodate=None,
             year=year,
             century=(year // 100) + 1,
             year_for_matching=year,
         )
 
-    return ThreeDates(
-        thedate=None,
+    return DateSeries(
+        isodate=None,
         year=None,
         century=None,
         year_for_matching=None,

@@ -36,6 +36,10 @@ class TestIntegrationWorkflow:
         assert response.status_code == 200
         assert response.json()["new_to_new"] == 3
 
+        response = client.post(f"/books/api/imports/{import_id}:decide")
+        assert response.status_code == 200
+        assert response.json()["created"] == 3
+
         response = client.get("/books/api/catalog/authors")
         assert response.status_code == 200
         assert len(response.json()["items"]) == 1

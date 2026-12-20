@@ -14,7 +14,7 @@ class DecisionAndOverridesMixin(models.Model):
 
 
 class DecisionEdition(TimeStampedFieldsMixin, DecisionAndOverridesMixin):  # pyright: ignore[reportIncompatibleVariableOverride]
-    edition = models.OneToOneField(
+    catalog_record = models.OneToOneField(
         "books.CatalogEdition",
         on_delete=models.CASCADE,
         primary_key=True,
@@ -23,7 +23,7 @@ class DecisionEdition(TimeStampedFieldsMixin, DecisionAndOverridesMixin):  # pyr
 
 
 class DecisionWork(TimeStampedFieldsMixin, DecisionAndOverridesMixin):  # pyright: ignore[reportIncompatibleVariableOverride]
-    work = models.OneToOneField(
+    catalog_record = models.OneToOneField(
         "books.CatalogWork",
         on_delete=models.PROTECT,
         primary_key=True,
@@ -31,15 +31,8 @@ class DecisionWork(TimeStampedFieldsMixin, DecisionAndOverridesMixin):  # pyrigh
     )
 
 
-class DecisionEditionToWork(TimeStampedFieldsMixin):
-    edition = models.ForeignKey("books.CatalogEdition", on_delete=models.PROTECT)
-    # ? not sure about this one
-    forced_work = models.ForeignKey("books.CatalogWork", on_delete=models.PROTECT)
-    decision = models.JSONField()
-
-
 class DecisionAuthor(TimeStampedFieldsMixin, DecisionAndOverridesMixin):  # pyright: ignore[reportIncompatibleVariableOverride]
-    author = models.OneToOneField(
+    catalog_record = models.OneToOneField(
         "books.CatalogAuthor",
         on_delete=models.PROTECT,
         primary_key=True,

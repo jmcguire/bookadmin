@@ -1,5 +1,5 @@
 db.sqlite3
-migrations/
+books/migrations/
 
 # too large for git
 downloads/onix/onix_cup_hum_openlibrary.xml

@@ -26,7 +26,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
     def identify_all(self) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_work in ProcessedWork.objects.all():
+        for process_work in ProcessedWork.objects.all().iterator():
             with bound_contextvars(process_work=process_work):
                 try:
                     result = self.identify_single(process_work)
@@ -41,8 +41,10 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
     def identify_by_import(self, import_id: int) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_work in ProcessedWork.objects.filter(
-            provenance_record__provenance_import_id=import_id
+        for process_work in (
+            ProcessedWork.objects.filter(provenance_record__provenance_import_id=import_id)
+            .distinct()
+            .iterator()
         ):
             with bound_contextvars(process_work=process_work):
                 try:

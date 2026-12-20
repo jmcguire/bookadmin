@@ -27,7 +27,7 @@ class ProcessedEdition(ProcessedBase):
     provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
         on_delete=models.PROTECT,
-        related_name="processed_editions",
+        related_name="processed_edition",
     )
 
     def __str__(self):
@@ -48,7 +48,7 @@ class ProcessedWork(ProcessedBase):
     provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
         on_delete=models.PROTECT,
-        related_name="processed_works",
+        related_name="processed_work",
     )
 
     def __str__(self):
@@ -64,7 +64,7 @@ class ProcessedAuthor(ProcessedBase):
     provenance_record = models.ForeignKey(
         "books.ProvenanceRecord",
         on_delete=models.PROTECT,
-        related_name="processed_authors",
+        related_name="processed_author",
     )
 
     def __str__(self):

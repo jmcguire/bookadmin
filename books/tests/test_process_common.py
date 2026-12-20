@@ -1,6 +1,9 @@
 from django.test import SimpleTestCase
 
-from books.controllers.processing.common import get_three_dates, normalize_for_matching
+from books.common import normalize_for_matching
+from books.controllers.processing.common import (
+    get_three_dates_from_openlibrary_data,
+)
 
 
 class ProcessCommonTest(SimpleTestCase):
@@ -61,5 +64,6 @@ class ProcessCommonTest(SimpleTestCase):
 
         for case in cases:
             self.assertEqual(
-                get_three_dates(str(case["input"])).year_for_matching, case["expected_year"]
+                get_three_dates_from_openlibrary_data(str(case["input"])).year_for_matching,
+                case["expected_year"],
             )

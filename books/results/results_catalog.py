@@ -1,6 +1,6 @@
 from datetime import date
 
-from ninja import Field, Schema
+from ninja import Schema
 
 from books.models import CatalogAuthor, CatalogEdition, CatalogWork
 

@@ -2,7 +2,7 @@ import re
 
 import structlog
 
-from books.common import ContributorRole
+from books.common import ContributorRole, DateSeries, normalize_for_matching
 from books.models import ProcessedWork, ProvenanceRecord
 from books.models.processed_data_schemas import (
     ProcessedContributor,
@@ -11,7 +11,10 @@ from books.models.processed_data_schemas import (
     ProcessedWorkData,
 )
 
-from .common import ThreeDates, contributor_roles_map, get_three_dates, normalize_for_matching
+from .common import (
+    contributor_roles_map,
+    get_three_dates_from_openlibrary_data,
+)
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
 logger = structlog.get_logger(__name__)
@@ -47,11 +50,13 @@ class OpenLibraryWorkProcessor(OpenLibraryTypeProcessorBase):
             return None
 
         try:
-            threedates: ThreeDates = get_three_dates(work_json["first_publish_date"])
-            work.first_published_date = threedates.thedate
-            work.first_published_year = threedates.year
-            work.first_published_century = threedates.century
-            work.year_for_matching = threedates.year_for_matching
+            date_series: DateSeries = get_three_dates_from_openlibrary_data(
+                work_json["first_publish_date"]
+            )
+            work.first_published_date = date_series.isodate
+            work.first_published_year = date_series.year
+            work.first_published_century = date_series.century
+            work.year_for_matching = date_series.year_for_matching
         except KeyError:
             pass
 

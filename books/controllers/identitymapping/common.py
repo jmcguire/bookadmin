@@ -35,7 +35,11 @@ def get_author_from_contributor_record(
 
         logger.debug("found an author contribution via id", key=key)
 
-        return (processed_author.identity.catalog_author, processed_author.data["forced_role"])
+        try:
+            return (processed_author.identity.catalog_author, processed_author.data["forced_role"])
+        except ObjectDoesNotExist:
+            logger.warning("processed author doesn't have a catalog record yet", key=key)
+            return (None, None)
 
     elif contributor.name is not None:
         matches = CatalogAuthor.objects.match_any_name(contributor.name)[:1]

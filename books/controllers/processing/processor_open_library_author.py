@@ -2,15 +2,14 @@ import re
 
 import structlog
 
-from books.common import ContributorRole
+from books.common import ContributorRole, normalize_for_matching
 from books.models import ExternalIDtoProcessAuthor, ProcessedAuthor, ProvenanceRecord
 from books.models.processed_data_schemas import ProcessedAuthorData
 
 from .common import (
-    get_three_dates,
-    name_parenthetical_to_country,
-    name_parenthetical_to_role,
-    normalize_for_matching,
+    get_three_dates_from_openlibrary_data,
+    openlibrary_name_parenthetical_to_country,
+    openlibrary_name_parenthetical_to_role,
 )
 from .processor_open_library_base import OpenLibraryTypeProcessorBase
 
@@ -81,18 +80,18 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
 
         try:
             # 20% have a birth_date
-            threedates = get_three_dates(author_json["birth_date"])
-            author.birthday = threedates.thedate
-            author.birthyear = threedates.year
-            author.century_active = threedates.century
-            author.year_for_matching = threedates.year_for_matching
+            date_series = get_three_dates_from_openlibrary_data(author_json["birth_date"])
+            author.birthday = date_series.isodate
+            author.birthyear = date_series.year
+            author.century_active = date_series.century
+            author.year_for_matching = date_series.year_for_matching
         except KeyError, IndexError, TypeError, ValueError:
             pass
 
         try:
-            threedates = get_three_dates(author_json["death_date"])
-            author.deathday = threedates.thedate
-            author.deathyear = threedates.year
+            date_series = get_three_dates_from_openlibrary_data(author_json["death_date"])
+            author.deathday = date_series.isodate
+            author.deathyear = date_series.year
         except KeyError, IndexError, TypeError, ValueError:
             pass
 
@@ -113,7 +112,7 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         match = re.search(r"\( (.+) \) .+", name, re.VERBOSE)
         if match:
             paren = match.group(1)
-            country = name_parenthetical_to_country.get(paren, None)
+            country = openlibrary_name_parenthetical_to_country.get(paren, None)
             return (name, country, role)
 
         # now look for, and remove, a parenthetical at the end
@@ -121,7 +120,7 @@ class OpenLibraryAuthorProcessor(OpenLibraryTypeProcessorBase):
         if match:
             name = match.group(1).rstrip()
             paren = match.group(2).lower()
-            country = name_parenthetical_to_country.get(paren, None)
-            role = name_parenthetical_to_role.get(paren, None)
+            country = openlibrary_name_parenthetical_to_country.get(paren, None)
+            role = openlibrary_name_parenthetical_to_role.get(paren, None)
 
         return (name, country, role)

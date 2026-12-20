@@ -1,12 +1,10 @@
 import re
-import unicodedata
 from datetime import date
 
 import structlog
-from ninja import Schema
 from ninja.errors import HttpError
 
-from books.common import ContributorRole, FileProvider
+from books.common import ContributorRole, DateSeries, FileProvider
 from books.controllers.processing.processor import ProcessController
 from books.controllers.processing.processor_base import ProcessorBase
 from books.models import ProvenanceImport
@@ -134,14 +132,6 @@ contributor_roles_map = {
 }
 
 
-# todo: rename
-class ThreeDates(Schema):
-    thedate: str | None = None
-    year: int | None = None
-    century: int | None = None
-    year_for_matching: int | None = None
-
-
 # this is optimized for openlibrary, for now
 # these patterns correctly interpret 91% of works.first_published_date
 # (and they're in order of frequency)
@@ -159,12 +149,12 @@ DATE_FORMATS = [
 ]
 
 
-def get_three_dates(mydate: str) -> ThreeDates:
+def get_three_dates_from_openlibrary_data(mydate: str) -> DateSeries:
     for date_format in DATE_FORMATS:
         try:
             first_published_date = date.strptime(mydate, date_format)
-            return ThreeDates(
-                thedate=first_published_date.isoformat(),
+            return DateSeries(
+                isodate=first_published_date.isoformat(),
                 year=first_published_date.year,
                 century=(first_published_date.year // 100) + 1,
                 year_for_matching=first_published_date.year,
@@ -187,8 +177,8 @@ def get_three_dates(mydate: str) -> ThreeDates:
             year *= -1
             century *= -1
 
-        return ThreeDates(
-            thedate=None,
+        return DateSeries(
+            isodate=None,
             year=year,
             century=century,
             year_for_matching=year,
@@ -210,8 +200,8 @@ def get_three_dates(mydate: str) -> ThreeDates:
             year *= -1
             century *= -1
 
-        return ThreeDates(
-            thedate=None,
+        return DateSeries(
+            isodate=None,
             year=year,
             century=century,
             year_for_matching=year,
@@ -234,14 +224,14 @@ def get_three_dates(mydate: str) -> ThreeDates:
         else:
             year_for_matching = (century - 1) * 100 + 1
 
-        return ThreeDates(
-            thedate=None,
+        return DateSeries(
+            isodate=None,
             year=None,
             century=century,
             year_for_matching=year_for_matching,
         )
 
-    return ThreeDates(thedate=None, year=None, century=None, year_for_matching=None)
+    return DateSeries(isodate=None, year=None, century=None, year_for_matching=None)
 
 
 # relevant strptime format codes
@@ -258,16 +248,9 @@ def get_three_dates(mydate: str) -> ThreeDates:
 # %Y: Year with century (2000, 1999)
 
 
-def normalize_for_matching(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s.casefold())
-    s = "".join(c for c in s if not unicodedata.category(c).startswith("M"))
-    s = re.sub(r"[^\w\s]|_", " ", s)
-    return " ".join(s.split())
-
-
 # sometimes an author's location is listen in a parenthetical in their name
 # these are the most common, with at least 200 appearances in the data
-name_parenthetical_to_country = {
+openlibrary_name_parenthetical_to_country = {
     "Akademiia nauk SSSR": "SUN",
     "Argentina : Province": "ARG",
     "Argentina": "ARG",
@@ -362,7 +345,8 @@ name_parenthetical_to_country = {
 
 # sometimes an author's role is listen in a parenthetical in their name
 # these are the most common, with at least 200 appearances in the data
-name_parenthetical_to_role = {
+# todo: combine all contributor roles maps together
+openlibrary_name_parenthetical_to_role = {
     "artist": ContributorRole.ARTIST,
     "author": ContributorRole.AUTHOR,
     "ed.": ContributorRole.EDITOR,

@@ -34,14 +34,14 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
     def identify_all(self) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_edition in ProcessedEdition.objects.all():
+        for process_edition in ProcessedEdition.objects.all().iterator():
             with bound_contextvars(process_edition=process_edition):
                 try:
                     result = self.identify_single(process_edition)
                     field: str = result.name
                     setattr(results, field, getattr(results, field, 0) + 1)
                 except ValueError, DatabaseError:
-                    logger.exception("identify work failed")
+                    logger.exception("identify edition failed")
                     results.error += 1
 
         return results
@@ -49,8 +49,10 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
     def identify_by_import(self, import_id: int) -> IdentifyResults:
         results = IdentifyResults()
 
-        for process_edition in ProcessedEdition.objects.filter(
-            provenance_record__provenance_import_id=import_id
+        for process_edition in (
+            ProcessedEdition.objects.filter(provenance_record__provenance_import_id=import_id)
+            .distinct()
+            .iterator()
         ):
             with bound_contextvars(process_edition=process_edition):
                 try:

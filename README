@@ -66,7 +66,7 @@ the decisioning step:
 
 at this point there is a final set of catalog entries, interlinked
 
-every should be idempotent and repeatable
+every step should be idempotent and repeatable
 
 # start
 
@@ -79,7 +79,6 @@ terminal 2:
 
 # short todo, loosely ordered
 
-decisioning
 identity overrides
 frontend: hook up actions
 move stat endpoints under a unified stat api?
@@ -92,7 +91,7 @@ larger import testing (create an import with 1_000|10_0000 works and all their e
 better typing with NewType helpers, union types
 openlibrary delete and redirect
 add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
-improve contributor handling when it's a flat name with a parenthetical role
+improve openlibrary contributor handling when it's a flat name with a parenthetical role
 
 ## ultimate goal
 
@@ -132,6 +131,8 @@ it's a smnall thing, but what's killing me is that i have three basic data types
 - if i have 2 things -> i copy/paste the code with a couple edits
 - if i have 5 things -> i refactor the code into generic methods
 - if i have 3-4 things -> i dunno. copy/pasting is a bit error prone, but making generic methods produces more code (or mental complexity) than i save
+
+it's easy to slip into the django mental model
 
 # django notes
 
@@ -306,6 +307,11 @@ which means we can get a "processes all unprocessed records" api endpoint
 for ML, look at https://skeptric.com/book-ner-work-of-art/
 maybe train a classifier to extract author names from various text fields?
 maybe just look for all name-looking things as a "possible list"
+
+improve name handling
+we repeatedly combine and spits names to create given_name, family_name, sorted_name, etc.
+instead we should just save them as we find them in the process record
+transform them only when we create or decide on the catalog record
 
 # bucket of ideas
 
