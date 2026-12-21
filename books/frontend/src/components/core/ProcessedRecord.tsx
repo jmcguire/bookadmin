@@ -1,24 +1,25 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { RecordActions } from "@/components/record/RecordActions";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordFieldCode } from "@/components/record/RecordFieldCode";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
-import { Button } from "@/components/ui/button";
 import type { ProcessedRecordDetailResponse } from "@/responses";
 
 export function ProcessedRecord() {
 	const { type, id } = useParams();
 	const [record, setRecord] = useState<ProcessedRecordDetailResponse>();
+	const [refresh, setRefresh] = useState(0);
 
 	useEffect(() => {
 		fetch(`/books/api/processed/${type}/${id}`)
 			.then((response) => response.json())
 			.then((data) => setRecord(data))
 			.catch((error) => console.log(error));
-	}, [type, id]);
+	}, [type, id, refresh]);
 
 	if (!record) {
 		return <p>Loading...</p>;
@@ -55,7 +56,17 @@ export function ProcessedRecord() {
 		<RelatedRecords title="Created records" records={[]} />
 	);
 
-	const actions = <Button>Identify Record</Button>;
+	const actions = (
+		<RecordActions
+			actions={[
+				{
+					label: "Identify Record",
+					endpoint: `/books/api/processed/${type}/${id}:identify`,
+				},
+			]}
+			onSuccess={() => setRefresh((n) => n + 1)}
+		/>
+	);
 
 	return (
 		<RecordLayout

@@ -1,4 +1,3 @@
-import { StatusDot } from "@/components/ui/status-dot";
 import { filesize } from "filesize";
 import { Link } from "react-router";
 import { ListingPagination } from "@/components/listing/ListingPagination";
@@ -7,6 +6,7 @@ import {
 	ListingTable,
 } from "@/components/listing/ListingTable";
 import { useListing } from "@/components/listing/useListing";
+import { StatusDot } from "@/components/ui/status-dot";
 import type { FileResponse } from "@/responses";
 
 const columns: ListingColumn<FileResponse>[] = [

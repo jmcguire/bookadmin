@@ -13,6 +13,9 @@ from books.api_helpers.catalog_helpers import (
     WorkSort,
 )
 from books.common import bound_subroutine_name
+from books.controllers.decision.decision_author_controller import DecisionAuthorController
+from books.controllers.decision.decision_edition_controller import DecisionEditionController
+from books.controllers.decision.decision_work_controller import DecisionWorkController
 from books.models import CatalogAuthor, CatalogEdition, CatalogWork
 from books.results.results_catalog import (
     CatalogAuthorRecordDetailResult,
@@ -22,10 +25,38 @@ from books.results.results_catalog import (
     CatalogWorkRecordDetailResult,
     CatalogWorkRecordResult,
 )
+from books.results.results_decision import DecisionResult
 
 logger = structlog.get_logger(__name__)
 
 catalog_api = NinjaAPI()
+
+# actions on individual endpoints
+
+
+@catalog_api.post("authors/{id}:decide", response=DecisionResult)
+@bound_subroutine_name("api")
+def decide_catalog_author_record(request, id: int):
+    catalog_author = get_object_or_404(CatalogAuthor, pk=id)
+    decision_controller = DecisionAuthorController()
+    return decision_controller.decide_single(catalog_author)
+
+
+@catalog_api.post("works/{id}:decide", response=DecisionResult)
+@bound_subroutine_name("api")
+def decide_catalog_work_record(request, id: int):
+    catalog_work = get_object_or_404(CatalogWork, pk=id)
+    decision_controller = DecisionWorkController()
+    return decision_controller.decide_single(catalog_work)
+
+
+@catalog_api.post("editions/{id}:decide", response=DecisionResult)
+@bound_subroutine_name("api")
+def decide_catalog_edition_record(request, id: int):
+    catalog_edition = get_object_or_404(CatalogEdition, pk=id)
+    decision_controller = DecisionEditionController()
+    return decision_controller.decide_single(catalog_edition)
+
 
 # individual endpoints
 

@@ -21,7 +21,7 @@ class CatalogFieldsForMatching(models.Model):
 class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=200, null=True, blank=True)
-    description = models.CharField(max_length=10000, null=True, blank=True)
+    description = models.CharField(max_length=10_000, null=True, blank=True)
     year_published = models.SmallIntegerField(null=True, blank=True)
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
 
@@ -57,7 +57,7 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
 # a piece of intellectual property
 class CatalogWork(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
-    description = models.CharField(max_length=10000, null=True, blank=True)
+    description = models.CharField(max_length=10_000, null=True, blank=True)
 
     first_published_date = models.DateField(null=True, blank=True)
     first_published_year = models.SmallIntegerField(null=True, blank=True)
@@ -97,7 +97,7 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     # if nothing above is known, we still might know this
     century_active = models.CharField(max_length=10, null=True, blank=True)
 
-    bio = models.CharField(max_length=500, null=True, blank=True)
+    bio = models.CharField(max_length=10_000, null=True, blank=True)
 
     objects = CatalogAuthorQuerySet.as_manager()
 

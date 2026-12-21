@@ -1,13 +1,16 @@
 import structlog
 from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI, Query
-from ninja.errors import HttpError
 from ninja.pagination import paginate
 
 from books.api_helpers.processed_helpers import ProcessedRecordsFilter, ProcessedSort
 from books.api_helpers.unifed_processed_records import UnifedProcessedRecords
-from books.common import ProvenanceRecordType, bound_subroutine_name
+from books.common import bound_subroutine_name
+from books.controllers.identitymapping.author_controller import AuthorController
+from books.controllers.identitymapping.edition_controller import EditionController
+from books.controllers.identitymapping.work_controller import WorkController
 from books.models import ProcessedAuthor, ProcessedEdition, ProcessedWork
+from books.results.results_identity import IdentifyResult
 from books.results.results_processed import (
     ProcessedAuthorDetailResult,
     ProcessedEditionDetailResult,
@@ -19,17 +22,34 @@ logger = structlog.get_logger(__name__)
 
 process_api = NinjaAPI()
 
+# actions on individual enpoints
 
-@process_api.get("{type}/{id}:identify", response=None)
+
+@process_api.post("author/{id}:identify", response=IdentifyResult)
 @bound_subroutine_name("api")
-def identify_processed(request, type: ProvenanceRecordType, id: int):
-    match type:
-        case ProvenanceRecordType.AUTHOR:
-            raise HttpError(400, "not implemented")
-        case ProvenanceRecordType.WORK:
-            raise HttpError(400, "not implemented")
-        case ProvenanceRecordType.EDITION:
-            raise HttpError(400, "not implemented")
+def identify_processed_author(request, id: int):
+    processed_author = get_object_or_404(ProcessedAuthor, pk=id)
+    identity_controller = AuthorController()
+    return identity_controller.identify_single(processed_author)
+
+
+@process_api.post("work/{id}:identify", response=IdentifyResult)
+@bound_subroutine_name("api")
+def identify_processed_work(request, id: int):
+    processed_work = get_object_or_404(ProcessedWork, pk=id)
+    identity_controller = WorkController()
+    return identity_controller.identify_single(processed_work)
+
+
+@process_api.post("edition/{id}:identify", response=IdentifyResult)
+@bound_subroutine_name("api")
+def identify_processed_edition(request, id: int):
+    processed_edition = get_object_or_404(ProcessedEdition, pk=id)
+    identity_controller = EditionController()
+    return identity_controller.identify_single(processed_edition)
+
+
+# individual enpoints
 
 
 @process_api.get("author/{id}", response=ProcessedAuthorDetailResult)
@@ -48,6 +68,9 @@ def get_processed_work(request, id: int):
 @bound_subroutine_name("api")
 def get_processed_edition(request, id: int):
     return get_object_or_404(ProcessedEdition, pk=id)
+
+
+# listing endpoint
 
 
 @process_api.get("", response=list[ProcessedRecordResult])

@@ -1,25 +1,25 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { RecordActions } from "@/components/record/RecordActions";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordFieldStats } from "@/components/record/RecordFieldStats";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
-import { Button } from "@/components/ui/button";
-import { getFinalFilename } from "@/responses";
-import type { ImportDetailResponse } from "../../responses";
-import { formattedDate } from "../../responses";
+import type { ImportDetailResponse } from "@/responses";
+import { formattedDate, getFinalFilename } from "@/responses";
 
 export function Import() {
 	const { id } = useParams();
 	const [imp, setImp] = useState<ImportDetailResponse>();
+	const [refresh, setRefresh] = useState(0);
 
 	useEffect(() => {
 		fetch(`/books/api/imports/${id}`)
 			.then((response) => response.json())
 			.then((data) => setImp(data))
 			.catch((error) => console.log(error));
-	}, [id]);
+	}, [id, refresh]);
 
 	if (!imp) {
 		return <p>Loading...</p>;
@@ -40,6 +40,7 @@ export function Import() {
 			]}
 		/>
 	);
+
 	const outputs = (
 		<RelatedRecords
 			title="Created records"
@@ -54,10 +55,14 @@ export function Import() {
 	);
 
 	const actions = (
-		<>
-			<Button>Process Records</Button>
-			<Button variant="outline">Identify Records</Button>
-		</>
+		<RecordActions
+			actions={[
+				{ label: "Process", endpoint: `/books/api/imports/${id}:process` },
+				{ label: "Identify", endpoint: `/books/api/imports/${id}:identify` },
+				{ label: "Decide", endpoint: `/books/api/imports/${id}:decide` },
+			]}
+			onSuccess={() => setRefresh((n) => n + 1)}
+		/>
 	);
 
 	return (

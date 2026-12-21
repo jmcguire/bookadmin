@@ -80,8 +80,6 @@ terminal 2:
 # short todo, loosely ordered
 
 identity overrides
-frontend: hook up actions
-move stat endpoints under a unified stat api?
 more robust pipeline, better result collecting
 genre
 covers
@@ -92,6 +90,7 @@ better typing with NewType helpers, union types
 openlibrary delete and redirect
 add any interesting fields that we're not otherwise using to the description (notes, unused contributors, etc)
 improve openlibrary contributor handling when it's a flat name with a parenthetical role
+add debugging information to importing (when large files are imported i have no indication that stuff is happening)
 
 ## ultimate goal
 
@@ -284,6 +283,7 @@ rapidgzip for faster gunzip (rust client with rapidgzip-rs-cli)
 - **hardcover** doesn't have leo the late bloomer, takes too many steps to mark a book as read, their top lists isn't personalized, missing young zeus
 - **fable** is built to be an app, really app based, does have a nice way to start noting books youve read, where selecing one opens a fields of similar books, but it's strictly an app
 - **goodreads** is amazon and abandoned
+- **lit.salon** very close to what i want on the social front, almost exactly really
 
 # coding ideas
 

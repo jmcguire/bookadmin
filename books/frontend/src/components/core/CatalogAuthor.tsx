@@ -3,6 +3,7 @@ import en from "i18n-iso-countries/langs/en.json";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { ContributionList } from "@/components/record/ContributionList";
+import { RecordActions } from "@/components/record/RecordActions";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
@@ -15,13 +16,14 @@ countries.registerLocale(en);
 export function CatalogAuthor() {
 	const { id } = useParams();
 	const [record, setRecord] = useState<CatalogAuthorDetailResponse>();
+	const [refresh, setRefresh] = useState(0);
 
 	useEffect(() => {
 		fetch(`/books/api/catalog/authors/${id}`)
 			.then((response) => response.json())
 			.then((data) => setRecord(data))
 			.catch((error) => console.log(error));
-	}, [id]);
+	}, [id, refresh]);
 
 	if (!record) return <p>Loading...</p>;
 
@@ -38,12 +40,25 @@ export function CatalogAuthor() {
 		/>
 	);
 
+	const actions = (
+		<RecordActions
+			actions={[
+				{
+					label: "Decide Record",
+					endpoint: `/books/api/catalog/authors/${id}:decide`,
+				},
+			]}
+			onSuccess={() => setRefresh((n) => n + 1)}
+		/>
+	);
+
 	return (
 		<RecordLayout
 			type="Catalog author"
 			name={record.print_name}
 			id={record.id}
 			inputs={inputs}
+			actions={actions}
 		>
 			<Tabs key={id} defaultValue="details">
 				<TabsList aria-label="Author sections">

@@ -1,6 +1,7 @@
 import { iso6393 } from "iso-639-3";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
+import { RecordActions } from "@/components/record/RecordActions";
 import { RecordContributors } from "@/components/record/RecordContributors";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordLayout } from "@/components/record/RecordLayout";
@@ -13,13 +14,14 @@ const languages = new Map(iso6393.map((lang) => [lang.iso6393, lang.name]));
 export function CatalogEdition() {
 	const { id } = useParams();
 	const [record, setRecord] = useState<CatalogEditionDetailResponse>();
+	const [refresh, setRefresh] = useState(0);
 
 	useEffect(() => {
 		fetch(`/books/api/catalog/editions/${id}`)
 			.then((response) => response.json())
 			.then((data) => setRecord(data))
 			.catch((error) => console.log(error));
-	}, [id]);
+	}, [id, refresh]);
 
 	if (!record) {
 		return <p>Loading...</p>;
@@ -37,18 +39,26 @@ export function CatalogEdition() {
 			}))}
 		/>
 	);
-	const outputs = null;
-	const actions = null;
+
+	const actions = (
+		<RecordActions
+			actions={[
+				{
+					label: "Decide Record",
+					endpoint: `/books/api/catalog/editions/${id}:decide`,
+				},
+			]}
+			onSuccess={() => setRefresh((n) => n + 1)}
+		/>
+	);
 
 	return (
 		<RecordLayout
 			type="Catalog Edition"
 			name={record.title}
 			id={record.id}
-			subtitle={null}
 			actions={actions}
 			inputs={inputs}
-			outputs={outputs}
 		>
 			<RecordSection title="Details">
 				<RecordField label="ID">{record.id}</RecordField>

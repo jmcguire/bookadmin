@@ -1,25 +1,26 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
+import { RecordActions } from "@/components/record/RecordActions";
 import { RecordField } from "@/components/record/RecordField";
 import { RecordFieldCode } from "@/components/record/RecordFieldCode";
 import { RecordFieldStatus } from "@/components/record/RecordFieldStatus";
 import { RecordLayout } from "@/components/record/RecordLayout";
 import { RecordSection } from "@/components/record/RecordSection";
 import { RelatedRecords } from "@/components/record/RelatedRecords";
-import { Button } from "@/components/ui/button";
 import type { ProvenanceRecordDetailResponse } from "@/responses";
 import { getFinalFilename } from "@/responses";
 
 export function ProvenanceRecord() {
 	const { id } = useParams();
 	const [record, setRecord] = useState<ProvenanceRecordDetailResponse>();
+	const [refresh, setRefresh] = useState(0);
 
 	useEffect(() => {
 		fetch(`/books/api/provenance/${id}`)
 			.then((response) => response.json())
 			.then((data) => setRecord(data))
 			.catch((error) => console.log(error));
-	}, [id]);
+	}, [id, refresh]);
 
 	if (!record) {
 		return <p>Loading...</p>;
@@ -52,7 +53,17 @@ export function ProvenanceRecord() {
 		/>
 	);
 
-	const actions = <Button>Process Record</Button>;
+	const actions = (
+		<RecordActions
+			actions={[
+				{
+					label: "Process Record",
+					endpoint: `/books/api/provenance/${id}:process`,
+				},
+			]}
+			onSuccess={() => setRefresh((n) => n + 1)}
+		/>
+	);
 
 	return (
 		<RecordLayout

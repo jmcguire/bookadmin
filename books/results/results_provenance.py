@@ -7,7 +7,7 @@ from books.models import ProvenanceRecord
 class ProvenanceRecordResult(Schema):
     id: int
     external_id: str
-    revision: int
+    revision: int | None
     record_type: ProvenanceRecordType
     import_id: int = Field(alias="provenance_import.id")
     is_processed: bool
