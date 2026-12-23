@@ -89,7 +89,7 @@ wheels = [
 ]
 
 [[package]]
-name = "booksite"
+name = "foolscap"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

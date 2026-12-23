@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 output = Path("downloads")
 output.mkdir(parents=True, exist_ok=True)
 
-USER_AGENT = "BooksiteSampleImporter/0.1 (contact: jm@landedstar.com)"
+USER_AGENT = "FoolscapSampleImporter/0.1 (contact: jm@landedstar.com)"
 
 
 def fetch(path):

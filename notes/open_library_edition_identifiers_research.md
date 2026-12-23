@@ -1,7 +1,7 @@
 # Open Library edition identifiers: APIs, bulk data, and reuse rights
 
 **Research snapshot:** November 27, 2026  
-**Context:** Booksite bibliographic ingestion / provenance and identity resolution  
+**Context:** Foolscap bibliographic ingestion / provenance and identity resolution  
 **Scope:** 22 non-ISBN identifier keys observed in Open Library *edition* records. The counts below were supplied from the user's analysis of the October 31, 2026 Open Library edition dump.
 
 > **Important:** These counts are the number of edition records containing a given identifier **key**, not the number of distinct external identifiers, books, or authoritative matches. The original investigation was a research survey, **not a legal opinion**. Licenses, API terms, export availability, and commercial usage policies should be reconfirmed against each provider before implementing bulk harvesting or redistribution. In particular, a public API does **not** imply a right to maintain a permanent local copy of its data.
@@ -33,7 +33,7 @@
 | `hathi_trust` | 1,460 | HathiTrust digitized item / bibliographic identifiers | Bibliographic API; catalog and item endpoints | HathiFiles and OAI-PMH / reduced metadata harvesting | Availability and reuse depend on the particular metadata and contributing institutions. **Do not assume unrestricted redistribution**. Digital copy access is separate. |
 | `librivox` | 1,192 | LibriVox public-domain audio recordings / catalog records | Official JSON/XML API | Harvestable with paginated API; no single official catalog dump verified | Recordings are public domain; confirm metadata-specific terms if redistributing catalog descriptions. **Audiobook manifestation**. |
 
-## Practical priority for Booksite
+## Practical priority for Foolscap
 
 1. **Open bibliographic identity:** Wikidata and BookBrainz. Import their bulk data where feasible and treat external IDs as independently sourced identity assertions.
 2. **National library bibliography:** DNB, BnF, BNP, BNE. These offer rich publication metadata, useful authority relationships, and relatively clear open-data terms; support attribution where required.
@@ -118,4 +118,4 @@ These links provide source entry points and were identified in the preceding inv
 
 ---
 
-*Prepared from the investigation in this conversation for the Booksite project. Source counts were supplied by the user; API/bulk/license characterizations are research findings that may change.*
+*Prepared from the investigation in this conversation for the Foolscap project. Source counts were supplied by the user; API/bulk/license characterizations are research findings that may change.*
