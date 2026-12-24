@@ -1,0 +1,83 @@
+groups
+a group could be like "translations of a work"
+a group could be an ordered series like "harry potter"
+work can be in multiple groups
+these are not user created
+
+hub
+like "lit fic", "classics", "romantasy", "ya", "modern canon"
+something like genre
+
+conversations
+conversation is a specific thing, separate from anything
+but it can be shown on a page, and often is connected to a work, to a series, to the original untranslated work
+this way we can just "attach" the same conversation to multiple "translations" of a book
+or a whole series
+sometimes a conversation is on a work, sometimes it's on a translation?
+visually, in the conversation, there's a little notes which say which edition a person has read
+the conversation is flat, not threaded
+want to focus on talking, but can also include new reviews, links to external content (if someone links to their instagram story about the book). but those are all just bits that people can talk about
+should it be permanent, or a temporary "latest tea" type thing?
+sometimes a conversation can on a hub?
+
+easy way to add books and rate books, like old school netflix, hover over and quickly say "read, 0-3 stars, want to read"
+
+is this too cute?
+"originally written" is on the work
+"originally published" in on the edition
+
+when looking up books, multiple editions of a book, with different introductions, should be under one book entry
+
+a pet
+you choose the base form
+it evolves as you read books
+evolves based on genre
+can give it hats on holidays
+it is unique to you and cannot be given away
+a new pet is made every year
+immutable
+can put older hats on newer pets
+but hats are one time things, nonfungible
+your animal can be put into fireplace mode
+
+Take a photo to log a book or books as owned or read
+get a book info from a picture
+
+A good test of the book collator is if it can recognize the various Martin Fierro El Gaucho as the same work
+lots of sites have trouble with that
+
+a personal canon, your own top 8. like the myspace 8 favorite.
+
+add soft delete to proveance_import, which makes all it's import data unusable for future consolidation
+unnecessary right now
+
+integrate with internet archive for lendable books, open downloads for public domain books, librevox for public-domain audiobooks, the user's local library for lendab lendable books, libby for lendable ebooks. then link to to paid services for audiobooks, kindle ebooks, amazon, whatever
+
+keep an internal calendar of every day, mapped to a list of
+- author birthdays
+- iterary events
+- current festivals beginning
+- book publishing anniversaries
+and only show to each user stuff they'd definitely care about, and stuff they might care about
+
+outgoing user stream
+each user can subscribe to their own stream
+which is a feed of all things they did, with a full content
+and all things their following people did, but only with partial content
+(because: people own their own shit, and can use it anywhere, but not other people's)
+
+catalog page should credit where that particular data came from, e.g. openlibray, isfdb
+
+accessible via command line
+just a tool built on an SDK for the publically accessible APIs
+must have an account and be logged in
+easy enough to see latest from stream, search for books, mark books as read/want to read/owned, rate, add review, add friend
+all requests will be rate limited on the backend, the tool will recognize that
+(heavily rate limited. this isn't a tool for machines to use, it's for humans)
+
+built in fireplaces. featuring your animal, on top of some books from your to-read pile
+
+set up common public attribution license, CPAL
+
+ISO 639-3: three-letter codes for almost all living and dead languages
+ISO 3166: four letter codes for all countries since the standard started 1974

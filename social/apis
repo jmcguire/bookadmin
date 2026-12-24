@@ -1,0 +1,36 @@
+(many endpoints require authentication, and some can only be done on your own stuff)
+
+get latest messages in a conversation
+post message to conversation
+respond to message in conversation
+edit message on conversation
+delete message on conversation
+
+get latest total feed
+get latest user feed
+get latest user page
+
+get books on user shelf (default: self?)
+add book to shelf
+update book on shelf
+delete book from shelf
+notify recommenders
+get reviews by user (default: self?)
+add book review/rating
+edit book review/rating
+delete book review/rating
+add book toread (with from user|msg)
+
+post on own wall
+reply to wall post
+
+follow conversation
+unfollow converstaion
+follow author
+unfollow author
+follow user
+unfollow user
+
+get friends
+get toread in dewey format
+get toread in shopping format

@@ -212,32 +212,11 @@ then to look for all values of a certain json attribute
 
 ```
 http get localhost:8000/books/api/files/
-
-http get localhost:8000/books/api/imports/1
-
 http post localhost:8000/books/api/files/openlibrary/one_of_each.txt:import
+http get localhost:8000/books/api/imports/1
 http post localhost:8000/books/api/imports/1:process
 http post localhost:8000/books/api/imports/1:identify
-
-http post localhost:8000/books/api/files/openlibrary/medium_authors.txt.gz:import
-http post localhost:8000/books/api/files/openlibrary/medium_works.txt.gz:import
-http post localhost:8000/books/api/files/openlibrary/medium_editions.txt.gz:import
-http post localhost:8000/books/api/imports/1:process
-http post localhost:8000/books/api/imports/1:identify
-http post localhost:8000/books/api/imports/2:process
-http post localhost:8000/books/api/imports/2:identify
-http post localhost:8000/books/api/imports/3:process
-http post localhost:8000/books/api/imports/3:identify
-
-http post localhost:8000/books/api/files/openlibrary/medium_works.txt.gz:import
-http post localhost:8000/books/api/imports/1:process
-http post localhost:8000/books/api/imports/1:identify
-
-http post localhost:8000/books/api/files/openlibrary/mediumlarge_editions_TOOLARGE.txt:import
-http post localhost:8000/books/api/imports/1:process
-http post localhost:8000/books/api/imports/1:identify
-
-
+http post localhost:8000/books/api/imports/1:decide
 ```
 
 to get multiple keys
@@ -287,18 +266,6 @@ rapidgzip for faster gunzip (rust client with rapidgzip-rs-cli)
 
 # coding ideas
 
-future tables around interacting with a work
-
- - user - 
- - user_rating - 
- - conversation - an abstract place where a single conversation happens
- - conversation_to_work - each conversation can be part of multiple works
- - conversation_to_series - each conversation can be part of multiple series
- - message - on a conversation, some text and a user, can mark it as a review, otherwise a message is limited to a smaller size (reviews can be larger)
- - user_read
- - user_want_to_read - includes who recommended it, maybe a link to a message or a user
- - update - an update a user makes on their wall
-
 each provenance record should have a state "IMPORTED" and "PROCESSED"
 everytime it's imported maybe with different data, it's set to IMPORTED
 everytime it's processed, it's set to PROCESSED
@@ -313,7 +280,7 @@ we repeatedly combine and spits names to create given_name, family_name, sorted_
 instead we should just save them as we find them in the process record
 transform them only when we create or decide on the catalog record
 
-# bucket of ideas
+# basic concepts
 
 we have three types of stuff: authors, editions, works
 these are my three main "catalog types"
@@ -328,95 +295,10 @@ this website focuses on works
 conversations are on works
 
 technically each translation is a new work
-we don't go that far
-for our needs, a translation is a published edition of a work
+we don't go that far?
+for our needs, a translation is a published edition of a work?
 (one source calls those things a "manifestation")
+maybe a translation is a new work, but it's attached
 
 other manifestations are abridgements, and annotated
 how do we note that? little tags?
-
-groups
-a group could be like "translations of a work"
-a group could be an ordered series like "harry potter"
-work can be in multiple groups
-these are not user created
-
-hub
-like "lit fic", "classics", "romantasy", "ya", "modern canon"
-something like genre
-
-any review is specific for an edition, but is displayed on the work
-
-conversations
-conversation is a specific thing, separate from anything
-but it can be shown on a page, and often is connected to a work, to a series, to the original untranslated work
-this way we can just "attach" the same conversation to multiple "translations" of a book
-or a whole series
-sometimes a conversation is on a work, sometimes it's on a translation?
-visually, in the conversation, there's a little notes which say which edition a person has read
-the conversation is flat, not threaded
-want to focus on talking, but can also include new reviews, links to external content (if someone links to their instagram story about the book). but those are all just bits that people can talk about
-should it be permanent, or a temporary "latest tea" type thing?
-sometimes a conversation can on a hub?
-
-easy way to add books and rate books, like old school netflix, hover over and quickly say "read, 0-3 stars, want to read"
-
-is this too cute?
-"originally written" is on the work
-"originally published" in on the edition
-
-when looking up books, multiple editions of a book, with different introductions, should be under one book entry
-
-a pet
-you choose the base form
-it evolves as you read books
-evolves based on genre
-can give it hats on holidays
-it is unique to you and cannot be given away
-a new pet is made every year
-immutable
-can put older hats on newer pets
-but hats are one time things, nonfungible
-your animal can be put into fireplace mode
-
-Take a photo to log a book or books as owned or read
-get a book info from a picture
-
-A good test of the book collator is if it can recognize the various Martin Fierro El Gaucho as the same work
-lots of sites have trouble with that
-
-a personal canon, your own top 8. like the myspace 8 favorite.
-
-add soft delete to proveance_import, which makes all it's import data unusable for future consolidation
-unnecessary right now
-
-integrate with internet archive for lendable books, open downloads for public domain books, librevox for public-domain audiobooks, the user's local library for lendab lendable books, libby for lendable ebooks. then link to to paid services for audiobooks, kindle ebooks, amazon, whatever
-
-keep an internal calendar of every day, mapped to a list of
-- author birthdays
-- iterary events
-- current festivals beginning
-- book publishing anniversaries
-and only show to each user stuff they'd definitely care about, and stuff they might care about
-
-outgoing user stream
-each user can subscribe to their own stream
-which is a feed of all things they did, with a full content
-and all things their following people did, but only with partial content
-(because: people own their own shit, and can use it anywhere, but not other people's)
-
-catalog page should credit where that particular data came from, e.g. openlibray, isfdb
-
-accessible via command line
-just a tool built on an SDK for the publically accessible APIs
-must have an account and be logged in
-easy enough to see latest from stream, search for books, mark books as read/want to read/owned, rate, add review, add friend
-all requests will be rate limited on the backend, the tool will recognize that
-(heavily rate limited. this isn't a tool for machines to use, it's for humans)
-
-built in fireplaces. featuring your animal, on top of some books from your to-read pile
-
-set up common public attribution license, CPAL
-
-ISO 639-3: three-letter codes for almost all living and dead languages
-ISO 3166: four letter codes for all countries since the standard started 1974
