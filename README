@@ -74,7 +74,7 @@ terminal 1:
 `uv run python manage.py runserver`
 
 terminal 2:
-`cd books/frontend`
+`cd pipeline/frontend`
 `npm run dev`
 
 # short todo, loosely ordered
@@ -185,9 +185,9 @@ uv run pytest
 uv run python manage.py test
 
 # check stuff
-uv run mypy books              # Type errors
-uv run ruff check books        # Lint errors
-uv run python manage.py check  # Django configuration/model errors
+uv run mypy pipeline              # Type errors
+uv run ruff check pipeline        # Lint errors
+uv run python manage.py pipeline  # Django configuration/model errors
 
 uv run python manage.py show_urls
 ```

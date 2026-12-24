@@ -27,7 +27,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
+DJANGO_SETTINGS_MODULE = "pipeline_config.settings"
 python_files = ["test_*.py"]
 
 [tool.mypy]
@@ -39,11 +39,11 @@ module = ["isbnlib", "isbnlib.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["books.tests.*"]
+module = ["pipeline.tests.*"]
 disable_error_code = ["union-attr", "index"]
 
 [tool.django-stubs]
-django_settings_module = "config.settings"
+django_settings_module = "pipeline_config.settings"
 
 [tool.ruff]
 line-length = 100
@@ -53,8 +53,8 @@ max-line-length = 100
 
 [tool.ruff.lint.per-file-ignores]
 # ruff012 is all false positives with a lot of django stuff
-"books/services/**/results.py" = ["RUF012"]
-"books/services/**/*schemas.py" = ["RUF012"]
-"books/models/**/*.py" = ["RUF012"]
-"books/migrations/*.py" = ["RUF012"]
-"books/admin/*.py" = ["RUF012"]
+"pipeline/services/**/results.py" = ["RUF012"]
+"pipeline/services/**/*schemas.py" = ["RUF012"]
+"pipeline/models/**/*.py" = ["RUF012"]
+"pipeline/migrations/*.py" = ["RUF012"]
+"pipeline/admin/*.py" = ["RUF012"]

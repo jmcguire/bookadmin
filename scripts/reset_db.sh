@@ -1,12 +1,12 @@
 #!/bin/bash
 
 rm -f db.sqlite3
-find books/migrations -name '0*.py' -delete
+find pipeline/migrations -name '0*.py' -delete
 
 uv run python manage.py makemigrations
 uv run python manage.py migrate
 rm -rf .mypy_cache
-uv run mypy books
+uv run mypy pipeline
 
 DJANGO_SUPERUSER_PASSWORD=admin \
   uv run python manage.py createsuperuser \
