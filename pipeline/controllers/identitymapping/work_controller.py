@@ -3,7 +3,7 @@ from django.db import DatabaseError
 from structlog.contextvars import bound_contextvars
 
 from catalog.models import (
-    CatalogWork,
+    Work,
     WorkContributor,
 )
 from pipeline.models import (
@@ -23,8 +23,8 @@ from .identity_controller_base import IdentityControllerBase
 logger = structlog.get_logger(__name__)
 
 
-class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
-    catalog_model = CatalogWork
+class WorkController(IdentityControllerBase[ProcessedWork, Work]):
+    catalog_model = Work
 
     def __init__(self):
         pass
@@ -92,7 +92,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
         self,
         process_record: ProcessedWork,
         identitymap: IdentityMappingWork | None,
-        catalog_work: CatalogWork,
+        catalog_work: Work,
     ) -> IdentifyResult:
         if identitymap:
             identitymap.catalog_work = catalog_work
@@ -116,7 +116,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
             logger.debug("no matches found. would make a new record, but one already exists")
             return IdentifyResult.existing_to_existing
 
-        catalog_work = CatalogWork.objects.create(
+        catalog_work = Work.objects.create(
             title=process_record.data["title"],
             description=process_record.data["description"],
             first_published_date=process_record.data["first_published_date"],
@@ -136,9 +136,7 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
 
         return IdentifyResult.new_to_new
 
-    def _attach_contributors(
-        self, contributors: list[ProcessedContributor], catalog_work: CatalogWork
-    ):
+    def _attach_contributors(self, contributors: list[ProcessedContributor], catalog_work: Work):
         for contributor in contributors:
             contributor = ProcessedContributor.model_validate(contributor)
 
@@ -149,8 +147,8 @@ class WorkController(IdentityControllerBase[ProcessedWork, CatalogWork]):
                 continue
 
             _, created = WorkContributor.objects.get_or_create(
-                catalog_work=catalog_work,
-                catalog_author=catalog_author,
+                work=catalog_work,
+                author=catalog_author,
                 role=forced_role if forced_role else contributor.role,
             )
             if created:

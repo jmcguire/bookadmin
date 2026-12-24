@@ -1,4 +1,4 @@
-from catalog.models import CatalogWork
+from catalog.models import Work
 from pipeline.common import normalize_for_matching
 from pipeline.models import DecisionWork
 
@@ -6,11 +6,11 @@ from .common import get_best_date, get_median_length_string
 from .decision_controller_base import DecisionControllerBase
 
 
-class DecisionWorkController(DecisionControllerBase[CatalogWork, DecisionWork]):
-    catalog_model = CatalogWork
+class DecisionWorkController(DecisionControllerBase[Work, DecisionWork]):
+    catalog_model = Work
     decision_model = DecisionWork
 
-    def get_process_data_from_catalog(self, catalog_record: CatalogWork):
+    def get_process_data_from_catalog(self, catalog_record: Work):
         return catalog_record.identities.values_list("processed_work__data", flat=True)
 
     def get_catalog_records_by_import(self, import_id: int):

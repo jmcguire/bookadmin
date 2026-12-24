@@ -13,7 +13,7 @@ class IdentityMappingEdition(models.Model):
         related_name="identity",
     )
     catalog_edition = models.ForeignKey(
-        "catalog.CatalogEdition", on_delete=models.PROTECT, related_name="identities"
+        "catalog.Edition", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)
 
@@ -26,7 +26,7 @@ class IdentityMappingWork(models.Model):
         related_name="identity",
     )
     catalog_work = models.ForeignKey(
-        "catalog.CatalogWork", on_delete=models.PROTECT, related_name="identities"
+        "catalog.Work", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)
 
@@ -39,6 +39,6 @@ class IdentityMappingAuthor(models.Model):
         related_name="identity",
     )
     catalog_author = models.ForeignKey(
-        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="identities"
+        "catalog.Author", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)

@@ -18,7 +18,7 @@ class CatalogFieldsForMatching(models.Model):
 
 
 # an actual published book
-class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
+class Edition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
     subtitle = models.CharField(max_length=200, null=True, blank=True)
     description = models.CharField(max_length=10_000, null=True, blank=True)
@@ -26,7 +26,7 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
 
     work = models.ForeignKey(
-        "catalog.CatalogWork",
+        "catalog.Work",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -50,12 +50,12 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
         return f"{self.id} {self.title}"
 
     class Meta:
-        verbose_name = "Catalog Edition"
-        verbose_name_plural = "Catalog Editions"
+        verbose_name = "Edition"
+        verbose_name_plural = "Editions"
 
 
 # a piece of intellectual property
-class CatalogWork(TimeStampedFieldsMixin, CatalogFieldsForMatching):
+class Work(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     title = models.CharField(max_length=200)
     description = models.CharField(max_length=10_000, null=True, blank=True)
 
@@ -67,11 +67,11 @@ class CatalogWork(TimeStampedFieldsMixin, CatalogFieldsForMatching):
         return f"{self.id} {self.title}"
 
     class Meta:
-        verbose_name = "Catalog Work"
-        verbose_name_plural = "Catalog Works"
+        verbose_name = "Work"
+        verbose_name_plural = "Works"
 
 
-class CatalogAuthorQuerySet(models.QuerySet):
+class AuthorQuerySet(models.QuerySet):
     def match_any_name(self, name) -> QuerySet:
         return self.filter(
             Q(given_name__iexact=name)
@@ -82,7 +82,7 @@ class CatalogAuthorQuerySet(models.QuerySet):
         )
 
 
-class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
+class Author(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     given_name = models.CharField(max_length=200)  # first name
     family_name = models.CharField(max_length=200, null=True, blank=True)  # last name
     sort_name = models.CharField(max_length=200)  # last, first (normally)
@@ -99,7 +99,7 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
 
     bio = models.CharField(max_length=10_000, null=True, blank=True)
 
-    objects = CatalogAuthorQuerySet.as_manager()
+    objects = AuthorQuerySet.as_manager()
 
     def save(self, **kwargs):
         if self.family_name:
@@ -128,16 +128,14 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
         return f"{self.id} {self.print_name}"
 
     class Meta:
-        verbose_name = "Catalog Author"
-        verbose_name_plural = "Catalog Authors"
+        verbose_name = "Author"
+        verbose_name_plural = "Authors"
 
 
 class WorkContributor(models.Model):
-    catalog_work = models.ForeignKey(
-        "catalog.CatalogWork", on_delete=models.PROTECT, related_name="contributors"
-    )
-    catalog_author = models.ForeignKey(
-        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="work_contributions"
+    work = models.ForeignKey("catalog.Work", on_delete=models.PROTECT, related_name="contributors")
+    author = models.ForeignKey(
+        "catalog.Author", on_delete=models.PROTECT, related_name="work_contributions"
     )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)
@@ -145,18 +143,18 @@ class WorkContributor(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["catalog_work", "catalog_author", "role"],
+                fields=["work", "author", "role"],
                 name="unique_work_contributor",
             )
         ]
 
 
 class EditionContributor(models.Model):
-    catalog_edition = models.ForeignKey(
-        "catalog.CatalogEdition", on_delete=models.PROTECT, related_name="contributors"
+    edition = models.ForeignKey(
+        "catalog.Edition", on_delete=models.PROTECT, related_name="contributors"
     )
-    catalog_author = models.ForeignKey(
-        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="edition_contributions"
+    author = models.ForeignKey(
+        "catalog.Author", on_delete=models.PROTECT, related_name="edition_contributions"
     )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)
@@ -164,7 +162,7 @@ class EditionContributor(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["catalog_edition", "catalog_author", "role"],
+                fields=["edition", "author", "role"],
                 name="unique_edition_contributor",
             )
         ]

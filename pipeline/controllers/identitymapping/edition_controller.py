@@ -5,9 +5,9 @@ from structlog.contextvars import bound_contextvars
 
 from catalog.models import (
     ISBN,
-    CatalogEdition,
-    CatalogWork,
+    Edition,
     EditionContributor,
+    Work,
 )
 from pipeline.models import (
     IdentityMappingEdition,
@@ -31,8 +31,8 @@ class ISBNFoundMissing(Schema):
     missing: int = 0
 
 
-class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]):
-    catalog_model = CatalogEdition
+class EditionController(IdentityControllerBase[ProcessedEdition, Edition]):
+    catalog_model = Edition
 
     def __init__(self):
         pass
@@ -127,7 +127,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
         self,
         process_record: ProcessedEdition,
         identitymap: IdentityMappingEdition | None,
-        catalog_edition: CatalogEdition,
+        catalog_edition: Edition,
     ) -> IdentifyResult:
         if identitymap:
             identitymap.catalog_edition = catalog_edition
@@ -150,7 +150,7 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
             logger.debug("no matches found. would make a new record, but one already exists")
             return IdentifyResult.existing_to_existing
 
-        catalog_edition = CatalogEdition.objects.create(
+        catalog_edition = Edition.objects.create(
             title=process_record.data["title"],
             subtitle=process_record.data["subtitle"],
             description=process_record.data["description"] or "",
@@ -173,14 +173,14 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
         )
         return IdentifyResult.new_to_new
 
-    def _add_isbns(self, isbns: list[str], catalog_edition: CatalogEdition):
+    def _add_isbns(self, isbns: list[str], catalog_edition: Edition):
         for isbn13 in isbns:
             ISBN.objects.update_or_create(
                 isbn13=isbn13, defaults={"catalog_edition": catalog_edition}
             )
 
     def _attach_contributors(
-        self, contributors: list[ProcessedContributor], catalog_edition: CatalogEdition
+        self, contributors: list[ProcessedContributor], catalog_edition: Edition
     ):
         for contributor in contributors:
             contributor = ProcessedContributor.model_validate(contributor)
@@ -192,8 +192,8 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
                 continue
 
             _, created = EditionContributor.objects.get_or_create(
-                catalog_edition=catalog_edition,
-                catalog_author=catalog_author,
+                edition=catalog_edition,
+                author=catalog_author,
                 role=forced_role if forced_role else contributor.role,
             )
             if created:
@@ -203,16 +203,16 @@ class EditionController(IdentityControllerBase[ProcessedEdition, CatalogEdition]
                     "author by id already existed on edition", catalog_author=catalog_author
                 )
 
-    def _get_work(self, work: str) -> CatalogWork | None:
+    def _get_work(self, work: str) -> Work | None:
         location, id = work.split(":")
 
         match location:
             case "openlibrary":
-                return CatalogWork.objects.filter(
+                return Work.objects.filter(
                     identities__processed_work__provenance_record__external_id=id
                 ).first()
             case "processed":
-                return CatalogWork.objects.filter(
+                return Work.objects.filter(
                     identities__processed_work__provenance_record__id=id
                 ).first()
             case _:

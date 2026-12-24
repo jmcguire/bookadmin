@@ -1,6 +1,5 @@
 *.sqlite3
-pipeline/migrations/
-catalog/migrations/
+*/migrations/
 
 # too large for git
 downloads/onix/onix_cup_hum_openlibrary.xml

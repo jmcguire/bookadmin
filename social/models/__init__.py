@@ -12,10 +12,10 @@ from .users import (
     UserBook,
     UserBookActivity,
     UserBookFinished,
+    UserBookRecommendedBy,
     UserFollowingAuthor,
     UserFollowingUser,
     UserPost,
-    UserShelfBookRecommendedBy,
     UserToReadAuthor,
 )
 
@@ -30,10 +30,10 @@ __all__ = [
     "UserBook",
     "UserBookActivity",
     "UserBookFinished",
+    "UserBookRecommendedBy",
     "UserFollowingAuthor",
     "UserFollowingConversation",
     "UserFollowingUser",
     "UserPost",
-    "UserShelfBookRecommendedBy",
     "UserToReadAuthor",
 ]

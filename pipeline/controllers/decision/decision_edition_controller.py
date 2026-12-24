@@ -1,4 +1,4 @@
-from catalog.models import CatalogEdition
+from catalog.models import Edition
 from pipeline.common import normalize_for_matching
 from pipeline.models import DecisionEdition
 
@@ -6,11 +6,11 @@ from .common import get_median_length_string, median
 from .decision_controller_base import DecisionControllerBase
 
 
-class DecisionEditionController(DecisionControllerBase[CatalogEdition, DecisionEdition]):
-    catalog_model = CatalogEdition
+class DecisionEditionController(DecisionControllerBase[Edition, DecisionEdition]):
+    catalog_model = Edition
     decision_model = DecisionEdition
 
-    def get_process_data_from_catalog(self, catalog_record: CatalogEdition):
+    def get_process_data_from_catalog(self, catalog_record: Edition):
         return catalog_record.identities.values_list("processed_edition__data", flat=True)
 
     def get_catalog_records_by_import(self, import_id: int):

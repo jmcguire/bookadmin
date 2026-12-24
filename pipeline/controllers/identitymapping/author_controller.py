@@ -2,7 +2,7 @@ import structlog
 from django.db import DatabaseError
 
 from catalog.models import (
-    CatalogAuthor,
+    Author,
 )
 from pipeline.models import (
     IdentityMappingAuthor,
@@ -15,8 +15,8 @@ from .identity_controller_base import IdentityControllerBase
 logger = structlog.get_logger(__name__)
 
 
-class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
-    catalog_model = CatalogAuthor
+class AuthorController(IdentityControllerBase[ProcessedAuthor, Author]):
+    catalog_model = Author
 
     def __init__(self):
         pass
@@ -76,7 +76,7 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
         self,
         process_record: ProcessedAuthor,
         identitymap: IdentityMappingAuthor | None,
-        catalog_author: CatalogAuthor,
+        catalog_author: Author,
     ) -> IdentifyResult:
         if identitymap:
             identitymap.catalog_author = catalog_author
@@ -96,7 +96,7 @@ class AuthorController(IdentityControllerBase[ProcessedAuthor, CatalogAuthor]):
             # just keep the existing mapping
             return IdentifyResult.existing_to_existing
 
-        catalog_author = CatalogAuthor.objects.create(
+        catalog_author = Author.objects.create(
             family_name=process_record.data["family_name"],
             given_name=process_record.data["given_name"],
             birthday=process_record.data["birthday"] or None,

@@ -15,10 +15,8 @@ class User(TimeStampedFieldsMixin):
 
 class UserBook(TimeStampedFieldsMixin):
     user = models.ForeignKey("social.User", on_delete=models.PROTECT)
-    catalog_work = models.ForeignKey("catalog.CatalogWork", on_delete=models.PROTECT)
-    catalog_edition = models.ForeignKey(
-        "catalog.CatalogEdition", on_delete=models.PROTECT, null=True, blank=True
-    )
+    work = models.ForeignKey("catalog.Work", on_delete=models.PROTECT)
+    edition = models.ForeignKey("catalog.Edition", on_delete=models.PROTECT, null=True, blank=True)
     owned = models.BooleanField(null=True, blank=True)
     # todo: could own one book in multiple formats
     format = models.CharField(max_length=50, choices=BookFormat, null=True, blank=True)
@@ -27,14 +25,20 @@ class UserBook(TimeStampedFieldsMixin):
         null=True, blank=True, validators=[MinValueValidator(0), MaxValueValidator(3)]
     )
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(rating__isnull=True) | Q(rating__gte=0) & Q(rating__lte=3),
+                name="rating_between_0_and_3",
+            )
+        ]
+
 
 class UserBookActivity(TimeStampedFieldsMixin):
     # there should only be one "in progress" activity on a book
     # once it's "finished" the record is deleted and moved to a UserBookFinished
     user_book = models.OneToOneField("social.UserBook", on_delete=models.PROTECT)
-    catalog_edition = models.ForeignKey(
-        "catalog.CatalogEdition", on_delete=models.PROTECT, null=True, blank=True
-    )
+    edition = models.ForeignKey("catalog.Edition", on_delete=models.PROTECT, null=True, blank=True)
     status = models.CharField(max_length=50, choices=BookReadingStatus)
 
     # cover (is this implied by the edition?)
@@ -50,7 +54,7 @@ class UserBookFinished(TimeStampedFieldsMixin):
     # can be multiple "finishes" on a book
     user_book = models.ForeignKey("social.UserBook", on_delete=models.PROTECT)
     catalog_edition = models.ForeignKey(
-        "catalog.CatalogEdition", on_delete=models.PROTECT, null=True, blank=True
+        "catalog.Edition", on_delete=models.PROTECT, null=True, blank=True
     )
 
     started_on_date = models.DateTimeField(null=True, blank=True)
@@ -59,25 +63,17 @@ class UserBookFinished(TimeStampedFieldsMixin):
 
     review = models.CharField(max_length=200, null=True, blank=True)
 
-    class Meta:
-        constraints = [
-            models.CheckConstraint(
-                condition=Q(rating__null=True) | Q(rating__gte=0) & Q(rating__lte=3),
-                name="rating_between_0_and_3",
-            )
-        ]
 
-
-class UserShelfBookRecommendedBy(TimeStampedFieldsMixin):
+class UserBookRecommendedBy(TimeStampedFieldsMixin):
     # a book can be recommended by multiple sources
-    user_shelf_book = models.ForeignKey("social.UserShelfBook", on_delete=models.PROTECT)
+    user_book = models.ForeignKey("social.UserBook", on_delete=models.PROTECT)
     recommended_by = models.ForeignKey("social.RecommendedBy", on_delete=models.PROTECT)
 
 
 class UserToReadAuthor(TimeStampedFieldsMixin):
     # for if you have an author on your toread pile, but you don't care what book
     user = models.ForeignKey("social.User", on_delete=models.PROTECT)
-    catalog_author = models.ForeignKey("catalog.CatalogAuthor", on_delete=models.PROTECT)
+    author = models.ForeignKey("catalog.Author", on_delete=models.PROTECT)
     recommended_by = models.ForeignKey(
         "social.RecommendedBy", on_delete=models.PROTECT, null=True, blank=True
     )
@@ -103,7 +99,7 @@ class UserFollowingUser(TimeStampedFieldsMixin):
 
 class UserFollowingAuthor(TimeStampedFieldsMixin):
     user = models.ForeignKey("social.User", on_delete=models.PROTECT)
-    catalog_author = models.ForeignKey("catalog.CatalogAuthor", on_delete=models.PROTECT)
+    author = models.ForeignKey("catalog.Author", on_delete=models.PROTECT)
 
 
 class UserPost(TimeStampedFieldsMixin):

@@ -4,7 +4,7 @@ from rapidfuzz import fuzz
 
 from catalog.common import ContributorRole
 from catalog.models import (
-    CatalogAuthor,
+    Author,
 )
 from pipeline.models import (
     ExternalIDtoProcessAuthor,
@@ -17,7 +17,7 @@ logger = structlog.get_logger(__name__)
 
 def get_author_from_contributor_record(
     contributor: ProcessedContributor,
-) -> tuple[CatalogAuthor | None, ContributorRole | None]:
+) -> tuple[Author | None, ContributorRole | None]:
     if contributor.key is not None:
         key = contributor.key
 
@@ -44,7 +44,7 @@ def get_author_from_contributor_record(
             return (None, None)
 
     elif contributor.name is not None:
-        matches = CatalogAuthor.objects.match_any_name(contributor.name)[:1]
+        matches = Author.objects.match_any_name(contributor.name)[:1]
 
         if len(matches) == 0:
             logger.warning(

@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from catalog.models import CatalogEdition
+from catalog.models import Edition
 
 
-@admin.register(CatalogEdition)
+@admin.register(Edition)
 class EditionAdmin(admin.ModelAdmin):
     # listing display
 

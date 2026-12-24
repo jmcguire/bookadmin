@@ -1,4 +1,4 @@
-from catalog.models import CatalogAuthor
+from catalog.models import Author
 from pipeline.common import normalize_for_matching
 from pipeline.models import DecisionAuthor
 
@@ -6,11 +6,11 @@ from .common import get_best_date, get_median_length_string
 from .decision_controller_base import DecisionControllerBase
 
 
-class DecisionAuthorController(DecisionControllerBase[CatalogAuthor, DecisionAuthor]):
-    catalog_model = CatalogAuthor
+class DecisionAuthorController(DecisionControllerBase[Author, DecisionAuthor]):
+    catalog_model = Author
     decision_model = DecisionAuthor
 
-    def get_process_data_from_catalog(self, catalog_record: CatalogAuthor):
+    def get_process_data_from_catalog(self, catalog_record: Author):
         return catalog_record.identities.values_list("processed_author__data", flat=True)
 
     def get_catalog_records_by_import(self, import_id: int):

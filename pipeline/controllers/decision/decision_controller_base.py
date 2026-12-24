@@ -6,9 +6,9 @@ from django.db import DatabaseError, DataError, IntegrityError
 from structlog.contextvars import bound_contextvars
 
 from catalog.models import (
-    CatalogAuthor,
-    CatalogEdition,
-    CatalogWork,
+    Author,
+    Edition,
+    Work,
 )
 from pipeline.models import (
     DecisionAuthor,
@@ -21,7 +21,7 @@ logger = structlog.get_logger(__name__)
 
 
 class DecisionControllerBase[
-    T: CatalogEdition | CatalogAuthor | CatalogWork,
+    T: Edition | Author | Work,
     U: DecisionWork | DecisionEdition | DecisionAuthor,
 ](ABC):
     catalog_model: type[T]

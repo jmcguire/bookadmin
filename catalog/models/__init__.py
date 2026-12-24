@@ -1,11 +1,11 @@
 from .catalog import (
-    CatalogAuthor,
-    CatalogEdition,
-    CatalogWork,
+    Author,
+    Edition,
     EditionContributor,
+    Work,
     WorkContributor,
 )
-from .identity import (
+from .isbn import (
     ISBN,
 )
 from .metadata import (
@@ -15,11 +15,11 @@ from .metadata import (
 
 __all__ = [
     "ISBN",
+    "Author",
     "AuthorNationality",
-    "CatalogAuthor",
-    "CatalogEdition",
-    "CatalogWork",
+    "Edition",
     "EditionContributor",
     "EditionLanguage",
+    "Work",
     "WorkContributor",
 ]

@@ -2,7 +2,7 @@ from datetime import date
 
 from ninja import Schema
 
-from catalog.models import CatalogAuthor, CatalogEdition, CatalogWork
+from catalog.models import Author, Edition, Work
 
 
 class ContributorResult(Schema):
@@ -38,29 +38,29 @@ class CatalogAuthorRecordDetailResult(Schema):
     nationalities: list[str]
 
     @staticmethod
-    def resolve_work_contributions(obj: CatalogAuthor) -> list[ContributorResult]:
+    def resolve_work_contributions(obj: Author) -> list[ContributorResult]:
         return [
             ContributorResult(
-                id=c.catalog_work_id,
-                title=c.catalog_work.title,
+                id=c.work_id,
+                title=c.work.title,
                 role=c.role,
             )
-            for c in obj.work_contributions.select_related("catalog_work").all()
+            for c in obj.work_contributions.select_related("work").all()
         ]
 
     @staticmethod
-    def resolve_edition_contributions(obj: CatalogAuthor) -> list[ContributorResult]:
+    def resolve_edition_contributions(obj: Author) -> list[ContributorResult]:
         return [
             ContributorResult(
-                id=c.catalog_edition_id,
-                title=c.catalog_edition.title,
+                id=c.edition_id,
+                title=c.edition.title,
                 role=c.role,
             )
-            for c in obj.edition_contributions.select_related("catalog_edition").all()
+            for c in obj.edition_contributions.select_related("edition").all()
         ]
 
     @staticmethod
-    def resolve_processed_records(obj: CatalogAuthor) -> list[ProcessedRecordsSmallResult]:
+    def resolve_processed_records(obj: Author) -> list[ProcessedRecordsSmallResult]:
         return [
             ProcessedRecordsSmallResult(
                 id=identity.processed_author_id,
@@ -70,7 +70,7 @@ class CatalogAuthorRecordDetailResult(Schema):
         ]
 
     @staticmethod
-    def resolve_nationalities(obj: CatalogAuthor) -> list[str]:
+    def resolve_nationalities(obj: Author) -> list[str]:
         return list(obj.nationalities.values_list("nation", flat=True))
 
 
@@ -95,18 +95,18 @@ class CatalogWorkRecordDetailResult(Schema):
     editions: list[CatalogEditionRecordResult]
 
     @staticmethod
-    def resolve_contributors(obj: CatalogWork) -> list[ContributorResult]:
+    def resolve_contributors(obj: Work) -> list[ContributorResult]:
         return [
             ContributorResult(
-                id=contributor.catalog_author_id,
-                title=contributor.catalog_author.print_name,
+                id=contributor.author_id,
+                title=contributor.author.print_name,
                 role=contributor.role,
             )
-            for contributor in obj.contributors.select_related("catalog_author").all()
+            for contributor in obj.contributors.select_related("author").all()
         ]
 
     @staticmethod
-    def resolve_processed_records(obj: CatalogWork) -> list[ProcessedRecordsSmallResult]:
+    def resolve_processed_records(obj: Work) -> list[ProcessedRecordsSmallResult]:
         return [
             ProcessedRecordsSmallResult(
                 id=identity.processed_work_id,
@@ -116,7 +116,7 @@ class CatalogWorkRecordDetailResult(Schema):
         ]
 
     @staticmethod
-    def resolve_editions(obj: CatalogWork) -> list[CatalogEditionRecordResult]:
+    def resolve_editions(obj: Work) -> list[CatalogEditionRecordResult]:
         return [
             CatalogEditionRecordResult(
                 id=edition.id,
@@ -147,18 +147,18 @@ class CatalogEditionRecordDetailResult(Schema):
     langs: list[str]
 
     @staticmethod
-    def resolve_contributors(obj: CatalogEdition) -> list[ContributorResult]:
+    def resolve_contributors(obj: Edition) -> list[ContributorResult]:
         return [
             ContributorResult(
-                id=contributor.catalog_author_id,
-                title=contributor.catalog_author.print_name,
+                id=contributor.author_id,
+                title=contributor.author.print_name,
                 role=contributor.role,
             )
-            for contributor in obj.contributors.select_related("catalog_author").all()
+            for contributor in obj.contributors.select_related("author").all()
         ]
 
     @staticmethod
-    def resolve_processed_records(obj: CatalogEdition) -> list[ProcessedRecordsSmallResult]:
+    def resolve_processed_records(obj: Edition) -> list[ProcessedRecordsSmallResult]:
         return [
             ProcessedRecordsSmallResult(
                 id=identity.processed_edition_id,
@@ -168,7 +168,7 @@ class CatalogEditionRecordDetailResult(Schema):
         ]
 
     @staticmethod
-    def resolve_work(obj: CatalogEdition) -> CatalogWorkRecordResult | None:
+    def resolve_work(obj: Edition) -> CatalogWorkRecordResult | None:
         if not obj.work:
             return None
 
@@ -181,7 +181,7 @@ class CatalogEditionRecordDetailResult(Schema):
         )
 
     @staticmethod
-    def resolve_langs(obj: CatalogEdition) -> list[str]:
+    def resolve_langs(obj: Edition) -> list[str]:
         return list(obj.langs.values_list("lang", flat=True))
 
 

@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from catalog.models import CatalogAuthor
+from catalog.models import Author
 
 
-@admin.register(CatalogAuthor)
+@admin.register(Author)
 class AuthorAdmin(admin.ModelAdmin):
     # listing display
 

@@ -11,10 +11,10 @@ class Activity(TimeStampedFieldsMixin):
         "social.UserPost", on_delete=models.PROTECT, null=True, blank=True
     )
     user_read = models.ForeignKey(
-        "social.UserBookRead", on_delete=models.PROTECT, null=True, blank=True
+        "social.UserBookFinished", on_delete=models.PROTECT, null=True, blank=True
     )
     user_shelved = models.ForeignKey(
-        "social.UserShelfBook", on_delete=models.PROTECT, null=True, blank=True
+        "social.UserBook", on_delete=models.PROTECT, null=True, blank=True
     )
     conversation_message = models.ForeignKey(
         "social.ConversationMessage", on_delete=models.PROTECT, null=True, blank=True

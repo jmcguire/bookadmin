@@ -42,9 +42,6 @@ ignore_missing_imports = true
 module = ["pipeline.tests.*"]
 disable_error_code = ["union-attr", "index"]
 
-[tool.django-stubs]
-django_settings_module = "pipeline_config.settings"
-
 [tool.ruff]
 line-length = 100
 

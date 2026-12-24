@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI, Query
 from ninja.pagination import paginate
 
-from catalog.models import CatalogAuthor, CatalogEdition, CatalogWork
+from catalog.models import Author, Edition, Work
 from pipeline.api_helpers.catalog_helpers import (
     AuthorSort,
     CatalogAuthorsFilter,
@@ -37,7 +37,7 @@ catalog_api = NinjaAPI()
 @catalog_api.post("authors/{id}:decide", response=DecisionResult)
 @bound_subroutine_name("api")
 def decide_catalog_author_record(request, id: int):
-    catalog_author = get_object_or_404(CatalogAuthor, pk=id)
+    catalog_author = get_object_or_404(Author, pk=id)
     decision_controller = DecisionAuthorController()
     return decision_controller.decide_single(catalog_author)
 
@@ -45,7 +45,7 @@ def decide_catalog_author_record(request, id: int):
 @catalog_api.post("works/{id}:decide", response=DecisionResult)
 @bound_subroutine_name("api")
 def decide_catalog_work_record(request, id: int):
-    catalog_work = get_object_or_404(CatalogWork, pk=id)
+    catalog_work = get_object_or_404(Work, pk=id)
     decision_controller = DecisionWorkController()
     return decision_controller.decide_single(catalog_work)
 
@@ -53,7 +53,7 @@ def decide_catalog_work_record(request, id: int):
 @catalog_api.post("editions/{id}:decide", response=DecisionResult)
 @bound_subroutine_name("api")
 def decide_catalog_edition_record(request, id: int):
-    catalog_edition = get_object_or_404(CatalogEdition, pk=id)
+    catalog_edition = get_object_or_404(Edition, pk=id)
     decision_controller = DecisionEditionController()
     return decision_controller.decide_single(catalog_edition)
 
@@ -64,19 +64,19 @@ def decide_catalog_edition_record(request, id: int):
 @catalog_api.get("authors/{id}", response=CatalogAuthorRecordDetailResult)
 @bound_subroutine_name("api")
 def get_catalog_author_record(request, id: int):
-    return get_object_or_404(CatalogAuthor, pk=id)
+    return get_object_or_404(Author, pk=id)
 
 
 @catalog_api.get("works/{id}", response=CatalogWorkRecordDetailResult)
 @bound_subroutine_name("api")
 def get_catalog_work_record(request, id: int):
-    return get_object_or_404(CatalogWork, pk=id)
+    return get_object_or_404(Work, pk=id)
 
 
 @catalog_api.get("editions/{id}", response=CatalogEditionRecordDetailResult)
 @bound_subroutine_name("api")
 def get_catalog_edition_record(request, id: int):
-    return get_object_or_404(CatalogEdition, pk=id)
+    return get_object_or_404(Edition, pk=id)
 
 
 # listing endpoints
@@ -89,7 +89,7 @@ def list_catalog_author_records(
     request, filters: Query[CatalogAuthorsFilter], sort: AuthorSort = "-id"
 ):
     return (
-        CatalogAuthor.objects.annotate(num_sources=Count("identities"))
+        Author.objects.annotate(num_sources=Count("identities"))
         .filter(filters.get_filter_expression())
         .order_by(sort, "-id")
     )
@@ -100,7 +100,7 @@ def list_catalog_author_records(
 @bound_subroutine_name("api")
 def list_catalog_work_records(request, filters: Query[CatalogWorksFilter], sort: WorkSort = "-id"):
     return (
-        CatalogWork.objects.annotate(num_sources=Count("identities"))
+        Work.objects.annotate(num_sources=Count("identities"))
         .filter(filters.get_filter_expression())
         .order_by(sort, "-id")
     )
@@ -113,7 +113,7 @@ def list_catalog_edition_records(
     request, filters: Query[CatalogEditionsFilter], sort: EditionSort = "-id"
 ):
     return (
-        CatalogEdition.objects.annotate(num_sources=Count("identities"))
+        Edition.objects.annotate(num_sources=Count("identities"))
         .filter(filters.get_filter_expression())
         .order_by(sort, "-id")
     )

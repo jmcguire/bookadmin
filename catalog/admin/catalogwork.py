@@ -1,9 +1,9 @@
 from django.contrib import admin
 
-from catalog.models import CatalogWork
+from catalog.models import Work
 
 
-@admin.register(CatalogWork)
+@admin.register(Work)
 class WorkAdmin(admin.ModelAdmin):
     # listing display
 

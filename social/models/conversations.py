@@ -14,8 +14,8 @@ class Conversation(models.Model):
 class ConversationOnAuthor(models.Model):
     # an author can have one conversation on them
     conversation = models.OneToOneField("social.Conversation", on_delete=models.PROTECT)
-    catalog_author = models.OneToOneField(
-        "catalog.CatalogAuthor",
+    author = models.OneToOneField(
+        "catalog.Author",
         on_delete=models.PROTECT,
         primary_key=True,
         related_name="conversation",
@@ -30,7 +30,7 @@ class ConversationMessage(TimeStampedFieldsMixin):
         "social.ConversationMessage", on_delete=models.PROTECT, null=True, blank=True
     )
     review = models.ForeignKey(
-        "social.UserShelfBookRead", on_delete=models.PROTECT, null=True, blank=True
+        "social.UserBookFinished", on_delete=models.PROTECT, null=True, blank=True
     )
     # can have a review, or a text, but not both
     # also want a "user started" or "user finished" message?

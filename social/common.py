@@ -15,8 +15,8 @@ class BookGottenFrom(models.TextChoices):
     LITTLEFREELIBRARY = "littlefreelibrary", "Little Free Library"
     FOUND = "found", "Found"
     STOLEN = "stolen", "Stolen"
-    LIBBY = "stolen", "Stolen"
-    ANNIESARCHIVE = "anniesarchive", "Annie's Archive"
+    LIBBY = "libby", "Libby"
+    ANNIES = "annies", "Annie's Archive"
 
 
 class BookFormat(models.TextChoices):
