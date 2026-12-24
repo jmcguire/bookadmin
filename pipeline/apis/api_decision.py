@@ -2,11 +2,11 @@ from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI
 from ninja.errors import HttpError
 
+from catalog.models import CatalogAuthor, CatalogEdition, CatalogWork
 from pipeline.common import bound_subroutine_name
 from pipeline.controllers.decision.decision_author_controller import DecisionAuthorController
 from pipeline.controllers.decision.decision_edition_controller import DecisionEditionController
 from pipeline.controllers.decision.decision_work_controller import DecisionWorkController
-from pipeline.models import CatalogAuthor, CatalogEdition, CatalogWork
 from pipeline.results.results_decision import DecisionResult, DecisionResults
 
 decision_api = NinjaAPI()

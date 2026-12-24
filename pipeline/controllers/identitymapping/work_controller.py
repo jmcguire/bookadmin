@@ -2,11 +2,13 @@ import structlog
 from django.db import DatabaseError
 from structlog.contextvars import bound_contextvars
 
-from pipeline.models import (
+from catalog.models import (
     CatalogWork,
+    WorkContributor,
+)
+from pipeline.models import (
     IdentityMappingWork,
     ProcessedWork,
-    WorkContributor,
 )
 from pipeline.models.processed_data_schemas import ProcessedContributor
 from pipeline.results.results_identity import (

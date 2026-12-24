@@ -2,7 +2,7 @@ from enum import StrEnum
 
 from ninja import Schema
 
-from pipeline.common import ContributorRole
+from catalog.common import ContributorRole
 
 
 class ProcessedDataBase(Schema):

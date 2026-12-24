@@ -1,10 +1,10 @@
 import structlog
 from django.db import DatabaseError
-from django.db.models import Q
-from structlog.contextvars import bound_contextvars
 
-from pipeline.models import (
+from catalog.models import (
     CatalogAuthor,
+)
+from pipeline.models import (
     IdentityMappingAuthor,
     ProcessedAuthor,
 )

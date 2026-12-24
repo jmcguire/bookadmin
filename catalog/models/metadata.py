@@ -5,7 +5,7 @@ from django.db import models
 
 class AuthorNationality(models.Model):
     catalog_author = models.ForeignKey(
-        "pipeline.CatalogAuthor",
+        "catalog.CatalogAuthor",
         on_delete=models.PROTECT,
         related_name="nationalities",
     )
@@ -22,7 +22,7 @@ class AuthorNationality(models.Model):
 
 class EditionLanguage(models.Model):
     catalog_edition = models.ForeignKey(
-        "pipeline.CatalogEdition",
+        "catalog.CatalogEdition",
         on_delete=models.PROTECT,
         related_name="langs",
     )

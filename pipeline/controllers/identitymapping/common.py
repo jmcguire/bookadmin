@@ -2,9 +2,11 @@ import structlog
 from django.core.exceptions import ObjectDoesNotExist
 from rapidfuzz import fuzz
 
-from pipeline.common import ContributorRole
-from pipeline.models import (
+from catalog.common import ContributorRole
+from catalog.models import (
     CatalogAuthor,
+)
+from pipeline.models import (
     ExternalIDtoProcessAuthor,
     ProcessedAuthor,
 )

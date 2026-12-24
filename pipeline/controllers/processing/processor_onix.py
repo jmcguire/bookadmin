@@ -4,7 +4,8 @@ import isbnlib
 import structlog
 from lxml import etree
 
-from pipeline.common import ContributorRole, DateSeries
+from catalog.common import ContributorRole
+from pipeline.common import DateSeries
 from pipeline.models import ProcessedAuthor, ProcessedEdition, ProcessedWork, ProvenanceRecord
 from pipeline.models.processed_data_schemas import (
     ProcessedAuthorData,

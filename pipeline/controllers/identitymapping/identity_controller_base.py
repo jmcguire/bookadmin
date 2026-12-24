@@ -2,8 +2,8 @@ from abc import ABC, abstractmethod
 
 import structlog
 
+from catalog.models.catalog import CatalogFieldsForMatching
 from pipeline.models import ProcessedBase
-from pipeline.models.catalog import CatalogFieldsForMatching
 from pipeline.results.results_identity import IdentifyResult, IdentifyResults
 
 from .common import similarity_on_normalized_strings

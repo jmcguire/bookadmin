@@ -1,7 +1,7 @@
 from django.db import models
 from django.db.models import Q, QuerySet
 
-from pipeline.common import ContributorRole
+from catalog.common import ContributorRole
 
 from .abstract_models import TimeStampedFieldsMixin
 from .metadata import AuthorNationality, EditionLanguage
@@ -26,7 +26,7 @@ class CatalogEdition(TimeStampedFieldsMixin, CatalogFieldsForMatching):
     pages = models.PositiveSmallIntegerField(null=True, blank=True)
 
     work = models.ForeignKey(
-        "pipeline.CatalogWork",
+        "catalog.CatalogWork",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
@@ -134,10 +134,10 @@ class CatalogAuthor(TimeStampedFieldsMixin, CatalogFieldsForMatching):
 
 class WorkContributor(models.Model):
     catalog_work = models.ForeignKey(
-        "pipeline.CatalogWork", on_delete=models.PROTECT, related_name="contributors"
+        "catalog.CatalogWork", on_delete=models.PROTECT, related_name="contributors"
     )
     catalog_author = models.ForeignKey(
-        "pipeline.CatalogAuthor", on_delete=models.PROTECT, related_name="work_contributions"
+        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="work_contributions"
     )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)
@@ -153,10 +153,10 @@ class WorkContributor(models.Model):
 
 class EditionContributor(models.Model):
     catalog_edition = models.ForeignKey(
-        "pipeline.CatalogEdition", on_delete=models.PROTECT, related_name="contributors"
+        "catalog.CatalogEdition", on_delete=models.PROTECT, related_name="contributors"
     )
     catalog_author = models.ForeignKey(
-        "pipeline.CatalogAuthor", on_delete=models.PROTECT, related_name="edition_contributions"
+        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="edition_contributions"
     )
     role = models.CharField(max_length=50, choices=ContributorRole)
     sequence = models.SmallIntegerField(null=True, blank=True)

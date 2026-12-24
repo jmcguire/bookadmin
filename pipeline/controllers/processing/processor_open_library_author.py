@@ -2,7 +2,8 @@ import re
 
 import structlog
 
-from pipeline.common import ContributorRole, normalize_for_matching
+from catalog.common import ContributorRole
+from pipeline.common import normalize_for_matching
 from pipeline.models import ExternalIDtoProcessAuthor, ProcessedAuthor, ProvenanceRecord
 from pipeline.models.processed_data_schemas import ProcessedAuthorData
 

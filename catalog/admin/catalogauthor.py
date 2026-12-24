@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from pipeline.models import CatalogAuthor
+from catalog.models import CatalogAuthor
 
 
 @admin.register(CatalogAuthor)

@@ -1,7 +1,7 @@
 import pytest
 from django.test import SimpleTestCase
 
-from pipeline.common import ContributorRole
+from catalog.common import ContributorRole
 from pipeline.controllers.processing.processor_onix import OnixProcessor
 
 FILENAME = "pipeline/tests/sample_onix_product.xml"

@@ -3,11 +3,13 @@ from django.db import DatabaseError
 from ninja import Schema
 from structlog.contextvars import bound_contextvars
 
-from pipeline.models import (
+from catalog.models import (
     ISBN,
     CatalogEdition,
     CatalogWork,
     EditionContributor,
+)
+from pipeline.models import (
     IdentityMappingEdition,
     ProcessedEdition,
 )

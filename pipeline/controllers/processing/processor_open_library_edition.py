@@ -3,7 +3,8 @@ import re
 import isbnlib
 import structlog
 
-from pipeline.common import ContributorRole, DateSeries, normalize_for_matching
+from catalog.common import ContributorRole
+from pipeline.common import DateSeries, normalize_for_matching
 from pipeline.models import ProcessedEdition, ProvenanceRecord
 from pipeline.models.processed_data_schemas import (
     ProcessedContributor,

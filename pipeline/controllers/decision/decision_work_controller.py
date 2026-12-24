@@ -1,5 +1,6 @@
+from catalog.models import CatalogWork
 from pipeline.common import normalize_for_matching
-from pipeline.models import CatalogWork, DecisionWork
+from pipeline.models import DecisionWork
 
 from .common import get_best_date, get_median_length_string
 from .decision_controller_base import DecisionControllerBase

@@ -5,10 +5,12 @@ from django.core.exceptions import ValidationError
 from django.db import DatabaseError, DataError, IntegrityError
 from structlog.contextvars import bound_contextvars
 
-from pipeline.models import (
+from catalog.models import (
     CatalogAuthor,
     CatalogEdition,
     CatalogWork,
+)
+from pipeline.models import (
     DecisionAuthor,
     DecisionEdition,
     DecisionWork,

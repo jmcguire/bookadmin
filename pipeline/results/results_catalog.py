@@ -2,7 +2,7 @@ from datetime import date
 
 from ninja import Schema
 
-from pipeline.models import CatalogAuthor, CatalogEdition, CatalogWork
+from catalog.models import CatalogAuthor, CatalogEdition, CatalogWork
 
 
 class ContributorResult(Schema):

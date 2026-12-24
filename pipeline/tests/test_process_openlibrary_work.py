@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from pipeline.common import ContributorRole
+from catalog.common import ContributorRole
 from pipeline.controllers.processing.processor_open_library_work import OpenLibraryWorkProcessor
 from pipeline.models.processed_data_schemas import ProcessedContributorIDWhere
 

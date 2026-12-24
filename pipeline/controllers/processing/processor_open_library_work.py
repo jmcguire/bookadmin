@@ -2,7 +2,8 @@ import re
 
 import structlog
 
-from pipeline.common import ContributorRole, DateSeries, normalize_for_matching
+from catalog.common import ContributorRole
+from pipeline.common import DateSeries, normalize_for_matching
 from pipeline.models import ProcessedWork, ProvenanceRecord
 from pipeline.models.processed_data_schemas import (
     ProcessedContributor,

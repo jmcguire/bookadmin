@@ -13,7 +13,7 @@ class IdentityMappingEdition(models.Model):
         related_name="identity",
     )
     catalog_edition = models.ForeignKey(
-        "pipeline.CatalogEdition", on_delete=models.PROTECT, related_name="identities"
+        "catalog.CatalogEdition", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)
 
@@ -26,7 +26,7 @@ class IdentityMappingWork(models.Model):
         related_name="identity",
     )
     catalog_work = models.ForeignKey(
-        "pipeline.CatalogWork", on_delete=models.PROTECT, related_name="identities"
+        "catalog.CatalogWork", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)
 
@@ -39,20 +39,6 @@ class IdentityMappingAuthor(models.Model):
         related_name="identity",
     )
     catalog_author = models.ForeignKey(
-        "pipeline.CatalogAuthor", on_delete=models.PROTECT, related_name="identities"
+        "catalog.CatalogAuthor", on_delete=models.PROTECT, related_name="identities"
     )
     manual_override = models.BooleanField(default=False)
-
-
-class ISBN(models.Model):
-    # maybe later change this to allow different identifier types
-    # like "type" and "value"
-    # too complicated for our first pass
-    isbn13 = models.CharField(max_length=200, primary_key=True)
-    catalog_edition = models.ForeignKey(
-        "pipeline.CatalogEdition", on_delete=models.PROTECT, related_name="isbns"
-    )
-
-    class Meta:
-        verbose_name = "ISBN"
-        verbose_name_plural = "ISBNs"

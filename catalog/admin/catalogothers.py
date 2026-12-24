@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from pipeline.models import EditionContributor, WorkContributor
+from catalog.models import EditionContributor, WorkContributor
 
 
 @admin.register(WorkContributor)

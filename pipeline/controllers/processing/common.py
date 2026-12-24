@@ -4,7 +4,8 @@ from datetime import date
 import structlog
 from ninja.errors import HttpError
 
-from pipeline.common import ContributorRole, DateSeries, FileProvider
+from catalog.common import ContributorRole
+from pipeline.common import DateSeries, FileProvider
 from pipeline.controllers.processing.processor import ProcessController
 from pipeline.controllers.processing.processor_base import ProcessorBase
 from pipeline.models import ProvenanceImport

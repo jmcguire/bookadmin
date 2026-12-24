@@ -1,5 +1,6 @@
+from catalog.models import CatalogEdition
 from pipeline.common import normalize_for_matching
-from pipeline.models import CatalogEdition, DecisionEdition
+from pipeline.models import DecisionEdition
 
 from .common import get_median_length_string, median
 from .decision_controller_base import DecisionControllerBase

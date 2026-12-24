@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404
 from ninja import NinjaAPI, Query
 from ninja.pagination import paginate
 
+from catalog.models import CatalogAuthor, CatalogEdition, CatalogWork
 from pipeline.api_helpers.catalog_helpers import (
     AuthorSort,
     CatalogAuthorsFilter,
@@ -16,7 +17,6 @@ from pipeline.common import bound_subroutine_name
 from pipeline.controllers.decision.decision_author_controller import DecisionAuthorController
 from pipeline.controllers.decision.decision_edition_controller import DecisionEditionController
 from pipeline.controllers.decision.decision_work_controller import DecisionWorkController
-from pipeline.models import CatalogAuthor, CatalogEdition, CatalogWork
 from pipeline.results.results_catalog import (
     CatalogAuthorRecordDetailResult,
     CatalogAuthorRecordResult,

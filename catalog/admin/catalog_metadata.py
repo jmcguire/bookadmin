@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from pipeline.models import AuthorNationality, EditionLanguage
+from catalog.models import AuthorNationality, EditionLanguage
 
 
 @admin.register(AuthorNationality)

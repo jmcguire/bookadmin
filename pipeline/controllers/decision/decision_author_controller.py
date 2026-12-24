@@ -1,5 +1,6 @@
+from catalog.models import CatalogAuthor
 from pipeline.common import normalize_for_matching
-from pipeline.models import CatalogAuthor, DecisionAuthor
+from pipeline.models import DecisionAuthor
 
 from .common import get_best_date, get_median_length_string
 from .decision_controller_base import DecisionControllerBase
