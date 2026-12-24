@@ -1,0 +1,33 @@
+# concepts
+
+all books on all shelves are really just on one shelf.
+to read, read, own, etc. it's all one shelf that says who the user is.
+it by default only shows 2 and 3 star books
+have to click in to see others
+(though their wall is chronological)
+
+conversations is an abstract place for posts
+happen at the author level, or on a user post on their wall
+a message is a unit of a conversation
+reviews of a book have a message in the conversation for that author
+there is some duplication abnd denornmalization, which is okay
+it is not threaded, but it might "refer" to a previous message, ala quoting
+
+in a lot of these tables, we have both catalog_work and catalog_edition.
+work is always required, edition is always optional
+we want to make it obvious what's happening
+
+when a user posts a review of a book they like they have the option to follow the conversation
+unless they've specifically opted out
+
+when a user adds a book to their shelf or reads it, they have the option of notifying the recommender
+(only happens on positive updates, toread or read, not abandoned)
+
+places:
+ - whole world - the latest user_posts and reviews by all users
+ - my world - the latest updates by people, authors, and conversations you follow. your feed
+ - me - your own profile view. what people see when they click on you.
+ - bookshelf - the traditional bookshelf of toread, read, reviews, etc
+   - dewey decimal - for quick reference while in a library of your toread books
+   - shopping - for quick reference while shopping in a bookstore (genre, lastname, title)
+

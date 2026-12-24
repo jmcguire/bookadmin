@@ -77,7 +77,4 @@ all requests will be rate limited on the backend, the tool will recognize that
 
 built in fireplaces. featuring your animal, on top of some books from your to-read pile
 
-set up common public attribution license, CPAL
-
-ISO 639-3: three-letter codes for almost all living and dead languages
-ISO 3166: four letter codes for all countries since the standard started 1974
+track # of times paused or abandoned on a reading state, and give award for finishing it
